@@ -1,0 +1,54 @@
+/* Masque la scrollbar de page tout en gardant le défilement. */
+html.group-portal-page,
+html:has(.shop-site),
+html:has(.shop-admin),
+html:has(.cars-market),
+html:has(.cars-admin),
+html:has(.trading-site),
+html:has(.trading-admin),
+html:has(.amen-site),
+html:has(.fcr-site),
+html:has(.amen-admin) {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+}
+
+html.group-portal-page body,
+html:has(.shop-site) body,
+html:has(.shop-admin) body,
+html:has(.cars-market) body,
+html:has(.cars-admin) body,
+html:has(.trading-site) body,
+html:has(.trading-admin) body,
+html:has(.amen-site) body,
+html:has(.fcr-site) body,
+html:has(.amen-admin) body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.group-portal-page::-webkit-scrollbar,
+html:has(.shop-site)::-webkit-scrollbar,
+html:has(.shop-admin)::-webkit-scrollbar,
+html:has(.cars-market)::-webkit-scrollbar,
+html:has(.cars-admin)::-webkit-scrollbar,
+html:has(.trading-site)::-webkit-scrollbar,
+html:has(.trading-admin)::-webkit-scrollbar,
+html:has(.amen-site)::-webkit-scrollbar,
+html:has(.fcr-site)::-webkit-scrollbar,
+html:has(.amen-admin)::-webkit-scrollbar,
+html.group-portal-page body::-webkit-scrollbar,
+html:has(.shop-site) body::-webkit-scrollbar,
+html:has(.shop-admin) body::-webkit-scrollbar,
+html:has(.cars-market) body::-webkit-scrollbar,
+html:has(.cars-admin) body::-webkit-scrollbar,
+html:has(.trading-site) body::-webkit-scrollbar,
+html:has(.trading-admin) body::-webkit-scrollbar,
+html:has(.amen-site) body::-webkit-scrollbar,
+html:has(.fcr-site) body::-webkit-scrollbar,
+html:has(.amen-admin) body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  background: transparent;
+}

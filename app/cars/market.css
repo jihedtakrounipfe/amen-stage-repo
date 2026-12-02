@@ -1,0 +1,329 @@
+/* Amen Cars — noir / blanc, rouge en accent rare */
+.cars-market.amen-site {
+  --amen-primary: #e31b23;
+  --amen-primary-dark: #c4161d;
+  --amen-primary-light: #f04349;
+  --amen-primary-bright: #ff6b70;
+  --amen-primary-soft: #f7f7f7;
+  --amen-accent: #e31b23;
+  --amen-accent-light: #f04349;
+  --amen-accent-soft: #f7f7f7;
+  --amen-accent-deep: #c4161d;
+  --amen-bg: #ffffff;
+  --amen-bg-soft: #f7f7f7;
+  --amen-bg-card: #ffffff;
+  --amen-bg-warm: #fafafa;
+  --amen-text: #0a0a0a;
+  --amen-text-dark: #0a0a0a;
+  --amen-text-light: #3a3a3a;
+  --amen-text-soft: #6e6e6e;
+  --amen-gray: #f7f7f7;
+  --amen-gray-light: #fafafa;
+  --amen-gray-dark: #e8e8e8;
+  --amen-gray-deep: #cfcfcf;
+  --amen-blue: #0a0a0a;
+  --amen-blue-dark: #0a0a0a;
+  --amen-blue-light: #3a3a3a;
+  --amen-white: #ffffff;
+  --amen-black: #0a0a0a;
+  --cars-price: #0a0a0a;
+  --cars-ink: #0a0a0a;
+  background: var(--amen-bg);
+  color: var(--amen-text-dark);
+}
+
+.dark .cars-market.amen-site {
+  color-scheme: dark;
+  --amen-primary: #e31b23;
+  --amen-primary-dark: #c4161d;
+  --amen-primary-light: #f04349;
+  --amen-primary-bright: #ff6b70;
+  --amen-primary-soft: #1a1a1a;
+  --amen-accent: #e31b23;
+  --amen-accent-light: #f04349;
+  --amen-accent-soft: #1a1a1a;
+  --amen-accent-deep: #c4161d;
+  --amen-bg: #0a0a0a;
+  --amen-bg-soft: #111111;
+  --amen-bg-card: #111111;
+  --amen-bg-warm: #0f0f0f;
+  --amen-text: #ffffff;
+  --amen-text-dark: #ffffff;
+  --amen-text-light: #e6e6e6;
+  --amen-text-soft: #9a9a9a;
+  --amen-gray: #111111;
+  --amen-gray-light: #0f0f0f;
+  --amen-gray-dark: #2a2a2a;
+  --amen-gray-deep: #3d3d3d;
+  --amen-blue: #ffffff;
+  --amen-blue-dark: #ffffff;
+  --amen-blue-light: #e6e6e6;
+  --amen-white: #ffffff;
+  --amen-black: #0a0a0a;
+  --cars-price: #ffffff;
+  --cars-ink: #0a0a0a;
+}
+
+.cars-market.amen-site h1,
+.cars-market.amen-site h2,
+.cars-market.amen-site h3 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.cars-market.amen-site ::selection {
+  background: #e31b23;
+  color: #ffffff;
+}
+
+.cars-rule {
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  background: #e31b23;
+}
+
+.cars-card {
+  background: var(--amen-bg-card);
+  border: 1px solid var(--amen-gray-dark);
+  color: var(--amen-text-dark);
+}
+
+.cars-input {
+  background: transparent;
+  border: 1px solid var(--amen-gray-dark);
+  color: var(--amen-text-dark);
+  border-radius: 0;
+  outline: none;
+}
+
+.cars-input:focus {
+  border-color: #0a0a0a;
+}
+
+.dark .cars-input:focus {
+  border-color: #ffffff;
+}
+
+@keyframes cars-ken {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.cars-hero-photo {
+  animation: cars-ken 22s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cars-hero-photo {
+    animation: none;
+  }
+}
+
+.cars-muted {
+  color: var(--amen-text-soft);
+}
+
+.cars-price {
+  color: var(--cars-price);
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 1.125rem;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  letter-spacing: normal;
+  line-height: 1.35;
+}
+
+.cars-display-serif {
+  font-family: var(--font-amen-display), Georgia, "Times New Roman", serif;
+}
+
+.cars-accent-btn {
+  background: #0a0a0a;
+  color: #ffffff;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.dark .cars-accent-btn {
+  background: #ffffff;
+  color: #0a0a0a;
+}
+
+.cars-accent-btn:hover {
+  background: #e31b23;
+  color: #ffffff;
+}
+
+.cars-chip {
+  border: 1px solid var(--amen-gray-dark);
+  background: transparent;
+  color: var(--amen-text-dark);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  border-radius: 0;
+}
+
+.cars-chip:hover {
+  border-color: #0a0a0a;
+}
+
+.dark .cars-chip:hover {
+  border-color: #ffffff;
+}
+
+.cars-chip-active {
+  background: #0a0a0a;
+  color: #ffffff;
+  border-color: #0a0a0a;
+}
+
+.dark .cars-chip-active {
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
+}
+
+.cars-filter-panel {
+  border: 1px solid var(--amen-gray-dark);
+  background: var(--amen-bg-card);
+  padding: 1.25rem;
+}
+
+.cars-filter-panel-head {
+  margin-bottom: 0.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--amen-gray-dark);
+}
+
+.cars-filter-panel-title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--amen-text-dark);
+}
+
+.cars-filter-panel-hint {
+  margin-top: 0.35rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amen-text-soft);
+}
+
+.cars-filter-actions .cars-accent-btn {
+  min-height: 2.75rem;
+}
+
+.cars-empty-panel {
+  border: 1px solid var(--amen-gray-dark);
+  background: var(--amen-bg-card);
+  padding: 2rem;
+  font-size: 0.875rem;
+  color: var(--amen-text-soft);
+}
+
+.cars-filter-legend {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amen-text-soft);
+}
+
+.cars-price-range {
+  position: relative;
+  height: 1.5rem;
+}
+
+.cars-price-range__track {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 0.35rem;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--amen-gray-dark);
+}
+
+.cars-price-range__fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0a0a0a, #3a3a3a);
+}
+
+.dark .cars-price-range__fill {
+  background: linear-gradient(90deg, #ffffff, #e6e6e6);
+}
+
+.cars-price-range__thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  background: none;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.cars-price-range__thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #0a0a0a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  cursor: grab;
+}
+
+.dark .cars-price-range__thumb::-webkit-slider-thumb {
+  background: #ffffff;
+  border-color: #0a0a0a;
+}
+
+.cars-price-range__thumb::-moz-range-thumb {
+  pointer-events: auto;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #0a0a0a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  cursor: grab;
+}
+
+.dark .cars-price-range__thumb::-moz-range-thumb {
+  background: #ffffff;
+  border-color: #0a0a0a;
+}
+
+.cars-price-range__thumb::-webkit-slider-runnable-track {
+  -webkit-appearance: none;
+  background: transparent;
+}
+
+.cars-price-range__thumb::-moz-range-track {
+  background: transparent;
+  border: none;
+}
+
+.cars-price-range__thumb--max {
+  z-index: 3;
+}

@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Admin Theme Colors - Purple & Black */
+    --admin-primary: 270 91% 65%;
+    --admin-primary-dark: 270 91% 55%;
+    --admin-primary-light: 270 91% 70%;
+    --admin-secondary: 215 16% 47%;
+    --admin-accent: 270 91% 65%;
+    --admin-background: 0 0% 98%;
+    --admin-foreground: 222 47% 11%;
+    --admin-border: 214 32% 91%;
+    --admin-card: 0 0% 100%;
+    --admin-sidebar: 0 0% 9%;
+    --admin-sidebar-foreground: 0 0% 98%;
+    --admin-sidebar-hover: 0 0% 15%;
+    --admin-sidebar-active: 270 91% 65%;
+
+    /* Trading Theme Colors - Exact from trading/globals.css */
+    --trading-ink: #2E3A5F;
+    --trading-gold: #3E4E6F;
+    --trading-gold-dark: #2E3A5F;
+    --trading-gold-light: #5A6A8F;
+    --trading-primary: #3E4E6F;
+    --trading-primary-dark: #2E3A5F;
+    --trading-primary-light: #5A6A8F;
+    --trading-primary-bright: #7A8AAF;
+    --trading-bg: #F8F9FF;
+    --trading-bg-soft: #F5F7FF;
+    --trading-bg-card: #FFFFFF;
+    --trading-gray-light: rgba(46, 58, 95, 0.04);
+    --trading-gray-dark: rgba(46, 58, 95, 0.15);
+    --trading-text-dark: #000000;
+    --trading-text-light: rgba(10, 14, 26, 0.75);
+
+    /* Amen Theme Colors - Exact from amen/globals.css */
+    --amen-primary: #4F46E5;
+    --amen-primary-dark: #4338CA;
+    --amen-primary-light: #6366F1;
+    --amen-primary-bright: #818CF8;
+    --amen-primary-soft: #A5B4FC;
+    --amen-bg: #F8FAFF;
+    --amen-bg-soft: #F0F4FF;
+    --amen-bg-card: #FFFFFF;
+    --amen-gray-light: #F8FAFF;
+    --amen-gray-dark: #E0E7FF;
+    --amen-text-dark: #0F172A;
+    --amen-text-light: #334155;
+  }
+
+  .dark {
+    /* Trading Theme Colors - Dark Mode */
+    --trading-bg: #0F1419;
+    --trading-bg-soft: #1A1F26;
+    --trading-bg-card: #1E2329;
+    --trading-gray-light: rgba(62, 78, 111, 0.15);
+    --trading-gray-dark: rgba(62, 78, 111, 0.25);
+    --trading-text-dark: #F8F9FF;
+    --trading-text-light: rgba(248, 249, 255, 0.75);
+
+    /* Amen Theme Colors - Dark Mode */
+    --amen-bg: #0F1117;
+    --amen-bg-soft: #181B23;
+    --amen-bg-card: #1E1F2E;
+    --amen-gray-light: rgba(79, 70, 229, 0.15);
+    --amen-gray-dark: rgba(79, 70, 229, 0.25);
+    --amen-text-dark: #F8FAFF;
+    --amen-text-light: rgba(248, 250, 255, 0.75);
+  }
+}
+
+@layer utilities {
+  .admin-gradient {
+    background: linear-gradient(135deg, hsl(270 91% 65%) 0%, hsl(0 0% 9%) 100%);
+  }
+  
+  .admin-gradient-light {
+    background: linear-gradient(135deg, hsl(270 91% 70%) 0%, hsl(270 91% 65%) 100%);
+  }
+  
+  .admin-gradient-dark {
+    background: linear-gradient(135deg, hsl(0 0% 9%) 0%, hsl(270 91% 55%) 100%);
+  }
+  
+  .admin-shadow {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+  
+  .admin-shadow-lg {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+  
+  .admin-glass {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  
+  .delay-1000 {
+    animation-delay: 1000ms;
+  }
+  
+  .bg-grid-white\/\[0\.05\] {
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  }
+}
+
+@layer base {
+  /* Masquer les flèches (spinners) sur tous les champs numériques */
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+  
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}

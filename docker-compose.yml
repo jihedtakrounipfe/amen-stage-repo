@@ -1,0 +1,76 @@
+name: tradingcampany-engineering
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    volumes:
+      - engineering_mysql_data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:3307:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "umask 077; cnf=$$(mktemp); trap 'rm -f \"$$cnf\"' EXIT; printf '%s\n' '[client]' 'protocol=tcp' 'host=127.0.0.1' \"user=$$MYSQL_USER\" \"password=$$MYSQL_PASSWORD\" \"database=$$MYSQL_DATABASE\" > \"$$cnf\"; mysql --defaults-extra-file=\"$$cnf\" -N -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_AMEN_GROUP_URL: http://127.0.0.1:3000
+        NEXT_PUBLIC_FCR_URL: http://fcr.localhost:3000
+        NEXT_PUBLIC_SHOP_URL: http://shop.localhost:3000
+        NEXT_PUBLIC_GROS_URL: http://shop.localhost:3000
+        NEXT_PUBLIC_CARS_URL: http://cars.localhost:3000
+        NEXT_PUBLIC_TRITONIS_SHOP_URL: http://shop.tritonis.localhost:3000
+        NEXT_PUBLIC_TRADING_URL: http://127.0.0.1:3000
+        NEXT_PUBLIC_TRADING_PUBLIC_URL: http://127.0.0.1:3000/trading
+        FCR_DOMAIN: fcr.localhost
+        SHOP_DOMAIN: shop.localhost
+        CARS_DOMAIN: cars.localhost
+        OPS_DOMAIN: app.localhost
+        TRITONIS_SHOP_DOMAIN: shop.tritonis.localhost
+    image: tradingcampany-engineering-app:local
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file:
+      - .env.docker
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      NEXTAUTH_URL: http://127.0.0.1:3000
+      ENABLE_DEV_PROTECTION: "false"
+      ENABLE_SEARCH_INDEXING: "false"
+      DISABLE_SEARCH_INDEXING: "true"
+      FCR_DOMAIN: fcr.localhost
+      SHOP_DOMAIN: shop.localhost
+      CARS_DOMAIN: cars.localhost
+      OPS_DOMAIN: app.localhost
+      TRITONIS_SHOP_DOMAIN: shop.tritonis.localhost
+      NEXT_PUBLIC_AMEN_GROUP_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_FCR_URL: http://fcr.localhost:3000
+      NEXT_PUBLIC_SHOP_URL: http://shop.localhost:3000
+      NEXT_PUBLIC_GROS_URL: http://shop.localhost:3000
+      NEXT_PUBLIC_CARS_URL: http://cars.localhost:3000
+      NEXT_PUBLIC_TRITONIS_SHOP_URL: http://shop.tritonis.localhost:3000
+      NEXT_PUBLIC_TRADING_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_TRADING_PUBLIC_URL: http://127.0.0.1:3000/trading
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(async (r)=>{process.exit((r.status===200)&&(await r.json()).status==='ok'?0:1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 25s
+
+volumes:
+  engineering_mysql_data:

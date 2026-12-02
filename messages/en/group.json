@@ -1,0 +1,80 @@
+{
+  "hero": {
+    "ctaPortals": "Find my portal",
+    "ctaAssistance": "Automotive assistance",
+    "title": "The Amen group",
+    "titleLine2": "three business portals",
+    "lead": "Looking for automotive assistance. Want to buy in the shop. Or find a used car. Each activity has its own site. Just choose the portal that fits you."
+  },
+  "portals": {
+    "label": "Our portals",
+    "title": "Access the activity that concerns you",
+    "lead": "Each site is standalone: catalogue, quotes, sourcing or support tailored to the business line.",
+    "open": "Open"
+  },
+  "portalsContent": {
+    "fcr": {
+      "title": "Sourcing & automotive support",
+      "description": "Sourcing and support for your automotive project in Tunisia. Verified partners or supplier on quote — homologation, customs and FCR dossier.",
+      "bullets": [
+        "Automotive sourcing",
+        "Case follow-up",
+        "FCR & homologation"
+      ]
+    },
+    "shop": {
+      "title": "Wholesale, retail & sourcing",
+      "description": "Electronics, home, agricultural and more — sourced worldwide. Volume sales for businesses and resellers, or retail for a specific need, with quotes and support.",
+      "bullets": [
+        "Wholesale & retail",
+        "International sourcing",
+        "Custom quotes"
+      ]
+    },
+    "cars": {
+      "title": "Used cars & showroom",
+      "subtitle": "Used",
+      "description": "Amen Cars virtual showroom: browse our used cars in Tunisia, contact us — commercial support and prices in Tunisian dinars.",
+      "bullets": [
+        "Used vehicles",
+        "Online showroom",
+        "Local support"
+      ]
+    }
+  },
+  "about": {
+    "label": "The group",
+    "title": "Amen Global, active across multiple markets",
+    "lead": "We structure our services into distinct portals to guide you quickly: automotive sourcing and FCR dossier, Shop catalogue wholesale or retail with worldwide sourcing, or buying a used vehicle. The same transparency and follow-up, for your project."
+  },
+  "pillars": {
+    "rolesTitle": "Clear roles",
+    "rolesText": "Each portal matches a distinct activity — automotive assistance, commerce (wholesale and retail) and used car sales.",
+    "networkTitle": "Verified network",
+    "networkText": "Suppliers, logistics partners and controlled processes on every business line.",
+    "brandTitle": "One brand, three expertise areas",
+    "brandText": "The same standard of professionalism: FCR dossier, wholesale or retail purchase, or a used vehicle according to your needs."
+  },
+  "cta": {
+    "title": "Ready to start?",
+    "lead": "No need to search across multiple sites: pick the right portal and let the dedicated team support you."
+  },
+  "footer": {
+    "official": "Official portal — {host}",
+    "rights": "All rights reserved.",
+    "brand": "Amen Global",
+    "description": "Three business portals: automotive assistance, international trade and used vehicles.",
+    "navTitle": "Navigation",
+    "about": "About the group",
+    "portals": "Our portals",
+    "contact": "Contact us",
+    "portalTitle": "Business sites",
+    "assistance": "Amen Global Assistance",
+    "shop": "Amen Shop",
+    "cars": "Amen Cars",
+    "contactTitle": "Contact",
+    "legalNotice": "Legal notice",
+    "terms": "Terms",
+    "privacy": "Privacy"
+  }
+}

@@ -1,0 +1,78 @@
+.announce-html-editor .shop-ad {
+  display: grid;
+  gap: 0.75rem;
+  min-height: 12rem;
+  border-radius: 0.85rem;
+  padding: 0.85rem 1rem;
+  background: #0f1c28;
+  color: #fff;
+}
+
+.announce-html-editor .shop-ad--slide {
+  grid-template-columns: minmax(0, 1.2fr) minmax(6rem, 0.7fr);
+  align-items: center;
+}
+
+.announce-html-editor .shop-ad--tile {
+  grid-template-columns: minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  min-height: 8rem;
+}
+
+.announce-html-editor .shop-ad:not(:has(.shop-ad__media)) {
+  grid-template-columns: 1fr;
+}
+
+.announce-html-editor .shop-ad__kicker {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.announce-html-editor .shop-ad__title {
+  margin-top: 0.4rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.announce-html-editor .shop-ad__text {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.announce-html-editor .shop-ad__cta {
+  display: inline-flex;
+  margin-top: 0.7rem;
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  background: #fff;
+  color: #0f1c28;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.announce-html-editor .shop-ad__media {
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.announce-html-editor .shop-ad img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 10rem;
+  object-fit: contain;
+  padding: 0.35rem;
+}
+
+.announce-html-editor :where(p, h1, h2, h3) {
+  margin: 0;
+}

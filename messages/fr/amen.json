@@ -1,0 +1,884 @@
+{
+  "welcome": "Bienvenue sur Amen Global Assistance",
+  "description": "Amen Global Assistance — sourcing et suivi automobile pour la Tunisie.",
+  "navigation": {
+    "home": "Accueil",
+    "domaines": "Domaines d'Intervention",
+    "expertise": "Expertise Électrique & Hybride",
+    "veilleLegale": "Veille Légale",
+    "pourquoiNous": "Pourquoi nous ?",
+    "tarif": "Tarifs",
+    "contact": "Contact",
+    "requestQuote": "Demander un devis"
+  },
+  "footer": {
+    "companyDescription": "Amen Global Assistance — sourcing et suivi automobile pour la Tunisie (partenaires ou fournisseur sur devis).",
+    "navigation": "Navigation",
+    "services": {
+      "title": "Nos services",
+      "fcr": "FCR (bientôt)",
+      "sourcing": "Sourcing et suivi",
+      "risques": "Risques et homologation",
+      "administratif": "Orientation"
+    },
+    "contact": "Contact",
+    "allRightsReserved": "Tous droits réservés",
+    "legalNotice": "Mentions légales",
+    "terms": "CGV",
+    "privacy": "Politique de confidentialité",
+    "catalogue": "Catalogue Tritonis Motors"
+  },
+  "home": {
+    "hero": {
+      "title": "Sourcing et suivi automobile pour la Tunisie",
+      "subtitle": "Amen facilite le sourcing et suivi. Tritonis Motors vend le véhicule.",
+      "description": "Avec nos partenaires, ou avec le fournisseur de votre choix — sur devis.",
+      "cta": "Voir le catalogue Tritonis Motors",
+      "ctaSecondary": "Voir nos tarifs sourcing et suivi"
+    },
+    "partnership": {
+      "badge": "Partenariat stratégique",
+      "title": "AMEN × TRITONIS",
+      "subtitle": "Trouver votre voiture, simplement — avec Amen en Tunisie et Tritonis au Canada.",
+      "lead": "Chez Amen Global Assistance, en Tunisie, on vous aide à trouver votre voiture en toute confiance. On vous oriente vers des partenaires sérieux, ou on avance avec le fournisseur que vous préférez — et on reste à vos côtés pour le suivi. La vente et l’envoi sont assurés par Tritonis Motors (société canadienne) : véhicules d’Asie (Chine, Japon ou Corée), neuf ou occasion.",
+      "canada": {
+        "title": "Ancrage Canada",
+        "description": "{companyName} est une société canadienne. Crédibilité, transparence EXW → FOB → CIF, neuf et occasion."
+      },
+      "roles": {
+        "amen": {
+          "title": "Amen Global Assistance",
+          "description": "Sourcing et suivi avec nos partenaires, ou avec votre fournisseur sur devis."
+        },
+        "trading": {
+          "title": "{companyName}",
+          "description": "Vente et export du véhicule. Sourcing Asie (Chine, Japon, Corée), catalogue neuf et occasion."
+        }
+      },
+      "benefits": [
+        "Sourcing avec nos partenaires",
+        "Votre propre fournisseur possible, sur devis",
+        "Catalogue Tritonis Motors — neuf et occasion",
+        "Société canadienne pour la vente et l’envoi",
+        "Rôles clairs : Amen oriente, Tritonis vend",
+        "Accompagnement depuis la Tunisie, en français",
+        "Dossier FCR — bientôt via Amen"
+      ],
+      "cta": "Découvrir le catalogue Tritonis Motors",
+      "ctaSecondary": "Tarifs sourcing Amen",
+      "summary": "Amen vous accompagne en Tunisie (sourcing, orientation catalogue). Tritonis Global Trading, société canadienne, assure la vente et l’export du véhicule."
+    },
+    "disclaimer": {
+      "title": "Important",
+      "text": "Amen Global Assistance ne vend pas de véhicules. La vente et l’export sont assurés par Tritonis Motors (marque de Tritonis Global Trading, Canada). Le dossier FCR administratif complet sera traité prochainement par Amen."
+    },
+    "expertise": {
+      "badge": "Régime électrique / hybride",
+      "title": "Véhicules électriques & hybrides rechargeables",
+      "subtitle": "Régime fiscal à conserver — éligibilité selon votre profil et la loi de finances.",
+      "benefits": {
+        "title": "Ce que cela change pour vous"
+      },
+      "points": {
+        "economies": "Exonération / allègements possibles selon la loi de finances (sous conditions)",
+        "exoneration": "Éligibilité à vérifier selon votre profil (TRE / régimes applicables)",
+        "optimisation": "Orientation vers le catalogue Tritonis Motors pour un véhicule adapté",
+        "accompagnement": "Vérification d’éligibilité avant orientation catalogue"
+      },
+      "comparison": {
+        "vehicle": "Type de véhicule",
+        "vehicleValue": "Électrique / Hybride rechargeable",
+        "exoneration": "Régime",
+        "exonerationValue": "Conservé (actif)",
+        "economies": "Vente véhicule",
+        "economiesValue": "Tritonis Motors",
+        "note": "Offre sous conditions d’éligibilité."
+      },
+      "learnMore": "En savoir plus"
+    },
+    "differentiators": {
+      "title": "Pourquoi Amen",
+      "subtitle": "Sourcing clair, rôles séparés, zéro ambiguïté commerciale",
+      "fiscal": {
+        "title": "Sourcing partenaires gratuit",
+        "description": "Accès au réseau partenaires et au catalogue Tritonis Motors."
+      },
+      "securisation": {
+        "title": "Fournisseur tiers sur devis",
+        "description": "Votre propre fournisseur ? Possible cas par cas (inspection / mission). Tritonis Motors peut refuser."
+      },
+      "expertise": {
+        "title": "FCR bientôt — via Amen",
+        "description": "Pas de dossier FCR clé en main aujourd’hui. L’accompagnement complet sera activé prochainement par Amen."
+      }
+    },
+    "path": {
+      "badge": "Parcours actuel",
+      "title": "De la demande au véhicule",
+      "subtitle": "Focus vente véhicule via Tritonis. Le parcours dossier FCR complet (banque → clé) arrive bientôt via Amen.",
+      "comingSoon": ""
+    },
+    "cta": {
+      "title": "Prêt à avancer ?",
+      "description": "Consultez le catalogue Tritonis Motors, ou demandez un devis sourcing Amen.",
+      "contact": "Demander un devis Amen",
+      "catalogue": "Voir le catalogue Tritonis Motors",
+      "veille": "Veille légale"
+    },
+    "expertiseThermal": {
+      "badge": "Aussi dans l’offre",
+      "title": "Voitures thermiques",
+      "subtitle": "On ne pousse pas tout le monde vers l’électrique. Beaucoup de familles ont besoin d’une essence ou d’un diesel — pour le travail, les enfants, la route entre les villes.",
+      "body": "Dites-nous ce que vous cherchez et ce que vous pouvez mettre. On vous oriente vers des options concrètes, neuves ou d’occasion.",
+      "cta": "Voir le catalogue",
+      "ctaSecondary": "Parler à Amen"
+    }
+  },
+  "stepper": {
+    "title": "Parcours sourcing → vente",
+    "subtitle": "Aujourd’hui : orientation vers le catalogue Tritonis Motors.",
+    "step": "Étape",
+    "steps": {
+      "conseil": {
+        "title": "Conseil",
+        "description": "Diagnostic personnalisé et recommandations stratégiques"
+      },
+      "sourcing": {
+        "title": "Sourcing",
+        "description": "Connexion avec des fournisseurs fiables via notre réseau"
+      },
+      "transfert": {
+        "title": "Transfert",
+        "description": "Guidance complète pour les procédures bancaires et de change"
+      },
+      "transit": {
+        "title": "Transit",
+        "description": "Gestion logistique via nos partenaires certifiés"
+      },
+      "homologation": {
+        "title": "Homologation",
+        "description": "Vérification de conformité et gestion des démarches ATI"
+      },
+      "livraison": {
+        "title": "Livraison",
+        "description": "Réception de votre véhicule, clés en main"
+      }
+    },
+    "comingSoonBadge": "FCR complet — bientôt"
+  },
+  "expertise": {
+    "hero": {
+      "badge": "Régime électrique / hybride",
+      "title": "Véhicules électriques & hybrides rechargeables",
+      "subtitle": "Régime fiscal à conserver — sous conditions d’éligibilité."
+    },
+    "advantages": {
+      "title": "Ce que le régime change",
+      "subtitle": "Avantages prévus par la loi de finances (sous conditions).",
+      "economies": {
+        "title": "Droits de douane allégés",
+        "description": "Cadre favorable possible pour les véhicules électriques / hybrides rechargeables selon la loi de finances (sous conditions)."
+      },
+      "exoneration": {
+        "title": "Fiscalité potentiellement allégée",
+        "description": "TVA / redevances peuvent être réduites selon le type de véhicule et l’éligibilité — à vérifier au cas par cas."
+      },
+      "securite": {
+        "title": "Éligibilité à clarifier",
+        "description": "Orientation sur votre profil (TRE / régimes). Pas de montage de dossier FCR complet actif aujourd’hui."
+      },
+      "rapidite": {
+        "title": "Parcours actuel",
+        "description": "Sourcing Amen → vente Tritonis Motors."
+      }
+    },
+    "process": {
+      "title": "Comment avancer aujourd’hui",
+      "subtitle": "Sans promesse de dossier FCR clé en main",
+      "step1": {
+        "title": "Identifier le besoin",
+        "description": "Électrique ou hybride rechargeable ? Nous orientons vers le bon profil véhicule."
+      },
+      "step2": {
+        "title": "Sourcing et suivi Amen",
+        "description": "Parcours partenaires (gratuit) ou fournisseur tiers sur devis."
+      },
+      "step3": {
+        "title": "Achat Tritonis Motors",
+        "description": "Vente et export Tritonis Motors — véhicules d’Asie CN/JP/KR, devis CIF Radès."
+      },
+      "step4": {
+        "title": "FCR bientôt",
+        "description": "Le dossier FCR administratif complet sera traité prochainement par Amen — pas aujourd’hui."
+      }
+    },
+    "disclaimer": {
+      "title": "Important",
+      "text": "Le régime électrique / hybride est conservé."
+    },
+    "cta": {
+      "title": "Voir les véhicules éligibles",
+      "description": "Parcourez le catalogue Tritonis Motors, ou consultez les tarifs sourcing Amen.",
+      "button": "Catalogue Tritonis Motors",
+      "buttonSecondary": "Tarifs sourcing"
+    },
+    "comparison": {
+      "title": "Électrique, hybride et thermique",
+      "subtitle": "Notre stratégie s’appuie sur les véhicules électriques et hybrides rechargeables — notamment au regard du cadre fiscal et douanier en Tunisie. Nous travaillons aussi sur les véhicules thermiques.",
+      "note": "Même parcours commercial pour les deux : sourcing Amen → vente Tritonis Motors.",
+      "electric": {
+        "title": "Électrique / hybride rechargeable",
+        "badge": "Axe stratégique",
+        "exoneration": "Cadre fiscal et douanier prévu pour ces véhicules en Tunisie (sous conditions)",
+        "speed": "Régime ELECTRIC_HYBRID conservé et actif",
+        "simplicity": "Neuf et occasion via Tritonis Motors"
+      },
+      "traditional": {
+        "title": "Thermique",
+        "badge": "Aussi dans notre offre",
+        "taxes": "Régime fiscal / douanier selon le profil",
+        "delays": "Neuf et occasion via Tritonis Motors",
+        "complexity": "Asie CN/JP/KR possible — devis CIF Radès"
+      }
+    }
+  },
+  "domaines": {
+    "hero": {
+      "title": "Nos domaines d’intervention",
+      "subtitle": "Quatre domaines pour avancer clairement.",
+      "description": "Sourcing et suivi aujourd’hui ; dossier FCR complet bientôt via Amen."
+    },
+    "title": "Ce que nous faisons",
+    "subtitle": "Sourcing et suivi automobile pour la Tunisie.",
+    "fcr": {
+      "title": "Dossier FCR (bientôt)",
+      "description": "",
+      "features": {
+        "diagnostic": "Éligibilité véhicule / message soft dès maintenant",
+        "montage": "Dossier administratif complet — activation prochaine",
+        "optimisation": "Traité par Amen uniquement (pas par Tritonis)",
+        "suivi": "En attendant : vente véhicule via Tritonis Motors"
+      },
+      "panelNote": "Activation prochaine du dossier administratif complet."
+    },
+    "sourcing": {
+      "title": "Sourcing et suivi",
+      "description": "Deux parcours : partenaires inclus — gratuit ou fournisseur tiers sur devis. Catalogue Tritonis Motors — Asie CN/JP/KR, neuf et occasion.",
+      "features": {
+        "fournisseurs": "Réseau partenaires (parcours préféré, gratuit)",
+        "prix": "Fournisseur tiers : sur devis, cas par cas — Tritonis peut refuser",
+        "securite": "Orientation vers Tritonis Motors pour la vente / CIF Radès",
+        "qualite": "Inspection / due diligence selon le parcours choisi"
+      }
+    },
+    "risques": {
+      "title": "Sécurisation sourcing et suivi",
+      "description": "Vérifications utiles avant engagement (conformité, inspection) — sans promesse de dossier FCR clé en main aujourd’hui.",
+      "features": {
+        "audit": "Due diligence fournisseur (parcours tiers)",
+        "conformite": "Points de conformité avant engagement",
+        "homologation": "Orientation risques homologation (information)",
+        "prevention": "Droit de refus Tritonis sur fournisseur client"
+      }
+    },
+    "administratif": {
+      "title": "Accompagnement (périmètre actuel)",
+      "description": "Conseils et orientation sourcing. Les formalités dossier FCR complètes seront traitées prochainement par Amen — pas un service A→Z actif aujourd’hui.",
+      "features": {
+        "douane": "Information / orientation (pas de dossier FCR live)",
+        "administration": "FCR complet — bientôt via Amen",
+        "formalites": "Vente et export : Tritonis Motors",
+        "interface": "CTA catalogue Tritonis pour avancer concrètement"
+      }
+    },
+    "approach": {
+      "title": "Notre approche",
+      "subtitle": "Rôles clairs, sans ambiguïté commerciale",
+      "personal": {
+        "title": "Sourcing adapté",
+        "description": "Parcours partenaires (gratuit) ou fournisseur tiers sur devis, selon votre situation."
+      },
+      "expert": {
+        "title": "Rôles séparés",
+        "description": "Expertise métier, avec des rôles clairement séparés."
+      },
+      "complete": {
+        "title": "Transparence",
+        "description": "Pas de promesse « banque → clé » aujourd’hui. Focus vente véhicule + sourcing."
+      }
+    },
+    "cta": {
+      "title": "Prêt à avancer ?",
+      "description": "Consultez le catalogue Tritonis Motors, ou voyez les tarifs sourcing Amen (gratuit / sur devis).",
+      "button": "Voir le catalogue Tritonis Motors",
+      "buttonSecondary": "Tarifs sourcing"
+    }
+  },
+  "risques": {
+    "hero": {
+      "badge": "Sourcing et suivi sécurisés",
+      "title": "Pourquoi nous ?",
+      "subtitle": "Le vrai risque, c’est le circuit et les fournisseurs",
+      "description": "Vérifications utiles avant engagement : conformité, inspection, orientation."
+    },
+    "disclaimer": {
+      "title": "Important",
+      "text": "Accompagnement sourcing aujourd’hui ; dossier FCR bientôt via Amen."
+    },
+    "vigilance": {
+      "title": "Ce qui compte vraiment",
+      "subtitle": "Fournisseurs, circuit clair, et rôles séparés : Amen source, Tritonis vend."
+    },
+    "homologation": {
+      "title": "Les fournisseurs",
+      "subtitle": "Le vrai risque",
+      "description": "Payer un fournisseur inconnu reste le danger principal. Amen vous oriente vers un sourcing cadré (réseau partenaires ou fournisseur tiers sur devis) — sans vendre le véhicule.",
+      "risks": {
+        "refus": "Fournisseur inconnu ou peu fiable",
+        "normes": "Paiement versé sans cadre clair",
+        "technique": "Risque d’arnaque ou de disparition",
+        "delais": "Aucun recours clair après le virement"
+      },
+      "solutions": {
+        "audit": "Orientation vers des partenaires de confiance",
+        "verification": "Parcours partenaires (gratuit) ou tiers sur devis",
+        "conformite": "Cadre commercial clair avant engagement",
+        "prevention": "Orientation claire avant engagement"
+      }
+    },
+    "bancaire": {
+      "title": "Le circuit d’achat",
+      "subtitle": "Des rôles clairs",
+      "description": "Sans circuit clair, argent et véhicule passent entre des intermédiaires mal définis. Chez nous : sourcing Amen → vente Tritonis Motors (société canadienne, véhicules d’Asie CN/JP/KR, devis CIF Radès).",
+      "risks": {
+        "legalite": "Paiement hors circuit cadré",
+        "procedures": "Intermédiaires non identifiés",
+        "change": "Perte de visibilité sur le dossier",
+        "transfert": "Responsabilité floue en cas de problème"
+      },
+      "solutions": {
+        "guidance": "Sourcing Amen + vente Tritonis",
+        "procedures": "Interlocuteurs et étapes identifiés",
+        "legalite": "Tarifs sourcing : gratuit / sur devis",
+        "accompagnement": "Pas de promesse de dossier FCR clé en main aujourd’hui"
+      }
+    },
+    "invisibilite": {
+      "title": "Transparence & suite du parcours",
+      "subtitle": "Clarté sur qui fait quoi",
+      "description": "Vous savez qui oriente, qui vend, et ce qui arrive bientôt côté dossier.",
+      "risks": {
+        "complexite": "Confusion sur qui vend le véhicule",
+        "interlocuteurs": "Attente d’un dossier FCR immédiat",
+        "documents": "Promesses A→Z non tenables au lancement",
+        "suivi": "Mélange des rôles Amen / Tritonis"
+      },
+      "solutions": {
+        "unique": "Vente véhicule côté Tritonis Motors",
+        "centralisation": "Sourcing Amen · FCR bientôt",
+        "dashboard": "Catalogue Tritonis pour choisir le véhicule",
+        "transparence": "Éligibilité FCR / régimes : message soft"
+      }
+    },
+    "risks": {
+      "title": "Les risques"
+    },
+    "solutions": {
+      "title": "Notre approche"
+    },
+    "process": {
+      "title": "Comment avancer aujourd’hui",
+      "subtitle": "Trois étapes pour avancer sans confusion",
+      "step1": {
+        "title": "Sourcing et suivi Amen",
+        "description": "Parcours partenaires (gratuit) ou fournisseur tiers sur devis."
+      },
+      "step2": {
+        "title": "Achat Tritonis Motors",
+        "description": "Vente et export Tritonis Motors — véhicules d’Asie CN/JP/KR, devis CIF Radès."
+      },
+      "step3": {
+        "title": "FCR bientôt",
+        "description": "Dossier administratif complet — prochainement, traité par Amen."
+      }
+    },
+    "cta": {
+      "title": "Voir les véhicules",
+      "description": "Parcourez le catalogue Tritonis Motors, ou consultez les tarifs Amen.",
+      "button": "Nous contacter",
+      "vehicles": "Catalogue Tritonis Motors",
+      "tarif": "Tarifs sourcing"
+    },
+    "meta": {
+      "title": "Pourquoi nous ?",
+      "description": "Amen oriente le sourcing et suivi. Tritonis Motors vend le véhicule."
+    },
+    "administration": {
+      "title": "L’administration",
+      "subtitle": "Formalités et dossier",
+      "description": "Import et mise en circulation : beaucoup de démarches, des pièces à aligner, et des délais qui peuvent bloquer si le dossier n’est pas anticipé.",
+      "risks": {
+        "documents": "Pièces manquantes ou incohérentes entre vendeur, banque et administration",
+        "douane": "Mauvaise lecture des droits, taxes ou régime applicable",
+        "delais": "Blocage ou retard à la douane ou dans les formalités",
+        "eligibilite": "Confusion sur l’éligibilité (FCR, TRE, régimes) avant l’achat"
+      },
+      "solutions": {
+        "orientation": "Orientation claire sur ce qui est actif aujourd’hui",
+        "cadrage": "Vente véhicule côté Tritonis · accompagnement côté Amen",
+        "fcr": "Dossier FCR complet — bientôt via Amen",
+        "eligibilite": "Vérification soft de l’éligibilité avant d’avancer"
+      }
+    }
+  },
+  "pourquoi": {
+    "meta": {
+      "title": "Pourquoi nous ?",
+      "description": "Découvrez pourquoi faire confiance à Amen Global Assistance pour votre projet automobile en Tunisie."
+    },
+    "hero": {
+      "badge": "La confiance avant tout",
+      "title": "Pourquoi nous ?",
+      "subtitle": "Parce que votre projet automobile mérite de la clarté, de la rigueur et un accompagnement humain.",
+      "description": "Notre objectif est simple : vous permettre d'avancer sereinement, avec des interlocuteurs fiables et un parcours transparent."
+    },
+    "promise": {
+      "title": "Ce que nous vous promettons",
+      "text": "Transparence sur les tarifs et les étapes, expertise locale en Tunisie, et un partenariat avec {companyName}, une agence canadienne spécialisée dans le sourcing de véhicules. Ensemble, nous sécurisons votre décision — sans promesses irréalistes."
+    },
+    "reasons": {
+      "title": "Des raisons concrètes de nous faire confiance",
+      "subtitle": "Pas de discours creux : des engagements que vous pouvez vérifier à chaque étape.",
+      "items": [
+        {
+          "title": "Tarifs et parcours clairs",
+          "description": "Vous savez où vous allez : des formules affichées, des étapes expliquées, sans surprise inutile."
+        },
+        {
+          "title": "Expertise automobile en Tunisie",
+          "description": "Une connaissance fine du contexte local, des motorisations électriques et hybrides, et des enjeux d'import."
+        },
+        {
+          "title": "Partenaire canadien {companyName}",
+          "description": "Un sourcing international adossé à une structure canadienne, pour plus de crédibilité et de professionnalisme."
+        },
+        {
+          "title": "Un seul interlocuteur",
+          "description": "Moins de dispersion : un suivi clair, des réponses nettes, et une vision d'ensemble de votre dossier."
+        },
+        {
+          "title": "Inspection et circuit sécurisé",
+          "description": "Sur le sourcing, nous privilégions la vérification avant engagement et un parcours structuré jusqu'en Tunisie."
+        },
+        {
+          "title": "Conseils impartiaux",
+          "description": "Nous vous aidons à décider selon votre intérêt — pas selon la précipitation."
+        },
+        {
+          "title": "Lecture des marchés internationaux",
+          "description": "Chine, Corée, Japon, Moyen-Orient ou Europe : nous regardons là où votre projet a le plus de sens."
+        },
+        {
+          "title": "Accompagnement personnalisé",
+          "description": "Chaque situation est différente. Nous adaptons le niveau d'accompagnement à votre besoin réel."
+        }
+      ]
+    },
+    "process": {
+      "title": "Comment nous travaillons",
+      "subtitle": "Trois temps simples, pour construire la confiance étape après étape.",
+      "steps": [
+        {
+          "title": "Écouter",
+          "description": "Nous commençons par votre besoin, votre budget et votre contexte — avant toute proposition."
+        },
+        {
+          "title": "Sécuriser",
+          "description": "Inspection, vérification et cadrage du parcours : pour réduire les mauvaises surprises."
+        },
+        {
+          "title": "Accompagner",
+          "description": "Un suivi humain jusqu'à la suite logique de votre projet, avec clarté à chaque étape."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Parlons de votre projet",
+      "description": "Expliquez-nous ce que vous recherchez. Nous vous dirons honnêtement comment nous pouvons vous aider.",
+      "contact": "Nous contacter",
+      "tarif": "Voir nos tarifs",
+      "vehicles": "Voir le catalogue Tritonis Motors"
+    }
+  },
+  "tarif": {
+    "meta": {
+      "title": "Tarifs sourcing — Amen Global Assistance",
+      "description": "Sourcing partenaires gratuit (promo) ou fournisseur sur devis. Amen ne vend pas de véhicules."
+    },
+    "hero": {
+      "badge": "Sourcing et suivi pour la Tunisie",
+      "title": "Deux parcours clairs",
+      "subtitle": "Réseau partenaires inclus — ou votre fournisseur sur devis.",
+      "description": "Découvrez le catalogue Tritonis Motors pour acheter le véhicule."
+    },
+    "intro": {
+      "title": "Amen source — Tritonis Motors vend",
+      "text": "Conformément à la réglementation tunisienne, Amen Global Assistance ne vend pas de véhicules. Nous facilitons le sourcing et suivi ; la vente et l’export se font via Tritonis Motors (société canadienne)."
+    },
+    "offers": {
+      "title": "Nos offres de sourcing et suivi",
+      "subtitle": "",
+      "featured": "Recommandé",
+      "launchBadge": "Offre de lancement",
+      "insteadOf": "au lieu de",
+      "currency": "DT",
+      "cta": "Discuter de mon projet",
+      "from": "à partir de",
+      "ctaCatalogue": "Voir le catalogue Tritonis Motors",
+      "ctaContact": "Demander un devis",
+      "partner": {
+        "title": "Sourcing et suivi partenaires",
+        "tagline": "Via notre réseau de confiance",
+        "price": "0",
+        "oldPrice": "299",
+        "priceLabel": "0 DT · Offre de lancement (au lieu de 299 DT)",
+        "intro": "Accès au catalogue Tritonis Motors (Asie CN / JP / KR). Sourcing partenaires inclus pendant l’offre de lancement.",
+        "features": [
+          "Catalogue Tritonis Motors — Chine, Japon, Corée",
+          "Neuf et occasion",
+          "Devis CIF Radès",
+          "Sourcing partenaires inclus — gratuit",
+          "Orientation vente véhicule (pas de dossier FCR clé en main aujourd’hui)"
+        ],
+        "benefit": "Le parcours préféré : véhicules de confiance, marge dans le CIF Tritonis, sourcing Amen gratuit en promo."
+      },
+      "thirdParty": {
+        "title": "Fournisseur tiers",
+        "tagline": "Votre propre fournisseur",
+        "priceLabel": "Sur devis · cas par cas",
+        "intro": "Vous avez déjà un fournisseur ? Possible sur devis (inspection / mission). Tritonis Motors peut accepter ou refuser le fournisseur.",
+        "features": [
+          "Due diligence du fournisseur",
+          "Inspection si nécessaire",
+          "Mission sur site selon le cas",
+          "Aucun montant public — devis personnalisé",
+          "Droit de refus Tritonis Motors",
+          "Pas de garantie d’acceptation"
+        ],
+        "benefit": "Parcours secondaire : friction volontaire. Pas de prix fixe affiché — devis sur demande uniquement."
+      }
+    },
+    "trust": {
+      "title": "Ce que vous devez savoir",
+      "subtitle": "Tarifs sourcing clairs, rôles séparés, sans promesse de dossier FCR clé en main aujourd’hui.",
+      "points": [
+        {
+          "title": "Partenaires : gratuit (0 DT)",
+          "description": "Offre de lancement (au lieu de 299 DT). Accès au catalogue Tritonis Motors."
+        },
+        {
+          "title": "Fournisseur tiers : sur devis",
+          "description": "Aucun montant public. Inspection / mission cas par cas. Tritonis peut refuser."
+        },
+        {
+          "title": "Amen ne vend pas",
+          "description": "Conformément à la réglementation tunisienne. Vente et export via Tritonis Motors."
+        },
+        {
+          "title": "Tritonis Motors vend",
+          "description": "Asie CN/JP/KR, neuf et occasion, devis CIF Radès — société canadienne."
+        },
+        {
+          "title": "FCR bientôt via Amen",
+          "description": "Le dossier FCR complet sera traité prochainement par Amen — pas aujourd’hui."
+        }
+      ]
+    },
+    "disclaimer": {
+      "title": "Important",
+      "text": "Tarifs sourcing uniquement. La vente véhicule est assurée par Tritonis Motors."
+    },
+    "cta": {
+      "title": "Parlons de votre projet",
+      "subtitle": "Véhicule unique ou volume : indiquez-nous votre besoin, nous vous orienterons vers la formule la plus adaptée.",
+      "button": "Nous contacter"
+    }
+  },
+  "veille": {
+    "hero": {
+      "badge": "Veille légale",
+      "title": "Veille légale & opportunités",
+      "subtitle": "Évolutions réglementaires et fiscales utiles pour l’import automobile en Tunisie."
+    },
+    "search": {
+      "placeholder": "Rechercher un article...",
+      "button": "Rechercher"
+    },
+    "popular": {
+      "title": "Articles populaires"
+    },
+    "articles": {
+      "title": "Tous les articles",
+      "empty": "Aucun article disponible pour le moment."
+    },
+    "readMore": "Lire la suite",
+    "back": "Retour",
+    "views": "vues",
+    "backToList": "Retour à la liste",
+    "disclaimer": {
+      "title": "Important",
+      "text": "Contenu informatif — sans engagement commercial."
+    },
+    "cta": {
+      "title": "Passer à l’action",
+      "description": "Consultez le catalogue Tritonis Motors ou les tarifs Amen.",
+      "vehicles": "Catalogue Tritonis Motors",
+      "tarif": "Tarifs sourcing",
+      "contact": "Nous contacter"
+    }
+  },
+  "contact": {
+    "title": "Contactez-nous",
+    "subtitle": "Questions sur le sourcing Amen ou l’achat via Tritonis Motors.",
+    "disclaimer": {
+      "title": "Rôles",
+      "text": "Amen oriente le sourcing et suivi. Tritonis Motors assure la vente (Canada)."
+    },
+    "contactInfo": {
+      "title": "Informations de contact",
+      "phone": "Téléphone",
+      "email": "Email",
+      "address": "Adresse",
+      "location": "Tunisie",
+      "hours": "Horaires",
+      "hoursWeek": "Lundi - Vendredi : 9h00 - 18h00",
+      "hoursSat": "Samedi : 9h00 - 13h00"
+    },
+    "form": {
+      "title": "Envoyez-nous un message",
+      "name": "Nom complet",
+      "namePlaceholder": "Votre nom",
+      "email": "Email",
+      "emailPlaceholder": "votre@email.com",
+      "phone": "Téléphone",
+      "phonePlaceholder": "+216 XX XXX XXX",
+      "subject": "Sujet",
+      "subjectPlaceholder": "Objet de votre message",
+      "message": "Message",
+      "messagePlaceholder": "Votre message...",
+      "captcha": "Vérification de sécurité",
+      "captchaNotConfigured": "Captcha non configuré",
+      "captchaRequired": "Veuillez compléter la vérification de sécurité",
+      "send": "Envoyer",
+      "sending": "Envoi en cours...",
+      "submitFailed": "Erreur lors de l'envoi. Veuillez réessayer.",
+      "success": {
+        "title": "Message envoyé !",
+        "description": "Nous vous répondrons dans les plus brefs délais."
+      }
+    },
+    "features": {
+      "quickResponse": {
+        "title": "Réponse rapide",
+        "description": "Nous répondons sous 24 h sur le sourcing Amen et l’orientation vers Tritonis Motors."
+      },
+      "directSupport": {
+        "title": "Sourcing, suivi & orientation",
+        "description": "Partenaires ou fournisseur tiers sur devis."
+      },
+      "availability": {
+        "title": "Parcours clair",
+        "description": "Catalogue Tritonis pour l’achat du véhicule."
+      }
+    },
+    "cta": {
+      "vehicles": "Catalogue Tritonis Motors",
+      "tarif": "Tarifs sourcing et suivi"
+    }
+  },
+  "admin": {
+    "dashboard": {
+      "title": "Dashboard Amen Global Assistance",
+      "subtitle": "Vue d'ensemble de votre activité - Parcours \"De la Banque à la Clé\"",
+      "activeDossiers": "Dossiers Actifs",
+      "blockedDossiers": "Dossiers Bloqués",
+      "electricVehicles": "Véhicules Électriques",
+      "fcrInProgress": "FCR en Cours",
+      "familyProgram": "Voiture FAMILLE",
+      "riskDossiers": "Dossiers à Risque",
+      "quickActions": "Actions Rapides",
+      "viewAllDossiers": "Voir tous les dossiers",
+      "newDossiers": "Nouveaux dossiers",
+      "legalWatch": "Veille Légale",
+      "documents": "Documents"
+    },
+    "dossiers": {
+      "title": "Dossiers",
+      "subtitle": "Gestion des dossiers clients",
+      "newDossier": "Nouveau dossier",
+      "filters": "Filtres",
+      "step": "Étape du parcours",
+      "regime": "Régime",
+      "status": "Statut",
+      "all": "Toutes",
+      "client": "Client",
+      "vehicle": "Véhicule",
+      "currentStep": "Étape",
+      "regimeType": "Régime",
+      "statusLabel": "Statut",
+      "lastUpdate": "MAJ",
+      "actions": "Actions",
+      "view": "Voir",
+      "noDossiers": "Aucun dossier trouvé"
+    },
+    "fcr": {
+      "title": "Optimisation FCR",
+      "subtitle": "Diagnostic d'éligibilité et montage de dossiers pour minimiser les taxes",
+      "fcrDossiers": "Dossiers FCR",
+      "eligible": "Éligibles",
+      "totalSavings": "Économies totales",
+      "eligibility": "Éligibilité",
+      "savings": "Économies",
+      "toEvaluate": "À évaluer"
+    },
+    "sourcing": {
+      "title": "Sourcing Élite",
+      "subtitle": "Gestion des fournisseurs partenaires et suivi des demandes de sourcing",
+      "dossiersInSourcing": "Dossiers en sourcing",
+      "withSupplier": "Avec fournisseur",
+      "totalValue": "Valeur totale",
+      "vehicleSearched": "Véhicule recherché",
+      "supplier": "Fournisseur",
+      "negotiatedPrice": "Prix négocié",
+      "notAssigned": "Non assigné"
+    },
+    "risques": {
+      "title": "Gestion des Risques",
+      "subtitle": "Audit de conformité avant achat et suivi de l'homologation ATI",
+      "highRisk": "Risque élevé",
+      "mediumRisk": "Risque moyen",
+      "inHomologation": "En homologation",
+      "totalDossiers": "Total dossiers",
+      "riskLevel": "Niveau de risque",
+      "conformity": "Conformité",
+      "toCheck": "À vérifier",
+      "noRisk": "Aucun dossier à risque identifié"
+    },
+    "administratif": {
+      "title": "Ingénierie Administrative",
+      "subtitle": "Interface avec la douane tunisienne et suivi des formalités administratives",
+      "inCustoms": "En douane",
+      "inTransit": "En transit",
+      "delivered": "Livrés",
+      "customsStatus": "Statut douane",
+      "notDefined": "Non défini"
+    },
+    "partenaires": {
+      "title": "Partenaires Logistiques",
+      "subtitle": "Gestion des transitaires et suivi des expéditions",
+      "activePartners": "Partenaires actifs",
+      "assignedDossiers": "Dossiers assignés",
+      "totalPartners": "Total partenaires",
+      "newPartner": "Nouveau partenaire",
+      "partnerList": "Liste des Partenaires",
+      "dossiersAssigned": "dossier(s) assigné(s)",
+      "viewDetails": "Voir détails"
+    },
+    "vehiculesVerts": {
+      "title": "Véhicules Électriques & Hybrides",
+      "subtitle": "Suivi des exonérations douanières et avantages fiscaux",
+      "totalDossiers": "Total dossiers",
+      "electric100": "100% Électriques",
+      "hybrids": "Hybrides",
+      "totalSavings": "Économies totales",
+      "type": "Type",
+      "price": "Prix",
+      "exoneration": "Exonération"
+    },
+    "voitureFamille": {
+      "title": "Voiture FAMILLE",
+      "subtitle": "Suivi du programme gouvernemental \"Voiture pour chaque famille\"",
+      "totalDossiers": "Total dossiers",
+      "inTreatment": "En traitement",
+      "approved": "Approuvés",
+      "eligibility": "Éligibilité",
+      "authoritiesStatus": "Statut autorités",
+      "pending": "En attente"
+    }
+  },
+  "operation": {
+    "timeline": {
+      "demandCreated": {
+        "label": "Demande créée",
+        "description": "Votre demande a été créée et est en cours de traitement"
+      },
+      "modelConfirmed": {
+        "label": "Confirmation du modèle et des frais estimatifs",
+        "description": "Le modèle de véhicule et les frais estimatifs ont été confirmés"
+      },
+      "contractsSigned": {
+        "label": "Signature des contrats",
+        "description": "Les contrats ont été signés et validés"
+      },
+      "orderPlaced": {
+        "label": "Commande passée",
+        "description": "Votre commande a été enregistrée"
+      },
+      "paymentReceived": {
+        "label": "Paiement reçu",
+        "description": "Votre paiement a été confirmé"
+      },
+      "vehicleInTransit": {
+        "label": "Véhicule en transit",
+        "description": "Votre véhicule est en cours de transport"
+      },
+      "portArrival": {
+        "label": "Arrivée au port",
+        "description": "Votre véhicule est arrivé au port de destination"
+      },
+      "customs": {
+        "label": "Dédouanement",
+        "description": "Les formalités douanières sont en cours"
+      },
+      "homologation": {
+        "label": "Homologation",
+        "description": "L'homologation de votre véhicule est en cours"
+      },
+      "delivery": {
+        "label": "Livraison",
+        "description": "Votre véhicule est prêt pour la livraison"
+      }
+    },
+    "financial": {
+      "title": "Informations financières",
+      "cifPrice": "Prix CIF",
+      "cifDescription": "Coût, Assurance et Fret (port de destination)",
+      "estimatedFees": "Estimation des frais en Tunisie",
+      "customsFees": "Dédouanement",
+      "homologationFees": "Homologation",
+      "logisticsFees": "Logistique",
+      "feesNote": "* Les montants indiqués sont des estimations et peuvent varier selon les conditions réelles"
+    },
+    "vehicle": {
+      "title": "Véhicule",
+      "year": "Année",
+      "price": "Prix"
+    },
+    "documents": {
+      "title": "Documents",
+      "download": "Télécharger"
+    },
+    "information": {
+      "title": "Informations"
+    },
+    "progress": {
+      "title": "État d'avancement",
+      "completed": "complété"
+    },
+    "operation": {
+      "title": "Suivi de votre opération"
+    },
+    "backToAmen": "Retour vers Amen",
+    "logout": "Déconnexion"
+  }
+}

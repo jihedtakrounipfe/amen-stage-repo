@@ -1,0 +1,80 @@
+{
+  "hero": {
+    "ctaPortals": "Trouver mon portail",
+    "ctaAssistance": "Assistance automobile",
+    "title": "Le groupe Amen",
+    "titleLine2": "trois portails métiers",
+    "lead": "Vous cherchez une assistance auto. Vous voulez acheter en boutique. Ou trouver une voiture d’occasion. Chaque métier a son site. Choisissez simplement le portail qui vous correspond."
+  },
+  "portals": {
+    "label": "Nos portails",
+    "title": "Accédez à l'activité qui vous concerne",
+    "lead": "Chaque site est autonome : catalogue, devis, sourcing ou accompagnement adapté à la ligne métier.",
+    "open": "Ouvrir"
+  },
+  "portalsContent": {
+    "fcr": {
+      "title": "Sourcing & suivi automobile",
+      "description": "Sourcing et accompagnement de votre projet automobile en Tunisie. Partenaires vérifiés ou fournisseur sur devis — homologation, douane et dossier FCR.",
+      "bullets": [
+        "Sourcing automobile",
+        "Suivi de dossier",
+        "FCR & homologation"
+      ]
+    },
+    "shop": {
+      "title": "Gros, détail & sourcing",
+      "description": "Électronique, maison, agricole et plus — sourcé worldwide. Vente en volume pour entreprises et revendeurs, ou en détail pour un besoin précis, avec devis et accompagnement.",
+      "bullets": [
+        "Gros & détail",
+        "Sourcing international",
+        "Devis sur mesure"
+      ]
+    },
+    "cars": {
+      "title": "Occasion & showroom",
+      "subtitle": "Occasion",
+      "description": "Showroom virtuel Amen Cars : parcourez nos voitures d'occasion en Tunisie, contactez-nous — accompagnement commercial et prix en dinars.",
+      "bullets": [
+        "Voitures d'occasion",
+        "Showroom en ligne",
+        "Accompagnement local"
+      ]
+    }
+  },
+  "about": {
+    "label": "Le groupe",
+    "title": "Amen Global, présent sur plusieurs marchés",
+    "lead": "Nous structurons nos services en portails distincts pour vous orienter rapidement : sourcing et dossier automobile (FCR), catalogue Shop en gros ou en détail avec sourcing worldwide, ou acquisition d'un véhicule d'occasion. Une même exigence de transparence et de suivi, selon votre projet."
+  },
+  "pillars": {
+    "rolesTitle": "Rôles clairs",
+    "rolesText": "Chaque portail correspond à une activité distincte — assistance auto, commerce (gros et détail) et vente de voitures d'occasion.",
+    "networkTitle": "Réseau vérifié",
+    "networkText": "Fournisseurs, partenaires logistiques et processus contrôlés sur chaque ligne métier.",
+    "brandTitle": "Une marque, trois expertises",
+    "brandText": "La même exigence de sérieux : dossier FCR, achat gros ou en détail, ou véhicule d'occasion selon votre besoin."
+  },
+  "cta": {
+    "title": "Prêt à commencer ?",
+    "lead": "Pas besoin de chercher sur plusieurs sites : choisissez le portail adapté et laissez l'équipe dédiée vous accompagner."
+  },
+  "footer": {
+    "official": "Portail officiel — {host}",
+    "rights": "Tous droits réservés.",
+    "brand": "Amen Global",
+    "description": "Trois portails métiers : assistance automobile, commerce international et véhicules d’occasion.",
+    "navTitle": "Navigation",
+    "about": "À propos du groupe",
+    "portals": "Nos portails",
+    "contact": "Nous contacter",
+    "portalTitle": "Sites métiers",
+    "assistance": "Amen Global Assistance",
+    "shop": "Amen Shop",
+    "cars": "Amen Cars",
+    "contactTitle": "Contact",
+    "legalNotice": "Mentions légales",
+    "terms": "CGV",
+    "privacy": "Confidentialité"
+  }
+}

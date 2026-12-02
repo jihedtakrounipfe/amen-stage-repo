@@ -1,0 +1,48 @@
+.cars-admin {
+  --cars-ink: #0a0a0a;
+  --cars-red: #e31b23;
+  --cars-muted: #6e6e6e;
+  --cars-line: #e8e8e8;
+  --cars-paper: #f7f7f7;
+  background: #f4f4f4;
+  color: var(--cars-ink);
+  font-family: var(--font-cars-sans), system-ui, sans-serif;
+}
+
+.dark .cars-admin {
+  --cars-ink: #f5f5f5;
+  --cars-muted: #9a9a9a;
+  --cars-line: #2a2a2a;
+  --cars-paper: #111111;
+  background: #0a0a0a;
+  color: var(--cars-ink);
+}
+
+.cars-admin .font-display {
+  font-family: var(--font-cars-display), Georgia, serif;
+}
+
+.cars-field {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--cars-line);
+  background: transparent;
+  padding: 0.6rem 0;
+  font-size: 0.95rem;
+  outline: none;
+  border-radius: 0;
+}
+
+.cars-field:focus {
+  border-bottom-color: var(--cars-red);
+}
+
+.cars-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cars-muted);
+}

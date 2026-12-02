@@ -1,0 +1,884 @@
+{
+  "welcome": "مرحباً بك في أمن كونسيل أسيسطنص",
+  "description": "Amen Global Assistance — توريد ومتابعة سيارات لتونس.",
+  "navigation": {
+    "home": "الرئيسية",
+    "domaines": "مجالات التدخل",
+    "expertise": "الخبرة الكهربائية والهجينة",
+    "veilleLegale": "المراقبة القانونية",
+    "pourquoiNous": "لماذا نحن؟",
+    "tarif": "الأسعار",
+    "contact": "اتصل بنا",
+    "requestQuote": "طلب عرض أسعار"
+  },
+  "footer": {
+    "companyDescription": "Amen Global Assistance — توريد ومتابعة سيارات لتونس (شركاء أو مورد حسب العرض).",
+    "navigation": "التنقل",
+    "services": {
+      "title": "خدماتنا",
+      "fcr": "FCR (قريباً)",
+      "sourcing": "التوريد والمتابعة",
+      "risques": "مخاطر التصديق",
+      "administratif": "توجيه"
+    },
+    "contact": "اتصل بنا",
+    "allRightsReserved": "جميع الحقوق محفوظة",
+    "legalNotice": "إشعار قانوني",
+    "terms": "الشروط والأحكام",
+    "privacy": "سياسة الخصوصية",
+    "catalogue": "كتالوج Tritonis Motors"
+  },
+  "home": {
+    "hero": {
+      "title": "توريد ومتابعة سيارات لتونس",
+      "subtitle": "Amen تسهّل التوريد والمتابعة. Tritonis Motors تبيع المركبة.",
+      "description": "مع شركائنا، أو مع المورد الذي تختاره — بعرض سعر.",
+      "cta": "تصفح كتالوج Tritonis Motors",
+      "ctaSecondary": "عرض أسعار التوريد"
+    },
+    "partnership": {
+      "badge": "شراكة استراتيجية",
+      "title": "AMEN × TRITONIS",
+      "subtitle": "ابحث عن سيارتك ببساطة — مع Amen في تونس و Tritonis في كندا.",
+      "lead": "في Amen Global Assistance بتونس، نساعدك على إيجاد سيارتك بثقة. نوجّهك لشركاء موثوقين، أو نتقدم مع المورد الذي تفضّله — ونبقى معك للمتابعة. البيع والشحن تتولاهما Tritonis Motors (كندا): استيراد من الصين أو اليابان أو كوريا، جديدة أو مستعملة.",
+      "canada": {
+        "title": "قاعدة كندية",
+        "description": "{companyName} شركة كندية. مصداقية، شفافية EXW → FOB → CIF، جديد ومستعمل."
+      },
+      "roles": {
+        "amen": {
+          "title": "Amen Global Assistance",
+          "description": "توريد ومتابعة مع شركائنا، أو مع موردك حسب العرض."
+        },
+        "trading": {
+          "title": "{companyName}",
+          "description": "بيع وتصدير المركبة. استيراد آسيا المباشر (الصين، اليابان، كوريا)، كتالوج جديد ومستعمل."
+        }
+      },
+      "benefits": [
+        "توريد مع شركائنا",
+        "موردك الخاص ممكن، بعرض سعر",
+        "كتالوج Tritonis Motors — جديد ومستعمل",
+        "شركة كندية للبيع والشحن",
+        "أدوار واضحة: Amen توجّه، Tritonis تبيع",
+        "مرافقة من تونس، بالفرنسية",
+        "ملف FCR — قريباً عبر Amen"
+      ],
+      "cta": "تصفح كتالوج Tritonis Motors",
+      "ctaSecondary": "أسعار توريد Amen",
+      "summary": "Amen يرافقكم في تونس (التوريد وتوجيه الكتالوج). Tritonis Global Trading، شركة كندية، تتولى بيع وتصدير السيارة."
+    },
+    "disclaimer": {
+      "title": "مهم",
+      "text": "Amen Global Assistance لا تبيع المركبات. البيع والتصدير عبر Tritonis Motors (علامة Tritonis Global Trading، كندا). ملف FCR الإداري الكامل سيعالج قريباً عبر Amen."
+    },
+    "expertise": {
+      "badge": "نظام كهربائي / هجين",
+      "title": "مركبات كهربائية وهجينة قابلة للشحن",
+      "subtitle": "النظام الضريبي محفوظ — الأهلية حسب ملفك وقانون المالية.",
+      "benefits": {
+        "title": "ماذا يعني ذلك لك"
+      },
+      "points": {
+        "economies": "إعفاءات / تخفيضات محتملة وفق قانون المالية (حسب الشروط)",
+        "exoneration": "الأهلية تُتحقق حسب ملفك (TRE / الأنظمة المطبقة)",
+        "optimisation": "توجيه نحو كتالوج Tritonis Motors لمركبة مناسبة",
+        "accompagnement": "التحقق من الأهلية قبل التوجيه للكتالوج"
+      },
+      "comparison": {
+        "vehicle": "نوع المركبة",
+        "vehicleValue": "كهربائية / هجينة قابلة للشحن",
+        "exoneration": "النظام",
+        "exonerationValue": "محفوظ (نشط)",
+        "economies": "بيع المركبة",
+        "economiesValue": "Tritonis Motors",
+        "note": "العرض حسب شروط الأهلية."
+      },
+      "learnMore": "اعرف المزيد"
+    },
+    "differentiators": {
+      "title": "لماذا Amen",
+      "subtitle": "توريد واضح، أدوار منفصلة، بلا غموض تجاري",
+      "fiscal": {
+        "title": "توريد الشركاء مجاني",
+        "description": "عرض الإطلاق: الوصول لشبكة الشركاء وكتالوج Tritonis Motors (بدلاً من 299 د.ت)."
+      },
+      "securisation": {
+        "title": "مورد طرف ثالث بعرض سعر",
+        "description": "موردك الخاص؟ ممكن حسب الحالة (فحص / مهمة). قد ترفض Tritonis Motors."
+      },
+      "expertise": {
+        "title": "FCR قريباً — عبر Amen",
+        "description": "لا ملف FCR جاهز اليوم. الدعم الكامل سيُفعّل قريباً عبر Amen."
+      }
+    },
+    "path": {
+      "badge": "المسار الحالي",
+      "title": "من الطلب إلى المركبة",
+      "subtitle": "التركيز على بيع المركبة عبر Tritonis. مسار ملف FCR الكامل (بنك → مفتاح) قريباً عبر Amen.",
+      "comingSoon": ""
+    },
+    "cta": {
+      "title": "جاهز للمتابعة؟",
+      "description": "تصفح كتالوج Tritonis Motors، أو اطلب عرض توريد Amen.",
+      "contact": "اطلب عرض Amen",
+      "catalogue": "تصفح كتالوج Tritonis Motors",
+      "veille": "المراقبة القانونية"
+    },
+    "expertiseThermal": {
+      "badge": "متاح أيضاً",
+      "title": "سيارات حرارية",
+      "subtitle": "لا ندفع الجميع نحو الكهربائية. كثير من العائلات تحتاج بنزين أو ديزل — للعمل والأطفال والطرق بين المدن.",
+      "body": "أخبرنا بما تبحث عنه وما تستطيع إنفاقه. نوجّهك إلى خيارات ملموسة، جديدة أو مستعملة.",
+      "cta": "عرض الكتالوج",
+      "ctaSecondary": "تحدث مع Amen"
+    }
+  },
+  "stepper": {
+    "title": "مسار التوريد → البيع",
+    "subtitle": "اليوم: توجيه إلى كتالوج Tritonis Motors. مسار FCR الكامل (حتى تسليم المفتاح) قريباً عبر Amen.",
+    "step": "الخطوة",
+    "steps": {
+      "conseil": {
+        "title": "الاستشارة",
+        "description": "تشخيص مخصص وتوصيات استراتيجية"
+      },
+      "sourcing": {
+        "title": "التوريد",
+        "description": "الاتصال بموردين موثوقين من خلال شبكتنا"
+      },
+      "transfert": {
+        "title": "التحويل",
+        "description": "إرشاد كامل لإجراءات البنوك والصرف"
+      },
+      "transit": {
+        "title": "العبور",
+        "description": "إدارة لوجستية من خلال شركائنا المعتمدين"
+      },
+      "homologation": {
+        "title": "الموافقة",
+        "description": "التحقق من الامتثال وإدارة إجراءات ATI"
+      },
+      "livraison": {
+        "title": "التسليم",
+        "description": "استلام مركبتك، جاهزة للاستخدام"
+      }
+    },
+    "comingSoonBadge": "FCR الكامل — قريباً"
+  },
+  "expertise": {
+    "hero": {
+      "badge": "نظام كهربائي / هجين",
+      "title": "مركبات كهربائية وهجينة قابلة للشحن",
+      "subtitle": "النظام الضريبي محفوظ — حسب شروط الأهلية."
+    },
+    "advantages": {
+      "title": "ماذا يغيّر هذا النظام",
+      "subtitle": "مزايا وفق قانون المالية (حسب الشروط).",
+      "economies": {
+        "title": "تخفيف جمركي محتمل",
+        "description": "إطار مواتٍ قد ينطبق على الكهرباء / الهجين القابل للشحن وفق قانون المالية (حسب الشروط)."
+      },
+      "exoneration": {
+        "title": "ضرائببة أخف محتملة",
+        "description": "قد تُخفَّض الضريبة / الرسوم حسب نوع المركبة والأهلية — يُتحقق حسب الحالة."
+      },
+      "securite": {
+        "title": "توضيح الأهلية",
+        "description": "توجيه حول ملفك (TRE / الأنظمة). لا تجهيز ملف FCR كامل نشط اليوم."
+      },
+      "rapidite": {
+        "title": "المسار الحالي",
+        "description": "توريد Amen (مجاني / بعرض سعر) → بيع Tritonis Motors. ملف FCR الكامل قريباً عبر Amen."
+      }
+    },
+    "process": {
+      "title": "كيف تتقدم اليوم",
+      "subtitle": "دون وعد بملف FCR جاهز",
+      "step1": {
+        "title": "تحديد الحاجة",
+        "description": "كهربائي أم هجين قابل للشحن؟ نوجّهك لملف المركبة المناسب."
+      },
+      "step2": {
+        "title": "توريد ومتابعة Amen",
+        "description": "مسار الشركاء (مجاني) أو مورد طرف ثالث بعرض سعر."
+      },
+      "step3": {
+        "title": "الشراء عبر Tritonis Motors",
+        "description": "بيع وتصدير Tritonis Motors — مركبات آسيا CN/JP/KR، عروض CIF رادس."
+      },
+      "step4": {
+        "title": "FCR قريباً",
+        "description": "ملف FCR الإداري الكامل سيعالج قريباً عبر Amen — وليس اليوم."
+      }
+    },
+    "disclaimer": {
+      "title": "مهم",
+      "text": "نظام الكهرباء / الهجين محفوظ."
+    },
+    "cta": {
+      "title": "تصفح المركبات المؤهلة",
+      "description": "تصفح كتالوج Tritonis Motors، أو اطّلع على أسعار توريد Amen.",
+      "button": "كتالوج Tritonis Motors",
+      "buttonSecondary": "أسعار التوريد"
+    },
+    "comparison": {
+      "title": "كهربائي وهجين وحراري",
+      "subtitle": "استراتيجيتنا تقوم على المركبات الكهربائية والهجينة القابلة للشحن — لا سيما بالنظر إلى الإطار الجبائي والجمركي في تونس. نعمل أيضاً على المركبات الحرارية.",
+      "note": "نفس المسار التجاري للاثنين: توريد Amen → بيع Tritonis Motors.",
+      "electric": {
+        "title": "كهربائي / هجين قابل للشحن",
+        "badge": "محور استراتيجي",
+        "exoneration": "إطار جبائي وجمركي مخصص لهذه المركبات في تونس (حسب الشروط)",
+        "speed": "نظام ELECTRIC_HYBRID محفوظ ونشط",
+        "simplicity": "جديد ومستعمل عبر Tritonis Motors"
+      },
+      "traditional": {
+        "title": "حراري",
+        "badge": "أيضاً ضمن عرضنا",
+        "taxes": "نظام جبائي / جمركي حسب الملف",
+        "delays": "جديد ومستعمل عبر Tritonis Motors",
+        "complexity": "استيراد آسيا ممكن (CN/JP/KR) — عروض CIF رادس"
+      }
+    }
+  },
+  "domaines": {
+    "hero": {
+      "title": "مجالات تدخلنا",
+      "subtitle": "أربعة مجالات للتقدّم بوضوح.",
+      "description": "توريد ومتابعة اليوم؛ ملف FCR الكامل قريباً عبر Amen."
+    },
+    "title": "ما نقدمه",
+    "subtitle": "توريد ومتابعة سيارات لتونس.",
+    "fcr": {
+      "title": "ملف FCR (قريباً)",
+      "description": "",
+      "features": {
+        "diagnostic": "أهلية المركبة / رسالة مرنة متاحة الآن",
+        "montage": "الملف الإداري الكامل — تفعيل قادم",
+        "optimisation": "عبر Amen فقط (وليس Tritonis)",
+        "suivi": "في الأثناء: بيع المركبة عبر Tritonis Motors"
+      },
+      "panelNote": "تفعيل الملف الإداري الكامل قريباً."
+    },
+    "sourcing": {
+      "title": "التوريد والمتابعة",
+      "description": "مساران: شركاء مشمولون (مجاني) أو مورد طرف ثالث بعرض سعر. كتالوج Tritonis Motors — استيراد CN/JP/KR، جديد ومستعمل.",
+      "features": {
+        "fournisseurs": "شبكة الشركاء (المسار المفضل، مجاني)",
+        "prix": "مورد طرف ثالث: بعرض سعر حسب الحالة — قد ترفض Tritonis",
+        "securite": "توجيه إلى Tritonis Motors للبيع / CIF رادس",
+        "qualite": "فحص / عناية واجبة حسب المسار"
+      }
+    },
+    "risques": {
+      "title": "تأمين التوريد",
+      "description": "فحوصات مفيدة قبل الالتزام (امتثال، فحص) — دون وعد بملف FCR جاهز اليوم.",
+      "features": {
+        "audit": "العناية الواجبة للمورد (مسار الطرف الثالث)",
+        "conformite": "نقاط امتثال قبل الالتزام",
+        "homologation": "توجيه مخاطر التصديق (معلوماتي)",
+        "prevention": "حق رفض Tritonis لمورد العميل"
+      }
+    },
+    "administratif": {
+      "title": "الدعم (النطاق الحالي)",
+      "description": "نصح وتوجيه توريد. إجراءات FCR الكاملة ستُعالج قريباً عبر Amen — وليست خدمة من الألف إلى الياء اليوم.",
+      "features": {
+        "douane": "معلومات / توجيه (لا ملف FCR نشط)",
+        "administration": "FCR الكامل — قريباً عبر Amen",
+        "formalites": "البيع والتصدير: Tritonis Motors",
+        "interface": "زر الكتالوج للتقدم عملياً"
+      }
+    },
+    "approach": {
+      "title": "نهجنا",
+      "subtitle": "أدوار واضحة بلا غموض تجاري",
+      "personal": {
+        "title": "توريد مناسب",
+        "description": "مسار الشركاء (مجاني) أو مورد طرف ثالث بعرض سعر حسب وضعك."
+      },
+      "expert": {
+        "title": "أدوار منفصلة",
+        "description": "خبرة مهنية مع أدوار مفصولة بوضوح."
+      },
+      "complete": {
+        "title": "شفافية",
+        "description": "لا وعد « بنك → مفتاح » اليوم. التركيز على بيع المركبة + توريد."
+      }
+    },
+    "cta": {
+      "title": "جاهز للمتابعة؟",
+      "description": "تصفح كتالوج Tritonis Motors، أو اطّلع على أسعار توريد Amen (مجاني / بعرض سعر).",
+      "button": "تصفح كتالوج Tritonis Motors",
+      "buttonSecondary": "أسعار التوريد"
+    }
+  },
+  "risques": {
+    "hero": {
+      "badge": "توريد آمن",
+      "title": "لماذا نحن؟",
+      "subtitle": "الخطر الحقيقي هو المسار والموردون",
+      "description": "فحوصات مفيدة قبل الالتزام: امتثال، فحص، توجيه."
+    },
+    "disclaimer": {
+      "title": "مهم",
+      "text": "مرافقة التوريد اليوم؛ ملف FCR قريباً عبر Amen."
+    },
+    "vigilance": {
+      "title": "ما يهم حقاً",
+      "subtitle": "الموردون، مسار واضح، وأدوار منفصلة: Amen تورّد، Tritonis تبيع."
+    },
+    "homologation": {
+      "title": "الموردون",
+      "subtitle": "الخطر الحقيقي",
+      "description": "الدفع لمورد مجهول يبقى الخطر الأساسي. Amen توجّهك لتوريد منظم (شبكة شركاء أو طرف ثالث حسب العرض) — دون بيع المركبة.",
+      "risks": {
+        "refus": "مورد مجهول أو غير موثوق",
+        "normes": "دفع دون إطار واضح",
+        "technique": "خطر احتيال أو اختفاء",
+        "delais": "لا ملاذ واضح بعد التحويل"
+      },
+      "solutions": {
+        "audit": "توجيه نحو شركاء موثوقين",
+        "verification": "مسار الشركاء (مجاني) أو طرف ثالث حسب العرض",
+        "conformite": "إطار تجاري واضح قبل الالتزام",
+        "prevention": "توجيه واضح قبل الالتزام"
+      }
+    },
+    "bancaire": {
+      "title": "مسار الشراء",
+      "subtitle": "أدوار واضحة",
+      "description": "بدون مسار واضح يمر المال والمركبة عبر وسطاء غير محددين. معنا: توريد Amen → بيع Tritonis Motors (كندا، استيراد آسيا CN/JP/KR، عروض CIF رادس).",
+      "risks": {
+        "legalite": "دفع خارج مسار منظم",
+        "procedures": "وسطاء غير معروفين",
+        "change": "فقدان الرؤية على الملف",
+        "transfert": "مسؤولية ضبابية عند المشكلة"
+      },
+      "solutions": {
+        "guidance": "توريد Amen + بيع Tritonis",
+        "procedures": "مخاطبون وخطوات محددة",
+        "legalite": "تعريفات التوريد: مجاني / حسب العرض",
+        "accompagnement": "لا وعد بملف FCR جاهز اليوم"
+      }
+    },
+    "invisibilite": {
+      "title": "الشفافية وخطوات لاحقة",
+      "subtitle": "وضوح حول من يفعل ماذا",
+      "description": "تعرف من يوجّه، من يبيع، وما القادم بخصوص الملف.",
+      "risks": {
+        "complexite": "خلط حول من يبيع المركبة",
+        "interlocuteurs": "توقع ملف FCR فوري",
+        "documents": "وعود من الألف إلى الياء غير قابلة عند الإطلاق",
+        "suivi": "خلط أدوار Amen / Tritonis"
+      },
+      "solutions": {
+        "unique": "بيع المركبة عبر Tritonis Motors",
+        "centralisation": "توريد Amen · FCR قريباً",
+        "dashboard": "كتالوج Tritonis لاختيار المركبة",
+        "transparence": "أهلية FCR / الأنظمة: رسالة ناعمة"
+      }
+    },
+    "risks": {
+      "title": "المخاطر"
+    },
+    "solutions": {
+      "title": "نهجنا"
+    },
+    "process": {
+      "title": "كيف تتقدم اليوم",
+      "subtitle": "ثلاث خطوات للتقدّم دون لبس",
+      "step1": {
+        "title": "توريد ومتابعة Amen",
+        "description": "مسار الشركاء (مجاني) أو مورد طرف ثالث بعرض سعر."
+      },
+      "step2": {
+        "title": "الشراء عبر Tritonis Motors",
+        "description": "بيع وتصدير Tritonis Motors — مركبات آسيا CN/JP/KR، عروض CIF رادس."
+      },
+      "step3": {
+        "title": "FCR قريباً",
+        "description": "الملف الإداري الكامل — قريباً، تعالجه Amen."
+      }
+    },
+    "cta": {
+      "title": "اطلع على المركبات",
+      "description": "تصفح كتالوج Tritonis Motors، أو اطّلع على تعريفات توريد Amen.",
+      "button": "اتصل بنا",
+      "vehicles": "كتالوج Tritonis Motors",
+      "tarif": "تعريفات التوريد"
+    },
+    "meta": {
+      "title": "لماذا نحن؟",
+      "description": "Amen تسهّل التوريد؛ Tritonis Motors تبيع المركبة. Amen لا تبيع. ملف FCR الكامل — قريباً عبر Amen."
+    },
+    "administration": {
+      "title": "الإدارة",
+      "subtitle": "الإجراءات والملف",
+      "description": "الاستيراد والتسجيل: خطوات كثيرة، وثائق يجب مواءمتها، وتأخيرات قد تعيقك إذا لم يُخطَّط للملف مسبقاً.",
+      "risks": {
+        "documents": "وثائق ناقصة أو غير متسقة بين البائع والبنك والإدارة",
+        "douane": "سوء فهم الرسوم أو الضرائب أو النظام المطبق",
+        "delais": "تعطّل أو تأخير جمركي أو إداري",
+        "eligibilite": "لبس حول الأهلية (FCR، TRE، الأنظمة) قبل الشراء"
+      },
+      "solutions": {
+        "orientation": "توجيه واضح حول ما هو نشط اليوم",
+        "cadrage": "بيع المركبة عبر Tritonis · مرافقة عبر Amen",
+        "fcr": "ملف FCR الكامل — قريباً عبر Amen",
+        "eligibilite": "تحقق أولي من الأهلية قبل التقدّم"
+      }
+    }
+  },
+  "pourquoi": {
+    "meta": {
+      "title": "لماذا نحن؟",
+      "description": "اكتشف لماذا يمكنك الوثوق بـ Amen Global Assistance في مشروعك السياراتي في تونس."
+    },
+    "hero": {
+      "badge": "الثقة أولاً",
+      "title": "لماذا نحن؟",
+      "subtitle": "لأن مشروعك السياراتي يستحق الوضوح والدقة ومرافقة إنسانية حقيقية.",
+      "description": "هدفنا بسيط: أن تتقدم بثقة، مع محاورين موثوقين ومسار شفاف."
+    },
+    "promise": {
+      "title": "ما نعدكم به",
+      "text": "شفافية في الأسعار والمراحل، خبرة محلية في تونس، وشراكة مع {companyName}، وكالة كندية متخصصة في توريد المركبات. معاً، نؤمن قراركم — دون وعود غير واقعية."
+    },
+    "reasons": {
+      "title": "أسباب ملموسة للثقة بنا",
+      "subtitle": "لا كلام فارغ: التزامات يمكنكم التحقق منها في كل مرحلة.",
+      "items": [
+        {
+          "title": "أسعار ومسار واضحان",
+          "description": "تعرفون إلى أين تتجهون: باقات معلنة، مراحل موضّحة، دون مفاجآت غير ضرورية."
+        },
+        {
+          "title": "خبرة سياراتية في تونس",
+          "description": "معرفة دقيقة بالسياق المحلي، وبالمحركات الكهربائية والهجينة، وبتحديات الاستيراد."
+        },
+        {
+          "title": "شريك كندي {companyName}",
+          "description": "توريد دولي مدعوم بهيكل كندي، لمزيد من المصداقية والاحترافية."
+        },
+        {
+          "title": "محاور واحد",
+          "description": "أقل تشتتاً: متابعة واضحة، إجابات دقيقة، ورؤية شاملة لملفك."
+        },
+        {
+          "title": "فحص ومسار آمن",
+          "description": "في التوريد، نعطي الأولوية للتحقق قبل الالتزام ومسار منظم حتى تونس."
+        },
+        {
+          "title": "نصائح محايدة",
+          "description": "نساعدكم على اتخاذ القرار وفق مصلحتكم — لا وفق الاستعجال."
+        },
+        {
+          "title": "قراءة الأسواق الدولية",
+          "description": "الصين، كوريا، اليابان، الشرق الأوسط أو أوروبا: ننظر إلى حيث يكون لمشروعكم أكبر معنى."
+        },
+        {
+          "title": "مرافقة مخصصة",
+          "description": "كل وضع مختلف. نكيّف مستوى المرافقة مع احتياجكم الحقيقي."
+        }
+      ]
+    },
+    "process": {
+      "title": "كيف نعمل",
+      "subtitle": "ثلاث مراحل بسيطة لبناء الثقة خطوة بخطوة.",
+      "steps": [
+        {
+          "title": "الاستماع",
+          "description": "نبدأ بحاجتكم وميزانيتكم وسياقكم — قبل أي اقتراح."
+        },
+        {
+          "title": "التأمين",
+          "description": "فحص وتحقق وإطار واضح للمسار: لتقليل المفاجآت السيئة."
+        },
+        {
+          "title": "المرافقة",
+          "description": "متابعة إنسانية حتى الخطوة المنطقية التالية لمشروعكم، بوضوح في كل مرحلة."
+        }
+      ]
+    },
+    "cta": {
+      "title": "لنتحدث عن مشروعكم",
+      "description": "أخبرونا بما تبحثون عنه. سنوضح لكم بصراحة كيف يمكننا مساعدتكم.",
+      "contact": "اتصلوا بنا",
+      "tarif": "اطلعوا على أسعارنا",
+      "vehicles": "تصفح كتالوج Tritonis Motors"
+    }
+  },
+  "tarif": {
+    "meta": {
+      "title": "أسعار التوريد — Amen Global Assistance",
+      "description": "توريد الشركاء مجاني (ترويجي) أو مورد بعرض سعر. Amen لا تبيع المركبات."
+    },
+    "hero": {
+      "badge": "توريد لتونس",
+      "title": "مساران واضحان",
+      "subtitle": "شبكة الشركاء مشمولة — أو موردك حسب العرض.",
+      "description": "تصفح كتالوج Tritonis Motors لشراء المركبة. ملف FCR الكامل قريباً عبر Amen."
+    },
+    "intro": {
+      "title": "Amen تورّد — Tritonis Motors تبيع",
+      "text": "وفقاً للوائح التونسية، Amen Global Assistance لا تبيع المركبات. نسهّل التوريد؛ البيع والتصدير عبر Tritonis Motors (كندا)."
+    },
+    "offers": {
+      "title": "عروض التوريد",
+      "subtitle": "",
+      "featured": "موصى به",
+      "launchBadge": "عرض الإطلاق",
+      "insteadOf": "بدلاً من",
+      "currency": "د.ت",
+      "cta": "ناقش مشروعي",
+      "from": "ابتداءً من",
+      "ctaCatalogue": "تصفح كتالوج Tritonis Motors",
+      "ctaContact": "اطلب عرض سعر",
+      "partner": {
+        "title": "توريد ومتابعة الشركاء",
+        "tagline": "عبر شبكتنا الموثوقة",
+        "price": "0",
+        "oldPrice": "299",
+        "priceLabel": "0 د.ت · عرض الإطلاق (بدلاً من 299 د.ت)",
+        "intro": "الوصول إلى كتالوج Tritonis Motors (استيراد مباشر CN / JP / KR). توريد الشركاء مشمول خلال عرض الإطلاق.",
+        "features": [
+          "كتالوج Tritonis Motors — الصين، اليابان، كوريا",
+          "جديد ومستعمل",
+          "عرض CIF رادس",
+          "توريد الشركاء مشمول — مجاني",
+          "توجيه بيع المركبة (لا ملف FCR جاهز اليوم)"
+        ],
+        "benefit": "المسار المفضل: مركبات موثوقة، هامش ضمن CIF Tritonis، توريد Amen مجاني خلال العرض."
+      },
+      "thirdParty": {
+        "title": "مورد طرف ثالث",
+        "tagline": "موردك الخاص",
+        "priceLabel": "بعرض سعر · حسب الحالة",
+        "intro": "لديك مورد بالفعل؟ ممكن بعرض سعر (فحص / مهمة). قد تقبل Tritonis Motors المورد أو ترفضه.",
+        "features": [
+          "العناية الواجبة للمورد",
+          "فحص عند الحاجة",
+          "مهمة ميدانية عند الاقتضاء",
+          "لا سعر علني — عرض مخصص",
+          "حق الرفض لـ Tritonis Motors",
+          "لا ضمان للقبول"
+        ],
+        "benefit": "مسار ثانوي: احتكاك مقصود. لا سعر ثابت علني — عرض عند الطلب فقط."
+      }
+    },
+    "trust": {
+      "title": "ما يجب أن تعرفه",
+      "subtitle": "أسعار توريد واضحة، أدوار منفصلة، دون وعد بملف FCR جاهز اليوم.",
+      "points": [
+        {
+          "title": "الشركاء: مجاني (0 د.ت)",
+          "description": "عرض الإطلاق (بدلاً من 299 د.ت). الوصول إلى كتالوج Tritonis Motors."
+        },
+        {
+          "title": "مورد طرف ثالث: بعرض سعر",
+          "description": "لا مبلغ علني. فحص / مهمة حسب الحالة. قد ترفض Tritonis."
+        },
+        {
+          "title": "Amen لا تبيع",
+          "description": "وفقاً للوائح التونسية. البيع والتصدير عبر Tritonis Motors."
+        },
+        {
+          "title": "Tritonis Motors تبيع",
+          "description": "استيراد مباشر CN/JP/KR، جديد ومستعمل، عروض CIF رادس — شركة كندية."
+        },
+        {
+          "title": "FCR قريباً عبر Amen",
+          "description": "ملف FCR الكامل سيعالج قريباً عبر Amen — وليس اليوم."
+        }
+      ]
+    },
+    "disclaimer": {
+      "title": "مهم",
+      "text": "رسوم التوريد فقط. بيع المركبة تتولاه Tritonis Motors."
+    },
+    "cta": {
+      "title": "لنتحدث عن مشروعكم",
+      "subtitle": "مركبة واحدة أو حجم: أخبرونا باحتياجكم، وسنوجّهكم إلى الصيغة الأنسب.",
+      "button": "اتصلوا بنا"
+    }
+  },
+  "veille": {
+    "hero": {
+      "badge": "يقظة قانونية",
+      "title": "يقظة قانونية وفرص",
+      "subtitle": "تحديثات تنظيمية وضريبية مفيدة لاستيراد السيارات إلى تونس. Amen تسهّل التوريد؛ Tritonis Motors تبيع المركبة."
+    },
+    "search": {
+      "placeholder": "ابحث عن مقال...",
+      "button": "بحث"
+    },
+    "popular": {
+      "title": "مقالات شائعة"
+    },
+    "articles": {
+      "title": "كل المقالات",
+      "empty": "لا توجد مقالات متاحة حالياً."
+    },
+    "readMore": "اقرأ المزيد",
+    "back": "رجوع",
+    "views": "مشاهدات",
+    "backToList": "العودة إلى القائمة",
+    "disclaimer": {
+      "title": "مهم",
+      "text": "محتوى إعلامي — دون التزام تجاري."
+    },
+    "cta": {
+      "title": "الخطوة التالية",
+      "description": "تصفح كتالوج Tritonis Motors أو تعريفات توريد Amen (مجاني / حسب العرض).",
+      "vehicles": "كتالوج Tritonis Motors",
+      "tarif": "تعريفات التوريد",
+      "contact": "اتصل بنا"
+    }
+  },
+  "contact": {
+    "title": "اتصل بنا",
+    "subtitle": "أسئلة حول توريد Amen أو الشراء عبر Tritonis Motors.",
+    "disclaimer": {
+      "title": "الأدوار",
+      "text": "Amen توجّه التوريد والمتابعة. Tritonis Motors تتولى البيع (كندا)."
+    },
+    "contactInfo": {
+      "title": "معلومات الاتصال",
+      "phone": "الهاتف",
+      "email": "البريد الإلكتروني",
+      "address": "العنوان",
+      "location": "تونس",
+      "hours": "ساعات العمل",
+      "hoursWeek": "الاثنين - الجمعة: 9:00 - 18:00",
+      "hoursSat": "السبت: 9:00 - 13:00"
+    },
+    "form": {
+      "title": "أرسل لنا رسالة",
+      "name": "الاسم الكامل",
+      "namePlaceholder": "اسمك",
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "you@email.com",
+      "phone": "الهاتف",
+      "phonePlaceholder": "+216 XX XXX XXX",
+      "subject": "الموضوع",
+      "subjectPlaceholder": "موضوع رسالتك",
+      "message": "الرسالة",
+      "messagePlaceholder": "رسالتك...",
+      "captcha": "التحقق الأمني",
+      "captchaNotConfigured": "لم يُهيأ Captcha",
+      "captchaRequired": "يرجى إكمال التحقق الأمني",
+      "send": "إرسال",
+      "sending": "جاري الإرسال...",
+      "submitFailed": "خطأ في الإرسال. حاول مرة أخرى.",
+      "success": {
+        "title": "تم إرسال الرسالة!",
+        "description": "سنرد عليك في أقرب وقت ممكن."
+      }
+    },
+    "features": {
+      "quickResponse": {
+        "title": "رد سريع",
+        "description": "نرد خلال 24 ساعة حول توريد Amen والتوجيه نحو Tritonis Motors."
+      },
+      "directSupport": {
+        "title": "توريد ومتابعة وتوجيه",
+        "description": "شركاء مجاني أو مورد طرف ثالث حسب العرض — Amen لا تبيع المركبة."
+      },
+      "availability": {
+        "title": "مسار واضح",
+        "description": "كتالوج Tritonis للشراء. ملف FCR الكامل — قريباً، تعالجه Amen."
+      }
+    },
+    "cta": {
+      "vehicles": "كتالوج Tritonis Motors",
+      "tarif": "تعريفات التوريد"
+    }
+  },
+  "admin": {
+    "dashboard": {
+      "title": "لوحة تحكم Amen Global Assistance",
+      "subtitle": "نظرة عامة على نشاطك - رحلة \"من البنك إلى المفتاح\"",
+      "activeDossiers": "الملفات النشطة",
+      "blockedDossiers": "الملفات المحظورة",
+      "electricVehicles": "المركبات الكهربائية",
+      "fcrInProgress": "FCR قيد التنفيذ",
+      "familyProgram": "برنامج سيارة العائلة",
+      "riskDossiers": "الملفات المعرضة للخطر",
+      "quickActions": "إجراءات سريعة",
+      "viewAllDossiers": "عرض جميع الملفات",
+      "newDossiers": "ملفات جديدة",
+      "legalWatch": "المراقبة القانونية",
+      "documents": "المستندات"
+    },
+    "dossiers": {
+      "title": "الملفات",
+      "subtitle": "إدارة ملفات العملاء",
+      "newDossier": "ملف جديد",
+      "filters": "المرشحات",
+      "step": "مرحلة الرحلة",
+      "regime": "النظام",
+      "status": "الحالة",
+      "all": "الكل",
+      "client": "العميل",
+      "vehicle": "المركبة",
+      "currentStep": "المرحلة",
+      "regimeType": "النظام",
+      "statusLabel": "الحالة",
+      "lastUpdate": "آخر تحديث",
+      "actions": "الإجراءات",
+      "view": "عرض",
+      "noDossiers": "لم يتم العثور على ملفات"
+    },
+    "fcr": {
+      "title": "تحسين FCR",
+      "subtitle": "تشخيص الأهلية وإعداد الملف لتقليل الضرائب",
+      "fcrDossiers": "ملفات FCR",
+      "eligible": "مؤهل",
+      "totalSavings": "إجمالي التوفير",
+      "eligibility": "الأهلية",
+      "savings": "التوفير",
+      "toEvaluate": "لتقييم"
+    },
+    "sourcing": {
+      "title": "التوريد النخبوي",
+      "subtitle": "إدارة موردي الشركاء ومتابعة طلبات التوريد",
+      "dossiersInSourcing": "الملفات قيد التوريد",
+      "withSupplier": "مع مورد",
+      "totalValue": "القيمة الإجمالية",
+      "vehicleSearched": "المركبة المطلوبة",
+      "supplier": "المورد",
+      "negotiatedPrice": "السعر المتفاوض عليه",
+      "notAssigned": "غير معين"
+    },
+    "risques": {
+      "title": "إدارة المخاطر",
+      "subtitle": "تدقيق الامتثال قبل الشراء ومتابعة الموافقة ATI",
+      "highRisk": "مخاطر عالية",
+      "mediumRisk": "مخاطر متوسطة",
+      "inHomologation": "قيد الموافقة",
+      "totalDossiers": "إجمالي الملفات",
+      "riskLevel": "مستوى المخاطر",
+      "conformity": "الامتثال",
+      "toCheck": "للتحقق",
+      "noRisk": "لم يتم تحديد ملفات معرضة للخطر"
+    },
+    "administratif": {
+      "title": "الهندسة الإدارية",
+      "subtitle": "واجهة مع الجمارك التونسية ومتابعة الإجراءات الإدارية",
+      "inCustoms": "في الجمارك",
+      "inTransit": "قيد العبور",
+      "delivered": "تم التسليم",
+      "customsStatus": "حالة الجمارك",
+      "notDefined": "غير محدد"
+    },
+    "partenaires": {
+      "title": "شركاء الخدمات اللوجستية",
+      "subtitle": "إدارة الشاحنين ومتابعة الشحنات",
+      "activePartners": "الشركاء النشطون",
+      "assignedDossiers": "الملفات المعينة",
+      "totalPartners": "إجمالي الشركاء",
+      "newPartner": "شريك جديد",
+      "partnerList": "قائمة الشركاء",
+      "dossiersAssigned": "ملف(ات) معينة",
+      "viewDetails": "عرض التفاصيل"
+    },
+    "vehiculesVerts": {
+      "title": "المركبات الكهربائية والهجينة",
+      "subtitle": "متابعة إعفاءات الجمارك والفوائد الضريبية",
+      "totalDossiers": "إجمالي الملفات",
+      "electric100": "كهربائية 100%",
+      "hybrids": "هجينة",
+      "totalSavings": "إجمالي التوفير",
+      "type": "النوع",
+      "price": "السعر",
+      "exoneration": "الإعفاء"
+    },
+    "voitureFamille": {
+      "title": "برنامج سيارة العائلة",
+      "subtitle": "متابعة برنامج الحكومة \"سيارة لكل عائلة\"",
+      "totalDossiers": "إجمالي الملفات",
+      "inTreatment": "قيد المعالجة",
+      "approved": "موافق عليه",
+      "eligibility": "الأهلية",
+      "authoritiesStatus": "حالة السلطات",
+      "pending": "قيد الانتظار"
+    }
+  },
+  "operation": {
+    "timeline": {
+      "demandCreated": {
+        "label": "تم إنشاء الطلب",
+        "description": "تم إنشاء طلبك وهو قيد المعالجة"
+      },
+      "modelConfirmed": {
+        "label": "تأكيد النموذج والرسوم المقدرة",
+        "description": "تم تأكيد نموذج المركبة والرسوم المقدرة"
+      },
+      "contractsSigned": {
+        "label": "توقيع العقود",
+        "description": "تم توقيع العقود والتحقق منها"
+      },
+      "orderPlaced": {
+        "label": "تم تقديم الطلب",
+        "description": "تم تسجيل طلبك"
+      },
+      "paymentReceived": {
+        "label": "تم استلام الدفع",
+        "description": "تم تأكيد دفعتك"
+      },
+      "vehicleInTransit": {
+        "label": "المركبة في العبور",
+        "description": "مركبتك قيد النقل"
+      },
+      "portArrival": {
+        "label": "الوصول إلى الميناء",
+        "description": "وصلت مركبتك إلى ميناء الوجهة"
+      },
+      "customs": {
+        "label": "التخليص الجمركي",
+        "description": "الإجراءات الجمركية قيد التنفيذ"
+      },
+      "homologation": {
+        "label": "التصديق",
+        "description": "تصديق مركبتك قيد التنفيذ"
+      },
+      "delivery": {
+        "label": "التسليم",
+        "description": "مركبتك جاهزة للتسليم"
+      }
+    },
+    "financial": {
+      "title": "المعلومات المالية",
+      "cifPrice": "سعر CIF",
+      "cifDescription": "التكلفة والتأمين والشحن (ميناء الوجهة)",
+      "estimatedFees": "تقدير الرسوم في تونس",
+      "customsFees": "التخليص الجمركي",
+      "homologationFees": "التصديق",
+      "logisticsFees": "اللوجستيات",
+      "feesNote": "* المبالغ المشار إليها هي تقديرات وقد تختلف حسب الظروف الفعلية"
+    },
+    "vehicle": {
+      "title": "المركبة",
+      "year": "السنة",
+      "price": "السعر"
+    },
+    "documents": {
+      "title": "الوثائق",
+      "download": "تحميل"
+    },
+    "information": {
+      "title": "المعلومات"
+    },
+    "progress": {
+      "title": "حالة التقدم",
+      "completed": "مكتمل"
+    },
+    "operation": {
+      "title": "متابعة عمليتك"
+    },
+    "backToAmen": "العودة إلى Amen",
+    "logout": "تسجيل الخروج"
+  }
+}

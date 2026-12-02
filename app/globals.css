@@ -1,0 +1,179 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+    --radius: 0.5rem;
+    /* Amen brand tokens (shared with /amen + admin) */
+    --amen-primary: #4C3FE0;
+    --amen-primary-dark: #3730A3;
+    --amen-primary-light: #6D63F0;
+    --amen-primary-bright: #8B83F7;
+    --amen-primary-soft: #B4AEFC;
+    --amen-accent: #5B52E8;
+    --amen-accent-light: #8B83F7;
+    --amen-accent-soft: #B4AEFC;
+    --amen-accent-deep: #3730A3;
+    --amen-bg: #F6F7FC;
+    --amen-bg-soft: #EBEEF8;
+    --amen-bg-card: #FFFFFF;
+    --amen-bg-warm: #F9FAFE;
+    --amen-text: #1A1F36;
+    --amen-text-dark: #0B1020;
+    --amen-text-light: #3A4258;
+    --amen-text-soft: #6B728E;
+    --amen-gray: #EBEEF8;
+    --amen-gray-light: #F6F7FC;
+    --amen-gray-dark: #D8DCEB;
+    --amen-gray-deep: #B8BFE0;
+    --amen-blue: #4C3FE0;
+    --amen-blue-dark: #3730A3;
+    --amen-blue-light: #6D63F0;
+    --amen-white: #FFFFFF;
+    --amen-black: #0B1020;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --amen-primary: #8B83F7;
+    --amen-primary-dark: #6D63F0;
+    --amen-primary-light: #A9A3FA;
+    --amen-primary-bright: #C4BFFC;
+    --amen-primary-soft: #3D3A6B;
+    --amen-accent: #8B83F7;
+    --amen-accent-light: #A9A3FA;
+    --amen-accent-soft: #3D3A6B;
+    --amen-accent-deep: #6D63F0;
+    --amen-bg: #0B1020;
+    --amen-bg-soft: #12182A;
+    --amen-bg-card: #151B2E;
+    --amen-bg-warm: #101628;
+    --amen-text: #E6E9F2;
+    --amen-text-dark: #F8FAFC;
+    --amen-text-light: #C5CBD8;
+    --amen-text-soft: #94A0B8;
+    --amen-gray: #1A2238;
+    --amen-gray-light: #12182A;
+    --amen-gray-dark: #2A3348;
+    --amen-gray-deep: #3D4660;
+    --amen-blue: #8B83F7;
+    --amen-blue-dark: #6D63F0;
+    --amen-blue-light: #A9A3FA;
+    --amen-white: #F8FAFC;
+    --amen-black: #020617;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.3);
+    border-radius: 3px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.5);
+  }
+  
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(71, 85, 105, 0.4);
+  }
+  
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(71, 85, 105, 0.6);
+  }
+}
+
+@layer base {
+  /* Masquer les flèches (spinners) sur tous les champs numériques */
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+  
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+
+
+
+
+
+
+
+
+/* Message d'erreur de la vente : petite secousse pour attirer l'œil. */
+@keyframes ops-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="ops-shake"] { animation: none !important; }
+}
+
+/* Cartes : les calques Leaflet (z-index 400 à 1000) restent dans la carte et ne passent plus
+   au-dessus des panneaux, menus et fenêtres de l'app. */
+.leaflet-container {
+  z-index: 0;
+  isolation: isolate;
+}

@@ -1,0 +1,270 @@
+import { NextResponse } from "next/server"
+import { prisma } from "@/lib/prisma"
+import { getEmailConfig, sendEmail } from "@/lib/email-service"
+import { BusinessUnit } from "@prisma/client"
+import { getTurnstileSecretKey } from "@/lib/turnstile-config"
+import { getAmenShopCustomerSession } from "@/lib/amen-shop-customer"
+
+export const runtime = "nodejs"
+
+type ContactPayload = {
+  name: string
+  email: string
+  phone?: string
+  subject: string
+  message: string
+  turnstileToken: string
+  businessUnit?: "AMEN" | "TRADING"
+  source?: string
+  company?: string
+  product?: string
+  productId?: string
+  productIds?: string[]
+  productItems?: { productId: string; quantity: number; name: string }[]
+  quantity?: string
+  country?: string
+  category?: string
+  budget?: string
+  deadline?: string
+  incoterm?: string
+  destination?: string
+  orderType?: string
+  paymentMethod?: string
+}
+
+async function verifyTurnstile(params: {
+  token: string
+  secret: string
+  remoteip?: string | null
+}) {
+  const body = new URLSearchParams()
+  body.set("secret", params.secret)
+  body.set("response", params.token)
+  if (params.remoteip) body.set("remoteip", params.remoteip)
+
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body,
+  })
+
+  if (!res.ok) throw new Error(`Turnstile verification failed (${res.status})`)
+  const data = (await res.json()) as { success?: boolean; ["error-codes"]?: string[] }
+  return data
+}
+
+export async function POST(req: Request) {
+  let payload: ContactPayload
+  try {
+    payload = (await req.json()) as ContactPayload
+  } catch {
+    return NextResponse.json({ ok: false, error: "INVALID_JSON" }, { status: 400 })
+  }
+
+  const required = ["name", "email", "subject", "turnstileToken"] as const
+  for (const key of required) {
+    const v = payload[key]
+    if (typeof v !== "string" || v.trim().length === 0) {
+      return NextResponse.json({ ok: false, error: `MISSING_${key.toUpperCase()}` }, { status: 400 })
+    }
+  }
+
+  const message = typeof payload.message === "string" ? payload.message.trim() : ""
+  const productId = typeof payload.productId === "string" ? payload.productId.trim() : ""
+  if (!message && !productId) {
+    return NextResponse.json({ ok: false, error: "MISSING_MESSAGE" }, { status: 400 })
+  }
+
+  // Verify captcha — do not pass remoteip (proxy/header mismatch causes false failures).
+  // On localhost, use Cloudflare dummy keys (real keys try /cdn-cgi clearance over HTTPS).
+  try {
+    const host =
+      req.headers.get("x-forwarded-host") ||
+      req.headers.get("host") ||
+      ""
+    const secret = getTurnstileSecretKey(host)
+    if (!secret) throw new Error("TURNSTILE_SECRET_KEY is not configured")
+
+    const result = await verifyTurnstile({ token: payload.turnstileToken, secret })
+    if (!result.success) {
+      return NextResponse.json({ ok: false, error: "CAPTCHA_FAILED", details: result["error-codes"] || [] }, { status: 400 })
+    }
+  } catch {
+    // Do not leak internal details; display-only.
+    return NextResponse.json({ ok: false, error: "CAPTCHA_UNAVAILABLE" }, { status: 503 })
+  }
+
+  // Envoyer email de notification
+  let emailSent = false
+  let emailError: string | undefined
+  try {
+    const host =
+      req.headers.get("x-forwarded-host") ||
+      req.headers.get("host") ||
+      ""
+    const isShop = payload.source === "amen_shop"
+    const isAmen =
+      payload.businessUnit === "AMEN" || host.includes("amenglobal.tn") || isShop
+    const businessUnit = isAmen ? BusinessUnit.AMEN : BusinessUnit.TRADING
+    const config = await getEmailConfig(businessUnit)
+
+    console.log("📧 Contact form email config:", {
+      businessUnit,
+      provider: config.provider,
+      host: config.smtp?.host,
+      port: config.smtp?.port,
+      from: config.from.email,
+      source: payload.source || "contact",
+    })
+
+    if (config.provider === "console") {
+      throw new Error("SMTP Amen non configuré — redémarrez le serveur après .env.local")
+    }
+
+    const subject = isShop
+      ? payload.orderType === "retail"
+        ? `Amen Shop — commande détail : ${payload.product || payload.subject}`
+        : `Amen Shop — demande spécifique : ${payload.product || payload.subject}`
+      : `Nouveau message de contact - ${payload.subject}`
+    const html = isShop
+      ? `
+      <h2>${payload.orderType === "retail" ? "Amen Shop — commande détail" : "Amen Shop — demande spécifique"}</h2>
+      <p><strong>Nom:</strong> ${payload.name}</p>
+      ${payload.company ? `<p><strong>Société:</strong> ${payload.company}</p>` : ""}
+      <p><strong>Email:</strong> ${payload.email}</p>
+      ${payload.phone ? `<p><strong>Téléphone:</strong> ${payload.phone}</p>` : ""}
+      ${payload.category ? `<p><strong>Famille:</strong> ${payload.category}</p>` : ""}
+      ${payload.productId ? `<p><strong>Réf. produit:</strong> ${payload.productId}</p>` : ""}
+      ${payload.product ? `<p><strong>Produit / besoin:</strong> ${payload.product}</p>` : ""}
+      ${payload.quantity ? `<p><strong>Quantité / volume:</strong> ${payload.quantity}</p>` : ""}
+      ${payload.paymentMethod ? `<p><strong>Mode de paiement:</strong> ${payload.paymentMethod}</p>` : ""}
+      ${payload.budget ? `<p><strong>Budget indicatif:</strong> ${payload.budget}</p>` : ""}
+      ${payload.country ? `<p><strong>Destination:</strong> ${payload.country}</p>` : ""}
+      ${payload.incoterm ? `<p><strong>Incoterm:</strong> ${payload.incoterm}</p>` : ""}
+      ${payload.deadline ? `<p><strong>Échéance souhaitée:</strong> ${payload.deadline}</p>` : ""}
+      <p><strong>Précisions:</strong><br>${(message || "—").replace(/\n/g, "<br>")}</p>
+    `
+      : `
+      <h2>Nouveau message de contact</h2>
+      <p><strong>Nom:</strong> ${payload.name}</p>
+      <p><strong>Email:</strong> ${payload.email}</p>
+      ${payload.phone ? `<p><strong>Téléphone:</strong> ${payload.phone}</p>` : ''}
+      <p><strong>Sujet:</strong> ${payload.subject}</p>
+      <p><strong>Message:</strong><br>${payload.message.replace(/\n/g, '<br>')}</p>
+    `
+
+    await sendEmail(
+      config,
+      config.from.email,
+      subject,
+      html,
+      isShop ? "Amen Shop" : "Amen Global Assistance",
+      payload.email,
+    )
+    emailSent = true
+  } catch (error: any) {
+    emailError = error?.message || "EMAIL_SEND_FAILED"
+    console.error("Error sending contact email:", error)
+  }
+
+  if (payload.source === "amen_shop") {
+    try {
+      const session = await getAmenShopCustomerSession()
+      let amenShopCustomerId = session?.id ?? null
+      if (!amenShopCustomerId) {
+        const byEmail = await prisma.amenShopCustomer.findUnique({
+          where: { email: payload.email.trim().toLowerCase() },
+          select: { id: true },
+        })
+        amenShopCustomerId = byEmail?.id ?? null
+      }
+
+      await prisma.quoteRequest.create({
+        data: {
+          businessUnit: BusinessUnit.AMEN,
+          name: payload.name.trim(),
+          email: payload.email.trim().toLowerCase(),
+          phone: payload.phone?.trim() || null,
+          country: payload.country?.trim() || null,
+          message: message || `Devis gros — produit ${productId}`,
+          source: "amen_shop",
+          amenShopCustomerId,
+          metadata: {
+            company: payload.company?.trim() || null,
+            category: payload.category?.trim() || null,
+            product: payload.product?.trim() || null,
+            productId: productId || null,
+            productIds: Array.isArray(payload.productIds)
+              ? payload.productIds.filter((value) => typeof value === "string" && value.trim())
+              : null,
+            productItems: Array.isArray(payload.productItems) ? payload.productItems : null,
+            quantity: payload.quantity?.trim() || null,
+            budget: payload.budget?.trim() || null,
+            incoterm: payload.incoterm?.trim() || null,
+            deadline: payload.deadline?.trim() || null,
+            orderType: payload.orderType?.trim() || null,
+            paymentMethod: payload.paymentMethod?.trim() || null,
+            subject: payload.subject,
+          },
+        },
+      }).then(async (created) => {
+        if (payload.orderType === "retail") {
+          const { cartItemsFromMetadata, reserveShopCart } = await import("@/lib/ops/shop-stock")
+          const items = cartItemsFromMetadata({
+            productItems: payload.productItems,
+            productId: productId || null,
+            quantity: payload.quantity,
+            product: payload.product,
+          })
+          if (items.length) {
+            try {
+              await reserveShopCart(items, `shop:${created.id}`)
+            } catch (stockError) {
+              console.error("Réserve stock shop échouée:", stockError)
+              await prisma.quoteRequest.update({
+                where: { id: created.id },
+                data: {
+                  adminReply: `Attention stock: ${stockError instanceof Error ? stockError.message : "réserve impossible"}`,
+                },
+              })
+            }
+          }
+        }
+      })
+    } catch (error) {
+      console.error("Error saving Amen Shop request:", error)
+    }
+  }
+
+  // Optionnel : créer un client prospect (sans mot de passe) pour faciliter la création de devis
+  let clientId: string | undefined
+  try {
+    let client = await prisma.user.findUnique({
+      where: { email: payload.email }
+    })
+
+    if (!client) {
+      client = await prisma.user.create({
+        data: {
+          email: payload.email,
+          name: payload.name,
+          role: "CLIENT",
+          clientData: {
+            phone: payload.phone || undefined
+          }
+        }
+      })
+    }
+    clientId = client.id
+  } catch (error) {
+    console.error("Error creating prospect client:", error)
+    // Ne pas bloquer la réponse si la création du client échoue
+  }
+
+  return NextResponse.json({ ok: true, clientId, emailSent, emailError })
+}
+
+
+
+
+

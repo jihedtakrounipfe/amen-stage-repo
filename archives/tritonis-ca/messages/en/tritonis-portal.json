@@ -1,0 +1,112 @@
+{
+  "hero": {
+    "ctaPortals": "See our businesses",
+    "ctaContact": "Contact us",
+    "ctaMotors": "Tritonis Motors",
+    "kicker": "Tritonis Global Trading",
+    "title": "Your partner in",
+    "titleLine2": "international trade",
+    "lead": "Tritonis helps you buy vehicles or products from Canada for destinations worldwide. We handle sourcing, logistics, and follow-up through to delivery.",
+    "slogan": "A trusted team for your international projects.",
+    "welcome": "Welcome to the Tritonis portal",
+    "access": "Open our specialized sites to start your project."
+  },
+  "portals": {
+    "label": "Our businesses",
+    "title": "Two sites for your projects",
+    "lead": "Choose the site that matches what you want to buy.",
+    "open": "View",
+    "leadEnd": "and find what you need.",
+    "enterShop": "Go to Tritonis Shop",
+    "enterMotors": "Go to Tritonis Motors"
+  },
+  "portalsContent": {
+    "motors": {
+      "title": "Vehicles and export",
+      "description": "On Tritonis Motors, you can find new and used vehicles. Our team prepares quotes, arranges export, and supports you through to destination.",
+      "bullets": [
+        "New and used vehicles available",
+        "Export arranged to your country",
+        "A dedicated contact for your file"
+      ],
+      "line1": "Vehicles and automotive solutions",
+      "line2": "Import and export",
+      "f1": "Vehicles",
+      "f2": "Automotive solutions",
+      "f3": "Import and export",
+      "f4": "Global network"
+    },
+    "shop": {
+      "title": "Shop and distribution",
+      "description": "On Tritonis Shop, you order products sourced worldwide. Quality, selection, and international shipping are handled for you.",
+      "bullets": [
+        "International product catalogue",
+        "Carefully selected quality",
+        "Shipping available to multiple countries"
+      ],
+      "line1": "Quality products and wide choice",
+      "line2": "Supply and distribution",
+      "f1": "Quality products",
+      "f2": "Wide choice",
+      "f3": "Global supply",
+      "f4": "Import and distribution"
+    }
+  },
+  "about": {
+    "label": "The group",
+    "title": "A clear brand for international trade",
+    "lead": "We bring automotive and commerce together in one organization. You always know where to buy, who supports you, and how your order moves forward from Canada."
+  },
+  "pillars": {
+    "rolesTitle": "Two businesses, one brand",
+    "rolesText": "Tritonis Motors handles vehicles. Tritonis Shop handles products. Each site has its own catalogue and team.",
+    "networkTitle": "A global presence",
+    "networkText": "We work with trusted partners to buy, ship, and deliver to the markets we serve.",
+    "brandTitle": "Serious international trade",
+    "brandText": "Whether you buy a vehicle or a product, you get the same level of care and follow-up."
+  },
+  "cta": {
+    "title": "Do you have a project?",
+    "lead": "Call us or send an email. We will guide you to the right site and the right team."
+  },
+  "footer": {
+    "official": "Official portal - {host}",
+    "rights": "All rights reserved.",
+    "brand": "Tritonis Global Trading",
+    "description": "We help clients buy vehicles and products internationally, with clear support from Canada.",
+    "navTitle": "Navigation",
+    "about": "About the group",
+    "portals": "Our businesses",
+    "contact": "Contact us",
+    "portalTitle": "Our sites",
+    "motors": "Tritonis Motors",
+    "shop": "Tritonis Shop",
+    "contactTitle": "Contact",
+    "legalNotice": "Legal notice",
+    "terms": "Terms",
+    "privacy": "Privacy"
+  },
+  "nav": {
+    "label": "Navigation",
+    "home": "Home",
+    "about": "About Us",
+    "services": "Our Services",
+    "reach": "Global Reach",
+    "contact": "Contact Us",
+    "open": "Open menu",
+    "close": "Close menu"
+  },
+  "intro": {
+    "kicker": "Tritonis Global Trading",
+    "title": "Your partner in international trade",
+    "lead": "The group offers two complementary sites. Tritonis Shop for products and distribution. Tritonis Motors for vehicles and export. Choose the one that matches your need."
+  },
+  "highlights": {
+    "qualityTitle": "Reliable follow-up",
+    "qualityText": "We oversee every step, from selection through to delivery in your country.",
+    "varietyTitle": "Two areas of expertise",
+    "varietyText": "You can buy a vehicle or products for your project, under the same Tritonis brand.",
+    "worldwideTitle": "From Canada",
+    "worldwideText": "We organize your international purchases and stay with you until delivery."
+  }
+}

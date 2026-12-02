@@ -1,0 +1,3373 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum BusinessUnit {
+  TRADING
+  AMEN
+}
+
+enum PermissionAction {
+  CREATE
+  READ
+  UPDATE
+  DELETE
+}
+
+enum PermissionModule {
+  SETTINGS
+  CMS
+  USERS
+  ROLES
+  PERMISSIONS
+  VEHICLES
+  DOSSIERS
+  DOCUMENTS
+  FACTURATION
+  DEVIS
+  VENTES
+  PARTENAIRES
+  COMMANDES
+  EXPEDITIONS
+  TRADING_AUTO
+  PRODUCTS
+  COMPLIANCE
+  ANALYTICS
+  EXPENSES
+  WORKFLOWS
+  OPS
+}
+
+enum UserRole {
+  ADMIN
+  AGENT
+  CLIENT
+}
+
+enum VehicleChannel {
+  PUBLIC
+  OFF_MARKET
+  WHOLESALE
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+  SOLD_OUT
+  INCOMING
+  HIDDEN
+}
+
+enum DossierStatus {
+  NOUVEAU
+  EN_COURS
+  SOURCING
+  ACHAT
+  TRANSPORT
+  DOUANE
+  VALIDE
+  LIVRE
+}
+
+enum DossierStep {
+  CONSEIL
+  SOURCING
+  TRANSFERT
+  TRANSIT
+  HOMOLOGATION
+  LIVRAISON
+}
+
+enum RegimeType {
+  FCR
+  ELECTRIC_HYBRID
+  FAMILLE
+  STANDARD
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum DocumentType {
+  PASSPORT
+  CIN
+  CG
+  BL
+  OTHER
+  CERTIFICAT_ORIGINE
+  CERTIFICAT_CONFORMITE
+  FACTURE_COMMERCIALE
+  LISTE_COLISAGE
+  CERTIFICAT_DOUANE
+  AWB
+  CMR
+}
+
+enum DocumentVisibility {
+  PRIVATE
+  COMPANY
+}
+
+enum SharePermission {
+  VIEW
+  DOWNLOAD
+  EDIT
+}
+
+enum FolderVisibility {
+  PRIVATE
+  COMPANY
+}
+
+enum BillingDocumentType {
+  INVOICE
+  QUOTE
+  PROFORMA
+}
+
+enum SaleType {
+  DIRECTE
+  TRIANGULAIRE
+}
+
+enum PartnerType {
+  TRANSPORTEUR
+  FOURNISSEUR
+  COMMERCANT
+  AMEN_GLOBAL
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  CANCELLED
+  OVERDUE
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING
+  CONFIRMED
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+enum OrderType {
+  PURCHASE
+  SALE
+}
+
+enum ShipmentStatus {
+  PREPARING
+  IN_TRANSIT
+  IN_CUSTOMS
+  DELIVERED
+  DELAYED
+}
+
+enum ProductType {
+  VEHICLE
+  OTHER
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+  DISCONTINUED
+}
+
+enum TradingStrategyType {
+  NORMAL
+  TRIANGULAR
+  MIXED
+}
+
+enum ComplianceType {
+  DUBAI_FREE_ZONE
+  VAT
+  TAX
+  REGULATORY
+  KYC_AML
+}
+
+enum ComplianceStatus {
+  PENDING
+  COMPLIANT
+  NON_COMPLIANT
+  UNDER_REVIEW
+}
+
+enum ExpenseCategory {
+  TRANSPORT
+  SUPPLIER
+  ADMINISTRATIVE
+  TAXES
+  RENT
+  UTILITIES
+  MARKETING
+  MAINTENANCE
+  OTHER
+}
+
+enum ExpenseStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum Incoterm {
+  FOB // Free On Board
+  CIF // Cost, Insurance and Freight
+  EXW // Ex Works
+  DDP // Delivered Duty Paid
+  CFR // Cost and Freight
+  FCA // Free Carrier
+  CIP // Carriage and Insurance Paid To
+  DAP // Delivered At Place
+  DPU // Delivered at Place Unloaded
+}
+
+enum WorkflowStep {
+  ORDER_PLACED // Commande passée
+  PAYMENT_TERMS_SET // Conditions de paiement définies
+  CLIENT_PAYMENT_RECEIVED // Paiement client reçu (triangulaire)
+  SUPPLIER_PAYMENT_SENT // Paiement fournisseur envoyé (triangulaire)
+  SUPPLIER_INVOICE_RECEIVED // Facture fournisseur reçue (triangulaire)
+  SUPPLIER_DOCUMENTS_RECEIVED // Documents fournisseur reçus (triangulaire)
+  BL_PREPARED_FOR_SUPPLIER // B/L préparé pour fournisseur (triangulaire)
+  INSPECTION_REQUESTED // Inspection demandée (conditionnel)
+  INSPECTION_COMPLETED // Inspection terminée
+  BL_PREPARED // Bill of Lading préparé
+  BL_AMENDED // Bill of Lading modifié
+  BL_CHANGED_FOR_CLIENT // B/L changé pour client final (triangulaire)
+  DOCUMENTS_RECEIVED // Documents reçus
+  PAYMENT_RECEIVED // Paiement reçu (vente directe)
+  INVOICE_ISSUED // Facture émise (client ou Amen Global)
+  INVOICE_ISSUED_TO_CLIENT // Facture émise au client (triangulaire)
+  PORT_ARRIVAL // Arrivée au port
+  INTERMEDIATE_TRANSIT // Transit intermédiaire (optionnel)
+  CUSTOMS_CLEARANCE // Dédouanement
+  HOMOLOGATION // Homologation
+  LOGISTICS_STARTED // Logistique démarrée (Amen Global)
+  COMPLETED // Terminé
+}
+
+enum IssueType {
+  DELAY // Retard
+  MISSING_DOCUMENT // Document manquant
+  INCORRECT_DOCUMENT // Document incorrect
+  QUALITY_ISSUE // Problème de qualité
+  CUSTOMS_BLOCK // Blocage douanier
+  TRANSPORT_ISSUE // Problème de transport
+  OTHER // Autre
+}
+
+enum IssueSeverity {
+  LOW // Faible
+  MEDIUM // Moyen
+  HIGH // Élevé
+  CRITICAL // Critique
+}
+
+enum IssueStatus {
+  OPEN // Ouvert
+  IN_PROGRESS // En cours de résolution
+  RESOLVED // Résolu
+  CLOSED // Fermé
+}
+
+enum PaymentMethod {
+  ADVANCE_30_70 // 30% avance, 70% à livraison
+  ADVANCE_50_50 // 50% avance, 50% à livraison
+  ADVANCE_70_30 // 70% avance, 30% à livraison
+  FULL_PAYMENT_TT // 100% paiement TT
+  LETTER_OF_CREDIT // Lettre de crédit
+  OTHER // Autre
+}
+
+enum PaymentStatus {
+  PENDING
+  PARTIAL
+  COMPLETED
+  OVERDUE
+}
+
+enum TransitType {
+  INSPECTION
+  COMPLIANCE
+  STORAGE
+  OTHER
+}
+
+enum NotificationTrigger {
+  STEP_STARTED
+  STEP_COMPLETED
+  STEP_OVERDUE
+  STEP_BLOCKED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+}
+
+enum NotificationRecipientType {
+  USER
+  ROLE
+  CLIENT
+  ADMIN_TEAM
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String?
+  role          UserRole  @default(CLIENT)
+  image         String?
+  emailVerified DateTime?
+  clientData    Json?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  accounts                  Account[]
+  sessions                  Session[]
+  userRoles                 UserRoleLink[]
+  vehicles                  Vehicle[] // Vehicles reserved by this user
+  dossiers                  Dossier[]
+  documents                 Document[]
+  invoices                  Invoice[]
+  quotes                    Quote[]
+  proformas                 Proforma[]
+  sales                     Sale[]
+  orders                    Order[]
+  documentSharesCreated     DocumentShare[]     @relation("DocumentShareCreator")
+  documentSharesReceived    DocumentShare[]     @relation("DocumentShareRecipient")
+  dossierSharesCreated      DossierShare[]      @relation("DossierShareCreator")
+  dossierSharesReceived     DossierShare[]      @relation("DossierShareRecipient")
+  folders                   Folder[]
+  folderPermissions         FolderPermission[]  @relation("FolderPermissions")
+  folderPermissionsGiven    FolderPermission[]  @relation("FolderPermissionsGranted")
+  clientAccessTokens        ClientAccessToken[] @relation("ClientAccessTokens")
+  clientAccessTokensCreated ClientAccessToken[] @relation("ClientAccessTokenCreator")
+
+  @@map("users")
+}
+
+model Role {
+  id           String        @id @default(cuid())
+  key          String        @unique
+  name         String
+  businessUnit BusinessUnit?
+  isSystem     Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  permissions       RolePermission[]
+  users             UserRoleLink[]
+  folderPermissions FolderPermission[] @relation("FolderPermissions")
+
+  @@index([businessUnit])
+  @@map("roles")
+}
+
+model Permission {
+  id           String           @id @default(cuid())
+  key          String           @unique
+  label        String
+  businessUnit BusinessUnit
+  module       PermissionModule
+  action       PermissionAction
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  roles RolePermission[]
+
+  @@index([businessUnit, module, action])
+  @@map("permissions")
+}
+
+model SiteSetting {
+  id           String       @id @default(cuid())
+  businessUnit BusinessUnit @unique
+  data         Json
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@map("site_settings")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  createdAt    DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRoleLink {
+  userId    String
+  roleId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// Catalogue admin des marques (indépendant des fiches véhicule).
+model VehicleBrand {
+  id        String         @id @default(cuid())
+  name      String         @unique
+  isActive  Boolean        @default(true)
+  models    VehicleModel[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([isActive])
+  @@map("vehicle_brands")
+}
+
+// Catalogue admin des modèles rattachés à une marque.
+model VehicleModel {
+  id        String       @id @default(cuid())
+  brandId   String
+  brand     VehicleBrand @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name      String
+  isActive  Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([brandId, name])
+  @@index([brandId])
+  @@index([isActive])
+  @@map("vehicle_models")
+}
+
+model VehicleVersion {
+  id             String    @id @default(cuid())
+  brand          String
+  model          String
+  year           Int?
+  version        String
+  description    String?
+  basePrice      Float
+  currency       String    @default("USD")
+  images         Json?
+  technicalInfo  Json?
+  pricingInfo    Json?
+  sourceDocument String?
+  importedAt     DateTime?
+  importMetadata Json?
+  isActive       Boolean   @default(true)
+  isTemplate     Boolean   @default(false)
+  vehicles       Vehicle[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([brand, model, version, year])
+  @@index([brand, model])
+  @@index([brand, model, year])
+  @@index([isActive])
+  @@index([isTemplate])
+  @@map("vehicle_versions")
+}
+
+model Vehicle {
+  id                 String          @id @default(cuid())
+  businessUnit       BusinessUnit    @default(TRADING)
+  channel            VehicleChannel  @default(PUBLIC)
+  brand              String
+  model              String
+  year               Int
+  version            String?
+  versionId          String?
+  versionRef         VehicleVersion? @relation(fields: [versionId], references: [id], onDelete: SetNull)
+  price              Float
+  currency           String          @default("USD")
+  showPrices         Boolean         @default(true)
+  mileage            Int?
+  fuelType           String?
+  transmission       String?
+  color              String?
+  condition          String?
+  status             VehicleStatus   @default(AVAILABLE)
+  description        Json?
+  descriptionIA      Json?
+  images             Json?
+  technicalInfo      Json?
+  pricingInfo        Json?
+  vin                String?
+  chassisNumber      String?
+  registrationNumber String?
+  countryOfOrigin    String?
+  hsCode             String?
+  weight             Float?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  userId             String?
+  user               User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  dossiers           Dossier[]
+  invoices           Invoice[]
+  quotes             Quote[]
+  proformas          Proforma[]
+  sales              Sale[]
+  orders             Order[]
+  shipments          Shipment[]
+  quoteRequests      QuoteRequest[]
+
+  @@index([businessUnit])
+  @@index([status])
+  @@index([brand])
+  @@index([model])
+  @@index([year])
+  @@index([versionId])
+  @@index([price])
+  @@index([condition])
+  @@map("vehicles")
+}
+
+model Dossier {
+  id                 String              @id @default(cuid())
+  businessUnit       BusinessUnit        @default(AMEN)
+  status             DossierStatus       @default(NOUVEAU)
+  statusDouane       String?
+  timeline           Json?
+  notes              String?             @db.Text
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  currentStep        DossierStep?
+  regimeType         RegimeType?         @default(STANDARD)
+  fcrData            Json?
+  sourcingData       Json?
+  transferData       Json?
+  transitData        Json?
+  homologationData   Json?
+  deliveryData       Json?
+  riskLevel          RiskLevel?
+  riskAlerts         Json?
+  userId             String
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicleId          String?
+  vehicle            Vehicle?            @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  partnerId          String?
+  partner            LogisticPartner?    @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  documents          Document[]
+  invoices           Invoice[]
+  quotes             Quote[]
+  proformas          Proforma[]
+  orders             Order[]
+  sales              Sale[]
+  shares             DossierShare[]
+  expenses           Expense[]
+  clientAccessTokens ClientAccessToken[]
+
+  @@index([businessUnit])
+  @@index([userId])
+  @@index([status])
+  @@index([currentStep])
+  @@index([regimeType])
+  @@index([riskLevel])
+  @@map("dossiers")
+}
+
+model Folder {
+  id                String             @id @default(cuid())
+  name              String
+  businessUnit      BusinessUnit       @default(AMEN)
+  visibility        FolderVisibility   @default(COMPANY)
+  parentId          String?
+  parent            Folder?            @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children          Folder[]           @relation("FolderHierarchy")
+  userId            String
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents         Document[]
+  folderPermissions FolderPermission[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([businessUnit])
+  @@index([userId])
+  @@index([parentId])
+  @@index([visibility])
+  @@map("folders")
+}
+
+model FolderPermission {
+  id          String   @id @default(cuid())
+  folderId    String
+  folder      Folder   @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?    @relation("FolderPermissions", fields: [userId], references: [id], onDelete: Cascade)
+  roleId      String?
+  role        Role?    @relation("FolderPermissions", fields: [roleId], references: [id], onDelete: Cascade)
+  canRead     Boolean  @default(false)
+  canWrite    Boolean  @default(false)
+  canDelete   Boolean  @default(false)
+  canShare    Boolean  @default(false)
+  grantedById String
+  grantedBy   User     @relation("FolderPermissionsGranted", fields: [grantedById], references: [id], onDelete: Cascade)
+  grantedAt   DateTime @default(now())
+
+  @@unique([folderId, userId, roleId])
+  @@index([folderId])
+  @@index([userId])
+  @@index([roleId])
+  @@map("folder_permissions")
+}
+
+model Document {
+  id             String             @id @default(cuid())
+  businessUnit   BusinessUnit       @default(AMEN)
+  type           DocumentType
+  name           String
+  url            String
+  size           Int?
+  mimeType       String?
+  extractedData  Json?
+  visibility     DocumentVisibility @default(COMPANY)
+  thumbnailUrl   String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  userId         String
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dossierId      String?
+  dossier        Dossier?           @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  shares         DocumentShare[]
+  folderId       String?
+  folder         Folder?            @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  expenseReceipt Expense?           @relation("ExpenseReceipt")
+
+  @@index([businessUnit])
+  @@index([userId])
+  @@index([dossierId])
+  @@index([folderId])
+  @@index([type])
+  @@index([visibility])
+  @@map("documents")
+}
+
+enum ArticleCategory {
+  NOUVEAUTES
+  CONSEILS_ACHAT
+  ACTUALITES_MARCHE
+  GUIDES_PRATIQUES
+  REGLEMENTATION
+  FISCAL
+  OPPORTUNITES
+  CONSEILS
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Article {
+  id           String          @id @default(cuid())
+  businessUnit BusinessUnit    @default(TRADING)
+  title        Json
+  slug         String          @unique
+  excerpt      Json?
+  content      Json
+  image        String?
+  category     ArticleCategory
+  status       ArticleStatus   @default(DRAFT)
+  author       String?
+  publishedAt  DateTime?
+  views        Int             @default(0)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([businessUnit])
+  @@index([status])
+  @@index([category])
+  @@index([publishedAt])
+  @@index([slug])
+  @@map("articles")
+}
+
+// Témoignages clients affichés sur le site Trading (masquables sans suppression).
+model Testimonial {
+  id           String       @id @default(cuid())
+  businessUnit BusinessUnit @default(TRADING)
+  author       Json
+  role         Json?
+  text         Json
+  rating       Int          @default(5)
+  initials     String?
+  sortOrder    Int          @default(0)
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([businessUnit])
+  @@index([isActive])
+  @@index([sortOrder])
+  @@map("testimonials")
+}
+
+model AmenShopCategory {
+  id          String             @id @default(cuid())
+  slug        String             @unique
+  icon        String             @default("phone")
+  name        Json
+  tagline     Json
+  description Json
+  items       Json
+  origins     Json
+  moq         Json
+  leadTime    Json
+  sortOrder   Int                @default(0)
+  isActive    Boolean            @default(true)
+  parentSlug  String?
+  parent      AmenShopCategory?  @relation("AmenShopCategoryTree", fields: [parentSlug], references: [slug], onDelete: Restrict, onUpdate: Cascade)
+  children    AmenShopCategory[] @relation("AmenShopCategoryTree")
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  products    AmenShopProduct[]
+
+  @@index([isActive, sortOrder])
+  @@index([parentSlug])
+  @@map("amen_shop_categories")
+}
+
+model AmenShopProduct {
+  id           String           @id
+  categorySlug String
+  category     AmenShopCategory @relation(fields: [categorySlug], references: [slug], onUpdate: Cascade)
+  channel      String           @default("retail")
+  kind         String?
+  name         Json
+  description  Json
+  spec         Json
+  specs        Json
+  moq          Int              @default(1)
+  priceTnd     Float
+  isActive     Boolean          @default(true)
+  sortOrder    Int              @default(0)
+  opsProductId String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([categorySlug, isActive])
+  @@index([channel, isActive])
+  @@index([opsProductId])
+  @@map("amen_shop_products")
+}
+
+// Images produits Amen Shop (URLs Vercel Blob ou chemins statiques).
+model ShopProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  alt       String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([productId, sortOrder])
+  @@map("shop_product_images")
+}
+
+// Avis clients sur les produits Amen Shop.
+model ShopProductReview {
+  id        String   @id @default(cuid())
+  productId String
+  author    String
+  rating    Int      @default(5)
+  text      String   @db.Text
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([productId, isActive, createdAt])
+  @@map("shop_product_reviews")
+}
+
+model AmenShopAnnouncement {
+  id        String   @id @default(cuid())
+  slot      String
+  tone      String   @default("tws")
+  href      String   @default("/gros") @db.VarChar(500)
+  productId String?
+  imageUrl  String?  @db.Text
+  kicker    Json
+  title     Json
+  line      Json
+  cta       Json
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, slot, sortOrder])
+  @@map("amen_shop_announcements")
+}
+
+/// Clients boutique Amen Shop (compte public, hors NextAuth admin).
+model AmenShopCustomer {
+  id            String                 @id @default(cuid())
+  email         String                 @unique
+  passwordHash  String
+  name          String
+  phone         String?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  quoteRequests QuoteRequest[]
+  notifications AmenShopNotification[]
+
+  @@map("amen_shop_customers")
+}
+
+/// Notifications in-app pour les clients Amen Shop.
+model AmenShopNotification {
+  id         String           @id @default(cuid())
+  customerId String
+  customer   AmenShopCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type       String
+  title      String
+  body       String?          @db.Text
+  requestId  String?
+  readAt     DateTime?
+  createdAt  DateTime         @default(now())
+
+  @@index([customerId, readAt, createdAt])
+  @@index([requestId])
+  @@map("amen_shop_notifications")
+}
+
+model TritonisShopCategory {
+  id          String                 @id @default(cuid())
+  slug        String                 @unique
+  name        Json
+  description Json?
+  sortOrder   Int                    @default(0)
+  isActive    Boolean                @default(true)
+  parentSlug  String?
+  parent      TritonisShopCategory?  @relation("TritonisShopCategoryTree", fields: [parentSlug], references: [slug], onDelete: Restrict, onUpdate: Cascade)
+  children    TritonisShopCategory[] @relation("TritonisShopCategoryTree")
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  products    TritonisShopProduct[]
+
+  @@index([isActive, sortOrder])
+  @@index([parentSlug])
+  @@map("tritonis_shop_categories")
+}
+
+model TritonisShopProduct {
+  id            String                     @id @default(cuid())
+  categorySlug  String
+  category      TritonisShopCategory       @relation(fields: [categorySlug], references: [slug], onUpdate: Cascade)
+  name          Json
+  description   Json?
+  price         Float
+  currency      String                     @default("CAD")
+  imageUrl      String?
+  origin        String?
+  specs         Json?
+  stockQty      Int                        @default(25)
+  isActive      Boolean                    @default(true)
+  sortOrder     Int                        @default(0)
+  createdAt     DateTime                   @default(now())
+  updatedAt     DateTime                   @updatedAt
+  cartItems     TritonisShopCartItem[]
+  wishlistItems TritonisShopWishlistItem[]
+  orderItems    TritonisShopOrderItem[]
+
+  @@index([categorySlug, isActive])
+  @@map("tritonis_shop_products")
+}
+
+// Images produits Tritonis Shop (URLs Vercel Blob — multi-galerie).
+model TritonisShopProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  alt       String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([productId, sortOrder])
+  @@map("tritonis_shop_product_images")
+}
+
+// Pubs / annonces accueil Tritonis Shop (HTML éditable admin → Blob).
+model TritonisShopAnnouncement {
+  id        String   @id @default(cuid())
+  slot      String
+  tone      String   @default("tws")
+  href      String   @default("/tritonis-shop") @db.VarChar(500)
+  productId String?
+  imageUrl  String?  @db.Text
+  kicker    Json
+  title     Json
+  line      Json
+  cta       Json
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, slot, sortOrder])
+  @@map("tritonis_shop_announcements")
+}
+
+enum TritonisShopOrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+enum TritonisShopPaymentMethod {
+  COD
+  TRANSFER
+}
+
+enum TritonisShopPaymentStatus {
+  UNPAID
+  PAID
+}
+
+model TritonisShopCustomer {
+  id            String                     @id @default(cuid())
+  email         String                     @unique
+  passwordHash  String
+  name          String
+  phone         String?
+  createdAt     DateTime                   @default(now())
+  updatedAt     DateTime                   @updatedAt
+  addresses     TritonisShopAddress[]
+  cartItems     TritonisShopCartItem[]
+  wishlistItems TritonisShopWishlistItem[]
+  orders        TritonisShopOrder[]
+  issues        TritonisShopIssue[]
+
+  @@map("tritonis_shop_customers")
+}
+
+model TritonisShopAddress {
+  id         String               @id @default(cuid())
+  customerId String
+  customer   TritonisShopCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  label      String?
+  fullName   String
+  phone      String
+  line1      String
+  line2      String?
+  city       String
+  region     String?
+  postalCode String
+  country    String               @default("Canada")
+  isDefault  Boolean              @default(false)
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+
+  @@index([customerId])
+  @@map("tritonis_shop_addresses")
+}
+
+model TritonisShopCartItem {
+  id         String                @id @default(cuid())
+  sessionId  String?
+  customerId String?
+  customer   TritonisShopCustomer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  String
+  product    TritonisShopProduct   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity   Int                   @default(1)
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+
+  @@index([sessionId, productId])
+  @@index([customerId, productId])
+  @@map("tritonis_shop_cart_items")
+}
+
+model TritonisShopWishlistItem {
+  id         String               @id @default(cuid())
+  customerId String
+  customer   TritonisShopCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  String
+  product    TritonisShopProduct  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt  DateTime             @default(now())
+
+  @@unique([customerId, productId])
+  @@map("tritonis_shop_wishlist_items")
+}
+
+model TritonisShopOrder {
+  id              String                    @id @default(cuid())
+  number          String                    @unique
+  customerId      String?
+  customer        TritonisShopCustomer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  email           String
+  fullName        String
+  phone           String
+  shippingName    String
+  shippingPhone   String
+  shippingLine1   String
+  shippingLine2   String?
+  shippingCity    String
+  shippingRegion  String?
+  shippingPostal  String
+  shippingCountry String                    @default("Canada")
+  status          TritonisShopOrderStatus   @default(PENDING)
+  paymentMethod   TritonisShopPaymentMethod @default(COD)
+  paymentStatus   TritonisShopPaymentStatus @default(UNPAID)
+  subtotal        Float
+  shippingFee     Float
+  total           Float
+  currency        String                    @default("CAD")
+  notes           String?                   @db.Text
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+  items           TritonisShopOrderItem[]
+  shipment        TritonisShopShipment?
+
+  @@index([customerId, createdAt])
+  @@index([email])
+  @@index([status])
+  @@map("tritonis_shop_orders")
+}
+
+model TritonisShopOrderItem {
+  id        String              @id @default(cuid())
+  orderId   String
+  order     TritonisShopOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   TritonisShopProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+  name      String
+  unitPrice Float
+  quantity  Int
+  imageUrl  String?
+
+  @@index([orderId])
+  @@map("tritonis_shop_order_items")
+}
+
+model TritonisShopShipment {
+  id             String                      @id @default(cuid())
+  orderId        String                      @unique
+  order          TritonisShopOrder           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  trackingNumber String                      @unique
+  carrier        String                      @default("Tritonis Logistics")
+  createdAt      DateTime                    @default(now())
+  updatedAt      DateTime                    @updatedAt
+  events         TritonisShopShipmentEvent[]
+
+  @@map("tritonis_shop_shipments")
+}
+
+model TritonisShopShipmentEvent {
+  id         String                  @id @default(cuid())
+  shipmentId String
+  shipment   TritonisShopShipment    @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  status     TritonisShopOrderStatus
+  message    String
+  createdAt  DateTime                @default(now())
+
+  @@index([shipmentId, createdAt])
+  @@map("tritonis_shop_shipment_events")
+}
+
+enum TritonisShopIssueStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+model TritonisShopIssue {
+  id          String                  @id @default(cuid())
+  topic       String
+  name        String
+  email       String
+  phone       String?
+  orderNumber String?
+  message     String                  @db.Text
+  pageUrl     String?
+  status      TritonisShopIssueStatus @default(OPEN)
+  customerId  String?
+  customer    TritonisShopCustomer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  adminNote   String?                 @db.Text
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("tritonis_shop_issues")
+}
+
+model BusinessPartner {
+  id                 String       @id @default(cuid())
+  businessUnit       BusinessUnit @default(TRADING)
+  type               PartnerType
+  name               String
+  email              String?
+  phone              String?
+  address            Json?
+  taxId              String?
+  registrationNumber String?
+  freeZoneLicense    String?
+  vatNumber          String?
+  contactPerson      String?
+  notes              String?      @db.Text
+  isActive           Boolean      @default(true)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  invoices           Invoice[]
+  quotes             Quote[]
+  proformas          Proforma[]
+  orders             Order[]
+  shipments          Shipment[]
+  sales              Sale[]
+  expenses           Expense[]
+
+  @@index([businessUnit])
+  @@index([type])
+  @@index([isActive])
+  @@map("business_partners")
+}
+
+model LogisticPartner {
+  id                 String       @id @default(cuid())
+  businessUnit       BusinessUnit @default(AMEN)
+  name               String
+  type               String
+  email              String?
+  phone              String?
+  contactInfo        Json?
+  isActive           Boolean      @default(true)
+  performanceMetrics Json?
+  notes              String?      @db.Text
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  dossiers           Dossier[]
+
+  @@index([businessUnit])
+  @@index([isActive])
+  @@map("logistic_partners")
+}
+
+model Invoice {
+  id                          String            @id @default(cuid())
+  businessUnit                BusinessUnit      @default(TRADING)
+  number                      String            @unique
+  status                      InvoiceStatus     @default(DRAFT)
+  amount                      Float
+  currency                    String            @default("USD")
+  issueDate                   DateTime
+  dueDate                     DateTime?
+  taxRate                     Float?            @default(0)
+  taxAmount                   Float?            @default(0)
+  totalAmount                 Float
+  items                       Json
+  paymentTerms                String?           @db.Text
+  notes                       String?           @db.Text
+  saleType                    SaleType?
+  dubaiComplianceData         Json?
+  complianceRecordId          String?
+  complianceRecord            ComplianceRecord? @relation(fields: [complianceRecordId], references: [id], onDelete: SetNull)
+  incoterm                    Incoterm?
+  loadingPort                 String?
+  dischargePort               String?
+  destinationCountry          String?
+  blNumber                    String?
+  blDate                      DateTime?
+  carrierName                 String?
+  containerNumber             String?
+  transportMode               String?
+  expectedShipmentDate        DateTime?
+  expectedArrivalDate         DateTime?
+  proformaInvoiceNumber       String?
+  purchaseOrderNumber         String?
+  exportDeclarationNumber     String?
+  originCertificateNumber     String?
+  conformityCertificateNumber String?
+  exportLicenseNumber         String?
+  letterOfCreditNumber        String?
+  exportData                  Json?
+  importerData                Json?
+  bankingInfo                 Json?
+  insuranceValue              Float?
+  invoiceLanguage             String?           @default("en")
+  createdAt                   DateTime          @default(now())
+  updatedAt                   DateTime          @updatedAt
+  clientId                    String
+  client                      User              @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  partnerId                   String?
+  partner                     BusinessPartner?  @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  dossierId                   String?
+  dossier                     Dossier?          @relation(fields: [dossierId], references: [id], onDelete: SetNull)
+  vehicleId                   String?
+  vehicle                     Vehicle?          @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  productId                   String?
+  product                     Product?          @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sales                       Sale[]
+
+  @@index([businessUnit])
+  @@index([status])
+  @@index([clientId])
+  @@index([number])
+  @@index([issueDate])
+  @@index([saleType])
+  @@map("invoices")
+}
+
+model Quote {
+  id                          String           @id @default(cuid())
+  businessUnit                BusinessUnit     @default(TRADING)
+  number                      String           @unique
+  status                      QuoteStatus      @default(DRAFT)
+  amount                      Float
+  currency                    String           @default("USD")
+  issueDate                   DateTime         @default(now()) // Date d'émission du devis
+  validUntil                  DateTime? // Date de validité du devis
+  taxRate                     Float?           @default(0)
+  taxAmount                   Float?           @default(0)
+  totalAmount                 Float
+  items                       Json
+  paymentTerms                String?          @db.Text
+  notes                       String?          @db.Text
+  saleType                    SaleType?
+  incoterm                    Incoterm?
+  loadingPort                 String?
+  dischargePort               String?
+  destinationCountry          String?
+  blNumber                    String?
+  blDate                      DateTime?
+  carrierName                 String?
+  containerNumber             String?
+  transportMode               String?
+  expectedShipmentDate        DateTime?
+  expectedArrivalDate         DateTime?
+  proformaInvoiceNumber       String?
+  purchaseOrderNumber         String?
+  exportDeclarationNumber     String?
+  originCertificateNumber     String?
+  conformityCertificateNumber String?
+  exportLicenseNumber         String?
+  letterOfCreditNumber        String?
+  exportData                  Json?
+  importerData                Json?
+  bankingInfo                 Json?
+  insuranceValue              Float?
+  insuranceType               String?
+  quoteLanguage               String?          @default("fr")
+  createdAt                   DateTime         @default(now())
+  updatedAt                   DateTime         @updatedAt
+  clientId                    String
+  client                      User             @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  partnerId                   String?
+  partner                     BusinessPartner? @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  dossierId                   String?
+  dossier                     Dossier?         @relation(fields: [dossierId], references: [id], onDelete: SetNull)
+  vehicleId                   String?
+  vehicle                     Vehicle?         @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  productId                   String?
+  product                     Product?         @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sales                       Sale[]
+  quoteRequest                QuoteRequest?
+
+  @@index([businessUnit])
+  @@index([status])
+  @@index([clientId])
+  @@index([number])
+  @@index([validUntil])
+  @@index([saleType])
+  @@index([issueDate])
+  @@map("quotes")
+}
+
+model QuoteRequest {
+  id           String       @id @default(cuid())
+  businessUnit BusinessUnit @default(TRADING)
+
+  // Informations du prospect
+  name     String
+  email    String
+  phone    String?
+  whatsapp String?
+  country  String?
+  message  String? @db.Text
+
+  // Contexte
+  vehicleId          String?
+  vehicle            Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  destinationCountry String? // Pour calcul frais
+
+  // Client Amen Shop (si connecté / rattaché)
+  amenShopCustomerId String?
+  amenShopCustomer   AmenShopCustomer? @relation(fields: [amenShopCustomerId], references: [id], onDelete: SetNull)
+
+  // Réponse équipe Amen Shop
+  adminReply String?   @db.Text
+  repliedAt  DateTime?
+
+  // Statut simple
+  status String @default("NEW") // NEW, PROCESSED, CONVERTED, ARCHIVED
+
+  // Conversion (lien vers devis créé manuellement)
+  convertedToQuoteId String? @unique
+  convertedToQuote   Quote?  @relation(fields: [convertedToQuoteId], references: [id], onDelete: SetNull)
+
+  // Métadonnées
+  source   String? // "contact_form", "vehicle_page", "whatsapp", etc.
+  metadata Json? // Données supplémentaires
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  processedAt DateTime?
+
+  @@index([status])
+  @@index([vehicleId])
+  @@index([email])
+  @@index([createdAt])
+  @@index([amenShopCustomerId])
+  @@map("quote_requests")
+}
+
+model Proforma {
+  id           String           @id @default(cuid())
+  businessUnit BusinessUnit     @default(TRADING)
+  number       String           @unique
+  amount       Float
+  currency     String           @default("USD")
+  issueDate    DateTime
+  taxRate      Float?           @default(0)
+  taxAmount    Float?           @default(0)
+  totalAmount  Float
+  items        Json
+  notes        String?          @db.Text
+  saleType     SaleType?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  clientId     String
+  client       User             @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  partnerId    String?
+  partner      BusinessPartner? @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  dossierId    String?
+  dossier      Dossier?         @relation(fields: [dossierId], references: [id], onDelete: SetNull)
+  vehicleId    String?
+  vehicle      Vehicle?         @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  productId    String?
+  product      Product?         @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([businessUnit])
+  @@index([clientId])
+  @@index([number])
+  @@index([issueDate])
+  @@index([saleType])
+  @@map("proformas")
+}
+
+model Order {
+  id                   String            @id @default(cuid())
+  businessUnit         BusinessUnit      @default(TRADING)
+  orderNumber          String            @unique
+  type                 OrderType
+  status               OrderStatus       @default(DRAFT)
+  amount               Float
+  currency             String            @default("USD")
+  orderDate            DateTime
+  expectedDeliveryDate DateTime?
+  actualDeliveryDate   DateTime?
+  items                Json
+  shippingAddress      Json?
+  paymentTerms         String?           @db.Text
+  notes                String?           @db.Text
+  dubaiComplianceData  Json?
+  complianceRecordId   String?
+  complianceRecord     ComplianceRecord? @relation(fields: [complianceRecordId], references: [id], onDelete: SetNull)
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  partnerId            String
+  partner              BusinessPartner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  userId               String?
+  user                 User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  vehicleId            String?
+  vehicle              Vehicle?          @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  productId            String?
+  product              Product?          @relation(fields: [productId], references: [id], onDelete: SetNull)
+  dossierId            String?
+  dossier              Dossier?          @relation(fields: [dossierId], references: [id], onDelete: SetNull)
+  shipments            Shipment[]
+  sales                Sale[]
+
+  @@index([businessUnit])
+  @@index([type])
+  @@index([status])
+  @@index([partnerId])
+  @@index([orderNumber])
+  @@index([orderDate])
+  @@map("orders")
+}
+
+model Shipment {
+  id                   String          @id @default(cuid())
+  businessUnit         BusinessUnit    @default(TRADING)
+  shipmentNumber       String          @unique
+  status               ShipmentStatus  @default(PREPARING)
+  shippingDate         DateTime?
+  estimatedArrivalDate DateTime?
+  actualArrivalDate    DateTime?
+  trackingNumber       String?
+  documents            Json?
+  customsStatus        String?
+  freeZoneStatus       String?
+  originAddress        Json?
+  destinationAddress   Json?
+  notes                String?         @db.Text
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  orderId              String?
+  order                Order?          @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  vehicleId            String?
+  vehicle              Vehicle?        @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  transporterId        String
+  transporter          BusinessPartner @relation(fields: [transporterId], references: [id], onDelete: Cascade)
+
+  @@index([businessUnit])
+  @@index([status])
+  @@index([transporterId])
+  @@index([shipmentNumber])
+  @@index([shippingDate])
+  @@map("shipments")
+}
+
+model Sale {
+  id                  String              @id @default(cuid())
+  businessUnit        BusinessUnit        @default(TRADING)
+  saleNumber          String              @unique
+  saleType            SaleType
+  status              String              @default("PENDING") // Statut flexible
+  amount              Float
+  currency            String              @default("USD")
+  saleDate            DateTime
+  deliveryDate        DateTime?
+  notes               String?             @db.Text
+  dubaiComplianceData Json?
+  complianceRecordId  String?
+  complianceRecord    ComplianceRecord?   @relation(fields: [complianceRecordId], references: [id], onDelete: SetNull)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  clientId            String
+  client              User                @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  vehicleId           String?
+  vehicle             Vehicle?            @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  productId           String?
+  product             Product?            @relation(fields: [productId], references: [id], onDelete: SetNull)
+  orderId             String?
+  order               Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  invoiceId           String?
+  invoice             Invoice?            @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  quoteId             String?
+  quote               Quote?              @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  partnerId           String?
+  partner             BusinessPartner?    @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  dossierId           String?
+  dossier             Dossier?            @relation(fields: [dossierId], references: [id], onDelete: SetNull)
+  workflow            SaleWorkflow?
+  expenses            Expense[]
+  clientAccessTokens  ClientAccessToken[]
+
+  @@index([businessUnit])
+  @@index([saleType])
+  @@index([status])
+  @@index([clientId])
+  @@index([saleNumber])
+  @@index([saleDate])
+  @@map("sales")
+}
+
+model Product {
+  id           String        @id @default(cuid())
+  businessUnit BusinessUnit  @default(TRADING)
+  type         ProductType
+  name         String
+  description  Json?
+  category     String?
+  price        Float
+  currency     String        @default("USD")
+  quantity     Int?
+  status       ProductStatus @default(ACTIVE)
+  metadata     Json?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  sales     Sale[]
+  orders    Order[]
+  invoices  Invoice[]
+  quotes    Quote[]
+  proformas Proforma[]
+
+  @@index([businessUnit])
+  @@index([type])
+  @@index([status])
+  @@map("products")
+}
+
+model Expense {
+  id                String           @id @default(cuid())
+  businessUnit      BusinessUnit     @default(TRADING)
+  number            String           @unique
+  category          ExpenseCategory
+  status            ExpenseStatus    @default(PENDING)
+  amount            Float
+  currency          String           @default("USD")
+  expenseDate       DateTime // Date de la dépense
+  paidDate          DateTime? // Date de paiement effectif
+  description       String
+  notes             String?          @db.Text
+  receiptUrl        String?
+  receiptDocumentId String?          @unique
+  receiptDocument   Document?        @relation("ExpenseReceipt", fields: [receiptDocumentId], references: [id], onDelete: SetNull)
+  supplierId        String?
+  supplier          BusinessPartner? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  saleId            String?
+  sale              Sale?            @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  dossierId         String?
+  dossier           Dossier?         @relation(fields: [dossierId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([businessUnit])
+  @@index([category])
+  @@index([status])
+  @@index([expenseDate])
+  @@index([supplierId])
+  @@index([receiptDocumentId])
+  @@map("expenses")
+}
+
+model TradingStrategy {
+  id                 String              @id @default(cuid())
+  businessUnit       BusinessUnit        @default(TRADING)
+  name               String
+  type               TradingStrategyType
+  rules              Json
+  isActive           Boolean             @default(false)
+  autoExecute        Boolean             @default(false)
+  performanceMetrics Json?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([businessUnit])
+  @@index([type])
+  @@index([isActive])
+  @@map("trading_strategies")
+}
+
+model ComplianceRecord {
+  id             String           @id @default(cuid())
+  businessUnit   BusinessUnit     @default(TRADING)
+  recordType     ComplianceType
+  entityType     String
+  entityId       String
+  status         ComplianceStatus @default(PENDING)
+  complianceData Json
+  documents      Json?
+  notes          String?          @db.Text
+  reviewedBy     String?
+  reviewedAt     DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  sales    Sale[]
+  orders   Order[]
+  invoices Invoice[]
+
+  @@index([businessUnit])
+  @@index([recordType])
+  @@index([status])
+  @@index([entityType, entityId])
+  @@map("compliance_records")
+}
+
+model SaleWorkflow {
+  id                      String             @id @default(cuid())
+  saleId                  String             @unique
+  sale                    Sale               @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  incoterm                Incoterm?
+  paymentMethod           PaymentMethod?
+  paymentTerms            Json?
+  paymentSchedule         Json?
+  clientPaymentStatus     PaymentStatus      @default(PENDING)
+  supplierPaymentStatus   PaymentStatus?
+  clientPayments          Json?
+  supplierPayments        Json?
+  inspectionRequested     Boolean            @default(false)
+  inspectionRequired      Boolean            @default(false)
+  inspectionDate          DateTime?
+  inspectionResult        Json?
+  blNumber                String?
+  blDate                  DateTime?
+  blAmended               Boolean            @default(false)
+  blAmendments            Json?
+  supplierBlNumber        String?
+  supplierBlDate          DateTime?
+  clientBlNumber          String?
+  clientBlDate            DateTime?
+  invoiceRecipient        String?
+  invoiceIssuedAt         DateTime?
+  supplierInvoiceReceived Boolean            @default(false)
+  supplierInvoiceNumber   String?
+  supplierInvoiceDate     DateTime?
+  intermediateTransit     Json?
+  portArrivalDate         DateTime?
+  customsClearanceDate    DateTime?
+  homologationDate        DateTime?
+  logisticsStartDate      DateTime?
+  currentStep             String             @default("ORDER_PLACED")
+  completedSteps          Json?
+  templateId              String?
+  template                WorkflowTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  timeline                Json?
+  issues                  WorkflowIssue[]
+  documents               WorkflowDocument[]
+  notificationLogs        NotificationLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([saleId])
+  @@index([currentStep])
+  @@index([templateId])
+  @@map("sale_workflows")
+}
+
+model WorkflowDocument {
+  id           String       @id @default(cuid())
+  workflowId   String
+  workflow     SaleWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  step         String
+  documentType DocumentType
+  name         String
+  url          String
+  size         Int?
+  mimeType     String?
+  receivedDate DateTime?
+  issuedBy     String?
+  notes        String?      @db.Text
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([workflowId])
+  @@index([step])
+  @@index([documentType])
+  @@map("workflow_documents")
+}
+
+model WorkflowIssue {
+  id          String        @id @default(cuid())
+  workflowId  String
+  workflow    SaleWorkflow  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  type        IssueType
+  severity    IssueSeverity
+  status      IssueStatus   @default(OPEN)
+  title       String
+  description String        @db.Text
+  step        String
+  resolvedBy  String?
+  resolvedAt  DateTime?
+  resolution  String?       @db.Text
+  documents   Json?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([workflowId])
+  @@index([type])
+  @@index([status])
+  @@index([severity])
+  @@map("workflow_issues")
+}
+
+model WorkflowTemplate {
+  id           String       @id @default(cuid())
+  name         String
+  description  String?
+  saleType     SaleType
+  businessUnit BusinessUnit @default(TRADING)
+  isDefault    Boolean      @default(false)
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  // Relations
+  steps         WorkflowTemplateStep[]
+  saleWorkflows SaleWorkflow[]
+
+  @@index([saleType])
+  @@index([businessUnit])
+  @@index([isActive])
+  @@index([isDefault])
+  @@index([businessUnit, saleType])
+  @@map("workflow_templates")
+}
+
+model WorkflowTemplateStep {
+  id                String             @id @default(cuid())
+  templateId        String
+  template          WorkflowTemplate   @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  stepKey           String
+  label             String
+  description       String
+  order             Int
+  required          Boolean            @default(true)
+  optional          Boolean            @default(false)
+  dependsOn         Json?
+  requiredDocuments Json?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  notificationRules NotificationRule[]
+
+  @@unique([templateId, stepKey])
+  @@index([templateId])
+  @@index([order])
+  @@map("workflow_template_steps")
+}
+
+model NotificationRule {
+  id         String                  @id @default(cuid())
+  stepId     String
+  step       WorkflowTemplateStep    @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  trigger    NotificationTrigger
+  condition  Json?
+  channels   Json
+  template   Json
+  delay      Int?
+  isActive   Boolean                 @default(true)
+  createdAt  DateTime                @default(now())
+  updatedAt  DateTime                @updatedAt
+  recipients NotificationRecipient[]
+  logs       NotificationLog[]
+
+  @@index([stepId])
+  @@index([trigger])
+  @@index([isActive])
+  @@map("notification_rules")
+}
+
+model NotificationRecipient {
+  id        String                    @id @default(cuid())
+  ruleId    String
+  rule      NotificationRule          @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  type      NotificationRecipientType
+  userId    String?
+  roleKey   String?
+  email     String?
+  createdAt DateTime                  @default(now())
+  updatedAt DateTime                  @updatedAt
+
+  @@index([ruleId])
+  @@index([type])
+  @@map("notification_recipients")
+}
+
+model NotificationLog {
+  id         String              @id @default(cuid())
+  workflowId String
+  workflow   SaleWorkflow        @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  ruleId     String
+  rule       NotificationRule    @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  trigger    NotificationTrigger
+  channels   Json
+  recipients Json
+  status     NotificationStatus  @default(PENDING)
+  sentAt     DateTime?
+  readAt     DateTime?
+  error      String?             @db.Text
+  metadata   Json?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@index([workflowId])
+  @@index([ruleId])
+  @@index([status])
+  @@index([sentAt])
+  @@index([readAt])
+  @@map("notification_logs")
+}
+
+model DocumentShare {
+  id            String          @id @default(cuid())
+  documentId    String
+  document      Document        @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  publicToken   String          @unique
+  isPublic      Boolean         @default(false)
+  password      String?
+  expiresAt     DateTime?
+  downloadLimit Int?
+  downloadCount Int             @default(0)
+  sharedWithId  String?
+  sharedWith    User?           @relation("DocumentShareRecipient", fields: [sharedWithId], references: [id], onDelete: Cascade)
+  permission    SharePermission @default(VIEW)
+  createdById   String
+  createdBy     User            @relation("DocumentShareCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([documentId])
+  @@index([publicToken])
+  @@index([sharedWithId])
+  @@map("document_shares")
+}
+
+model DossierShare {
+  id            String          @id @default(cuid())
+  dossierId     String
+  dossier       Dossier         @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  publicToken   String          @unique
+  isPublic      Boolean         @default(false)
+  password      String?
+  expiresAt     DateTime?
+  downloadLimit Int?
+  downloadCount Int             @default(0)
+  sharedWithId  String?
+  sharedWith    User?           @relation("DossierShareRecipient", fields: [sharedWithId], references: [id], onDelete: Cascade)
+  permission    SharePermission @default(VIEW)
+  createdById   String
+  createdBy     User            @relation("DossierShareCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([dossierId])
+  @@index([publicToken])
+  @@index([sharedWithId])
+  @@map("dossier_shares")
+}
+
+model ClientAccessToken {
+  id             String    @id @default(cuid())
+  token          String    @unique
+  clientId       String
+  client         User      @relation("ClientAccessTokens", fields: [clientId], references: [id], onDelete: Cascade)
+  saleId         String?
+  sale           Sale?     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  dossierId      String?
+  dossier        Dossier?  @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  expiresAt      DateTime
+  usedAt         DateTime?
+  lastAccessedAt DateTime?
+  accessCount    Int       @default(0)
+  createdAt      DateTime  @default(now())
+  createdById    String
+  createdBy      User      @relation("ClientAccessTokenCreator", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([clientId])
+  @@index([saleId])
+  @@index([dossierId])
+  @@index([expiresAt])
+  @@map("client_access_tokens")
+}
+
+// --- Amen Global Assistance : application de travail (une société, analytique par activité) ---
+
+enum OpsActivity {
+  /// Gros alimentaire
+  GROS
+  /// Gros autres produits (hygiène, entretien…)
+  GROS_AUTRES
+  VOITURES
+  DETAIL
+  /// Importation / négoce
+  SOURCING
+}
+
+enum OpsLocationKind {
+  DEPOT
+  VAN
+  SHOP
+}
+
+enum OpsDocKind {
+  TICKET
+  DELIVERY
+  INVOICE
+  SERVICE
+  AVOIR
+}
+
+enum OpsDocStatus {
+  DRAFT
+  CONFIRMED
+  PARTIAL
+  PAID
+  CANCELLED
+}
+
+enum OpsPayMethod {
+  CASH
+  CHECK
+  TRAITE
+  TRANSFER
+  CREDIT
+  /// Retenue à la source subie : le client a retenu une part et remet un certificat.
+  WITHHOLDING
+}
+
+enum OpsMoveReason {
+  PURCHASE
+  TRANSFER_IN
+  TRANSFER_OUT
+  SALE
+  RETURN
+  ADJUST
+  FREE_GOODS
+  FREE_ISSUE
+  WEB_RESERVE
+  WEB_RELEASE
+}
+
+enum OpsVisitOutcome {
+  SALE
+  ORDER
+  NOSALE
+  SKIPPED
+  CLOSED
+  COLLECTION
+}
+
+enum OpsSellerKind {
+  AMBULANT
+  SHOWROOM
+  SUPERVISEUR
+  AUTRE
+}
+
+enum OpsContract {
+  CDI
+  CDD
+  VACATAIRE
+  COMMISSION
+  /// Gérant / associé : sans contrat de travail ni bulletin de paie.
+  GERANT
+  /// Extra : mission ciblée ou remplacement, payé à la journée.
+  EXTRA
+}
+
+enum OpsPayrollStatus {
+  DRAFT
+  VALIDATED
+  PAID
+}
+
+enum OpsBonusStatus {
+  DRAFT
+  VALIDATED
+  PAID
+  SETTLED
+  CANCELLED
+}
+
+enum OpsLeaveKind {
+  ANNUAL
+  SICK
+  UNPAID
+  SPECIAL
+  MATERNITY
+}
+
+enum OpsLeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum OpsExitStatus {
+  DRAFT
+  CLOSED
+}
+
+enum OpsVehicleStatus {
+  IN_STOCK
+  RESERVED
+  SOLD
+}
+
+enum OpsObjectiveMetric {
+  TURNOVER
+  MARGIN
+  COLLECTION
+  /// Unités vendues (souvent d'un article précis)
+  QUANTITY
+  /// Passages pointés chez les clients
+  VISITS
+  /// Points de vente ouverts
+  NEW_CUSTOMERS
+  /// Clients différents ayant acheté sur la période
+  ACTIVE_CUSTOMERS
+}
+
+enum OpsExpenseCategory {
+  RENT
+  MARKETING
+  PAYROLL_EXTRA
+  FUEL
+  TOLL
+  MAINTENANCE
+  TELECOM
+  TRANSPORT
+  SUPPLIES
+  /// Papiers de la voiture : assurance, visite technique, vignette
+  VEHICLE_PAPERS
+  OTHER
+}
+
+model OpsSettings {
+  id                       String   @id @default("default")
+  timbreMillimes           Int      @default(1000)
+  printFormat              String   @default("thermal")
+  legalName                String   @default("Amen Global Assistance")
+  legalAddress             String?
+  legalCity                String?  @default("Tunis")
+  taxId                    String?
+  phone                    String?
+  email                    String?
+  rcNumber                 String?
+  capitalTnd               String?
+  bankIban                 String?
+  elfatooraMode            String   @default("OFF") // OFF | SANDBOX | LIVE
+  /// Retenue à la source sur achats locaux, en points de base (150 = 1,5 %).
+  rasBp                    Int      @default(150)
+  /// Crédit de TVA de départ (reporté avant l'utilisation de l'application) et son mois.
+  vatCreditOpeningMillimes Int      @default(0)
+  vatCreditOpeningMonth    String?
+  bonusConfig              Json
+  payrollConfig            Json
+  updatedAt                DateTime @updatedAt
+
+  @@map("ops_settings")
+}
+
+model OpsFiscalEvent {
+  id          String   @id @default(cuid())
+  kind        String // EL_FATOORA | TEJ | TVA_DECLARE | CNSS_DECLARE
+  month       String
+  status      String   @default("DRAFT") // DRAFT | READY | SENT | ERROR
+  payload     Json?
+  externalRef String?
+  error       String?
+  documentId  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([kind, month])
+  @@index([status])
+  @@map("ops_fiscal_events")
+}
+
+model OpsPin {
+  userId    String   @id
+  pinHash   String
+  updatedAt DateTime @updatedAt
+
+  @@map("ops_pins")
+}
+
+model OpsLocation {
+  id              String          @id @default(cuid())
+  name            String
+  kind            OpsLocationKind
+  sellerUserId    String?
+  address         String?
+  lat             Float?
+  lng             Float?
+  plate           String?
+  insuranceUntil  DateTime?
+  inspectionUntil DateTime?
+  odometerKm      Int?
+  active          Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  stocks       OpsStock[]
+  moves        OpsStockMove[]
+  sales        OpsDocument[]
+  tours        OpsTour[]
+  sortiesVan   OpsSortie[]       @relation("SortieVan")
+  sortiesDepot OpsSortie[]       @relation("SortieDepot")
+  userAccess   OpsUserLocation[]
+  dayVans      OpsDayVan[]
+  transfersOut OpsTransfer[]     @relation("TransferFrom")
+  transfersIn  OpsTransfer[]     @relation("TransferTo")
+  inventories  OpsInventory[]
+
+  @@index([kind])
+  @@index([sellerUserId])
+  @@map("ops_locations")
+}
+
+model OpsZone {
+  id          String          @id @default(cuid())
+  /// Nom du secteur (ex. « Secteur 1 »).
+  name        String
+  city        String
+  governorate String?
+  delegation  String?
+  customers   OpsCustomer[]
+  sellers     OpsSellerZone[]
+
+  @@index([city])
+  @@map("ops_zones")
+}
+
+model OpsSellerZone {
+  userId String
+  zoneId String
+  zone   OpsZone @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
+  @@id([userId, zoneId])
+  @@index([zoneId])
+  @@map("ops_seller_zones")
+}
+
+model OpsCustomer {
+  id                  String              @id @default(cuid())
+  name                String
+  phone               String?
+  city                String?
+  category            String              @default("DETAILLANT")
+  /// Matricule fiscal.
+  taxId               String?
+  /// Gérant / propriétaire.
+  firstName           String?
+  lastName            String?
+  /// Surnom connu sur le terrain (« Hamma l'épicier »).
+  nickname            String?
+  cin                 String?
+  /// Identifiant au Registre national des entreprises.
+  rne                 String?
+  governorate         String?
+  delegation          String?
+  /// COMPLET | A_COMPLETER (client ajouté sur le terrain, dossier à finir par l'administration).
+  profileStatus       String              @default("COMPLET")
+  /// Le client (société, administration) retient la RS sur nos factures.
+  withholdingApplies  Boolean             @default(false)
+  address             String?
+  lat                 Float?
+  lng                 Float?
+  zoneId              String?
+  zone                OpsZone?            @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  sellerUserId        String?
+  /// Fréquence attendue de visite (ex. 7 = 1× / semaine).
+  visitEveryDays      Int                 @default(7)
+  lastVisitAt         DateTime?
+  /// Qui a ouvert le point (KPI points ajoutés).
+  openedByUserId      String?
+  openedAt            DateTime?
+  /// 0 = pas de plafond. Sinon encours maximum en millimes.
+  creditLimitMillimes Int                 @default(0)
+  paymentDays         Int                 @default(7)
+  /// Note manuelle 1 à 5.
+  rating              Int                 @default(3)
+  /// NORMAL | CASH_ONLY (comptant seulement : ni crédit, ni chèque, ni traite) | BLOCKED (vente refusée).
+  saleStatus          String              @default("NORMAL")
+  /// Motif du statut ou conseil montré au vendeur (« chèque impayé en octobre »).
+  alertNote           String?             @db.VarChar(500)
+  active              Boolean             @default(true)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  documents           OpsDocument[]
+  stops               OpsTourStop[]
+  freeIssues          OpsFreeIssue[]
+  visitRules          OpsVisitRule[]
+  insight             OpsCustomerInsight?
+  partyDocuments      OpsPartyDocument[]
+
+  @@index([zoneId])
+  @@index([sellerUserId])
+  @@index([city])
+  @@index([category])
+  @@index([openedByUserId])
+  @@index([lastVisitAt])
+  @@map("ops_customers")
+}
+
+/// Analyse calculée chaque nuit par les agents IA (projet externe) pour un client :
+/// prochaine visite proposée, priorité et alertes. Écrite via POST /api/ops/agents/customer-insights.
+model OpsCustomerInsight {
+  customerId      String    @id
+  /// Date de prochaine visite proposée par l'agent.
+  nextVisitAt     DateTime?
+  nextVisitReason String?   @db.Text
+  /// 0 à 100 : urgence de la visite.
+  priority        Int       @default(0)
+  /// [{ "level": "info" | "warn" | "danger", "code": "...", "message": "..." }]
+  alerts          Json?
+  summary         String?   @db.Text
+  /// Nom de l'agent / du modèle qui a produit l'analyse.
+  source          String?
+  computedAt      DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  customer OpsCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([nextVisitAt])
+  @@index([priority])
+  @@map("ops_customer_insights")
+}
+
+model OpsProduct {
+  id             String      @id @default(cuid())
+  sku            String      @unique
+  barcode        String?     @unique
+  name           String
+  activity       OpsActivity @default(GROS)
+  vatBp          Int         @default(1900)
+  /// Prix de vente en gros, HT.
+  sellMillimes   Int
+  /// Prix semi-gros (demi-grossistes), HT. Vide = prix de gros.
+  semiMillimes   Int?
+  /// Prix magasin / client final (POS), HT. Vide = prix de gros.
+  shopMillimes   Int?
+  /// Photo de l'article (affichée à la vente et au stock).
+  imageUrl       String?     @db.VarChar(1024)
+  /// Pièces dans un carton. Le stock est compté en pièces ; prix et prix de revient sont par carton.
+  unitsPerCarton Int         @default(1)
+  /// Code-barres de la pièce (celui de l'article, `barcode`, est celui du carton).
+  unitBarcode    String?     @unique
+  /// Majoration du prix à la pièce (500 = +5 %) par rapport au prix du carton divisé.
+  unitPremiumBp  Int         @default(0)
+  /// Vente à la pièce autorisée (si plus d'une pièce par carton).
+  unitSale       Boolean     @default(true)
+  costMillimes   Int         @default(0)
+  active         Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  stocks         OpsStock[]
+  moves          OpsStockMove[]
+  lines          OpsDocumentLine[]
+  purchases      OpsPurchaseLine[]
+  freeIssues     OpsFreeIssue[]
+  visitRules     OpsVisitRule[]
+  sortieLines    OpsSortieLine[]
+  transferLines  OpsTransferLine[]
+  inventoryLines OpsInventoryLine[]
+
+  @@index([activity, active])
+  @@map("ops_products")
+}
+
+model OpsStock {
+  productId  String
+  locationId String
+  onHand     Int      @default(0)
+  reserved   Int      @default(0)
+  updatedAt  DateTime @updatedAt
+
+  product  OpsProduct  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  location OpsLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@id([productId, locationId])
+  @@index([locationId])
+  @@map("ops_stocks")
+}
+
+model OpsStockMove {
+  id         String        @id @default(cuid())
+  productId  String
+  locationId String
+  qty        Int
+  reason     OpsMoveReason
+  ref        String?
+  createdAt  DateTime      @default(now())
+
+  product  OpsProduct  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  location OpsLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+  @@index([locationId, createdAt])
+  @@map("ops_stock_moves")
+}
+
+model OpsVehicle {
+  id               String           @id @default(cuid())
+  vin              String           @unique
+  label            String
+  purchaseMillimes Int
+  status           OpsVehicleStatus @default(IN_STOCK)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  charges OpsVehicleCharge[]
+  lines   OpsDocumentLine[]
+
+  @@index([status])
+  @@map("ops_vehicles")
+}
+
+model OpsVehicleCharge {
+  id             String   @id @default(cuid())
+  vehicleId      String
+  label          String
+  amountMillimes Int
+  createdAt      DateTime @default(now())
+
+  vehicle OpsVehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId])
+  @@map("ops_vehicle_charges")
+}
+
+model OpsTour {
+  id           String    @id @default(cuid())
+  name         String
+  sellerUserId String
+  locationId   String
+  date         DateTime
+  status       String    @default("PLANNED") // PLANNED | IN_PROGRESS | DONE | CANCELLED
+  startedAt    DateTime?
+  endedAt      DateTime?
+  /// Compteur de la voiture au départ et au retour (rendement par kilomètre).
+  startKm      Int?
+  endKm        Int?
+  /// Stock de la voiture au démarrage (bon de stock initial à garder à bord).
+  startStock   Json?
+  note         String?
+  createdAt    DateTime  @default(now())
+
+  location  OpsLocation   @relation(fields: [locationId], references: [id])
+  stops     OpsTourStop[]
+  documents OpsDocument[]
+  sorties   OpsSortie[]
+
+  @@index([sellerUserId, date])
+  @@index([date, status])
+  @@map("ops_tours")
+}
+
+model OpsTourStop {
+  id           String           @id @default(cuid())
+  tourId       String
+  customerId   String?
+  label        String
+  lat          Float
+  lng          Float
+  sort         Int              @default(0)
+  note         String?
+  status       String           @default("PLANNED") // PLANNED | VISITED | SKIPPED
+  visitedAt    DateTime?
+  outcome      OpsVisitOutcome?
+  checkInLat   Float?
+  checkInLng   Float?
+  durationMin  Int?
+  saleMillimes Int              @default(0)
+
+  tour     OpsTour      @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  customer OpsCustomer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([tourId, sort])
+  @@index([customerId, visitedAt])
+  @@index([status])
+  @@map("ops_tour_stops")
+}
+
+/// Profil vendeur pour filtres / coverage (ambulant, showroom…).
+model OpsSellerProfile {
+  userId    String        @id
+  kind      OpsSellerKind @default(AMBULANT)
+  label     String?
+  active    Boolean       @default(true)
+  updatedAt DateTime      @updatedAt
+
+  @@index([kind, active])
+  @@map("ops_seller_profiles")
+}
+
+/// Gratuités : entrée fournisseur ou sortie vers détaillant.
+model OpsFreeIssue {
+  id           String   @id @default(cuid())
+  direction    String // IN_SUPPLIER | OUT_CUSTOMER
+  productId    String
+  qty          Int
+  customerId   String?
+  supplierId   String?
+  purchaseId   String?
+  documentId   String?
+  sellerUserId String
+  note         String?
+  createdAt    DateTime @default(now())
+
+  product  OpsProduct   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customer OpsCustomer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  supplier OpsSupplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+
+  @@index([productId, createdAt])
+  @@index([customerId, createdAt])
+  @@index([supplierId, createdAt])
+  @@index([direction, createdAt])
+  @@map("ops_free_issues")
+}
+
+model OpsDocument {
+  id               String       @id @default(cuid())
+  number           String       @unique
+  kind             OpsDocKind
+  activity         OpsActivity
+  status           OpsDocStatus @default(CONFIRMED)
+  /// TERRAIN | MAGASIN | DROP | WEB
+  channel          String       @default("TERRAIN")
+  customerId       String?
+  sellerUserId     String
+  locationId       String?
+  tourId           String?
+  /// BL d’origine si facturation ultérieure
+  sourceDocumentId String?
+  /// BL : facture qui le reprend (une facture peut regrouper plusieurs BL du même client).
+  invoicedById     String?
+  htMillimes       Int
+  vatMillimes      Int
+  timbreMillimes   Int          @default(0)
+  totalMillimes    Int
+  paidMillimes     Int          @default(0)
+  /// Retenue à la source prévue sur la pièce (taux en points de base, 100 = 1 %) ; 0 = sans retenue ; vide = selon la fiche client.
+  withholdingBp    Int?
+  dueDate          DateTime?
+  /// Position du téléphone au moment de la vente terrain, et distance au client (m) si sa position est connue.
+  geoLat           Float?
+  geoLng           Float?
+  geoAccuracyM     Int?
+  geoDistanceM     Int?
+  idempotencyKey   String?      @unique
+  note             String?      @db.Text
+  createdAt        DateTime     @default(now())
+
+  customer OpsCustomer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  location OpsLocation?      @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  tour     OpsTour?          @relation(fields: [tourId], references: [id], onDelete: SetNull)
+  lines    OpsDocumentLine[]
+  payments OpsPayment[]
+  ledger   OpsLedgerLine[]
+
+  @@index([activity, createdAt])
+  @@index([sellerUserId, createdAt])
+  @@index([status, dueDate])
+  @@index([channel, createdAt])
+  @@index([kind, createdAt])
+  @@index([sourceDocumentId])
+  @@index([invoicedById])
+  @@map("ops_documents")
+}
+
+model OpsDocumentLine {
+  id             String  @id @default(cuid())
+  documentId     String
+  productId      String?
+  vehicleId      String?
+  label          String
+  /// Quantité facturée, dans le conditionnement de la ligne.
+  qty            Int
+  /// Pièces par quantité facturée : 1 = à la pièce, sinon carton de N pièces.
+  packSize       Int     @default(1)
+  unitHtMillimes Int
+  vatBp          Int
+  costMillimes   Int
+
+  document OpsDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  product  OpsProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  vehicle  OpsVehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+
+  @@index([documentId])
+  @@map("ops_document_lines")
+}
+
+model OpsPayment {
+  id             String       @id @default(cuid())
+  documentId     String
+  method         OpsPayMethod
+  amountMillimes Int
+  paidAt         DateTime     @default(now())
+  dueDate        DateTime?
+  reference      String?
+
+  document OpsDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@index([dueDate])
+  @@map("ops_payments")
+}
+
+model OpsSupplier {
+  id              String   @id @default(cuid())
+  name            String
+  currency        String   @default("TND")
+  /// Matricule fiscal.
+  taxId           String?
+  rne             String?
+  contactName     String?
+  cin             String?
+  phone           String?
+  address         String?
+  city            String?
+  governorate     String?
+  delegation      String?
+  lat             Float?
+  lng             Float?
+  /// COMPLET | A_COMPLETER
+  profileStatus   String   @default("COMPLET")
+  createdByUserId String?
+  /// Nature de retenue à la source par défaut (code du barème).
+  withholdingCode String?
+  /// Coordonnées bancaires (virements, chèques) : banque, agence, RIB tunisien à 20 chiffres, IBAN / SWIFT pour l'étranger.
+  bankName        String?
+  bankBranch      String?
+  rib             String?
+  iban            String?
+  swift           String?
+  /// REEL (facture avec TVA) | FORFAITAIRE (personne physique au forfait : TTC sans TVA) | EXONERE | ETRANGER
+  taxRegime       String   @default("REEL")
+  paymentDays     Int      @default(30)
+  /// MARCHANDISE | FRAIS | SERVICE
+  category        String   @default("MARCHANDISE")
+  rating          Int      @default(3)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  deals          OpsSupplierDeal[]
+  purchases      OpsPurchase[]
+  freeIssues     OpsFreeIssue[]
+  partyDocuments OpsPartyDocument[]
+
+  @@map("ops_suppliers")
+}
+
+model OpsSupplierDeal {
+  id         String  @id @default(cuid())
+  supplierId String
+  productId  String?
+  label      String
+  tiers      Json
+  active     Boolean @default(true)
+
+  supplier OpsSupplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId])
+  @@map("ops_supplier_deals")
+}
+
+model OpsPurchase {
+  id                String      @id @default(cuid())
+  number            String      @unique
+  supplierId        String
+  activity          OpsActivity @default(GROS)
+  currency          String      @default("TND")
+  fxMillimesPerUnit Int
+  feesMillimes      Int         @default(0)
+  landedMillimes    Int
+  /// HT local (si achat TND / facture fournisseur locale)
+  htMillimes        Int         @default(0)
+  /// TVA déductible (4366) — 0 pour import hors régime local
+  vatMillimes       Int         @default(0)
+  /// FACTURE | RECEPTION (import) | BR (bon de réception local, sans facture) | AVOIR
+  docKind           String      @default("FACTURE")
+  /// Bon de réception : facture fournisseur qui le reprend (une facture peut regrouper plusieurs BR).
+  invoicedById      String?
+  invoiceRef        String?
+  dueDate           DateTime?
+  paidMillimes      Int         @default(0)
+  rasBp             Int         @default(150)
+  rasMillimes       Int         @default(0)
+  /// Droit de timbre de la facture fournisseur (1 TND), compris dans le montant à payer.
+  timbreMillimes    Int         @default(0)
+  /// Nature de retenue (barème) et base de calcul figées à la saisie.
+  rasCode           String?
+  /// HT (anciennes pièces) | TTC
+  rasBase           String      @default("HT")
+  /// MARCHANDISE | FRAIS | SERVICE | IMPORT
+  category          String      @default("MARCHANDISE")
+  /// OPEN | PARTIAL | PAID
+  status            String      @default("OPEN")
+  note              String?
+  /// Photo ou PDF de la facture fournisseur (Vercel Blob, montré via /api/ops/purchase-file/<id>).
+  attachmentUrl     String?     @db.Text
+  attachmentType    String?
+  createdAt         DateTime    @default(now())
+
+  supplier OpsSupplier          @relation(fields: [supplierId], references: [id])
+  lines    OpsPurchaseLine[]
+  payments OpsSupplierPayment[]
+  dues     OpsPurchaseDue[]
+
+  @@index([supplierId, createdAt])
+  @@index([docKind, createdAt])
+  @@index([invoicedById])
+  @@map("ops_purchases")
+}
+
+/// Échéancier d'une facture fournisseur (paiement en plusieurs fois, chèques ou traites).
+/// Une échéance est soldée quand le cumul des règlements couvre le cumul des échéances jusqu'à elle.
+model OpsPurchaseDue {
+  id             String   @id @default(cuid())
+  purchaseId     String
+  dueDate        DateTime
+  amountMillimes Int
+  /// TRANSFER | CHECK | TRAITE | CASH
+  method         String   @default("TRANSFER")
+  /// N° de chèque / traite, banque.
+  reference      String?
+  note           String?
+  createdAt      DateTime @default(now())
+
+  purchase OpsPurchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+
+  @@index([purchaseId])
+  @@index([dueDate])
+  @@map("ops_purchase_dues")
+}
+
+model OpsPurchaseLine {
+  id                 String @id @default(cuid())
+  purchaseId         String
+  productId          String
+  qty                Int
+  /// Pièces par quantité achetée (carton de N pièces, 1 = à la pièce).
+  packSize           Int    @default(1)
+  unitForeignMilli   Int
+  /// Taux de TVA de la ligne (1900 = 19 %), 0 pour un fournisseur au forfait ou un import.
+  vatBp              Int    @default(0)
+  landedUnitMillimes Int
+  freeQty            Int    @default(0)
+
+  purchase OpsPurchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  product  OpsProduct  @relation(fields: [productId], references: [id])
+
+  @@index([purchaseId])
+  @@map("ops_purchase_lines")
+}
+
+model OpsTeam {
+  id             String         @id @default(cuid())
+  name           String
+  leadEmployeeId String?
+  employees      OpsEmployee[]
+  objectives     OpsObjective[]
+
+  @@map("ops_teams")
+}
+
+model OpsEmployee {
+  id                 String      @id @default(cuid())
+  userId             String?     @unique
+  name               String
+  poste              String
+  contract           OpsContract @default(CDI)
+  baseMillimes       Int
+  familyShares       Int         @default(0)
+  teamId             String?
+  email              String?
+  phone              String?
+  cin                String?
+  cnssNumber         String?
+  rib                String?
+  hireDate           DateTime?
+  /// Fin prévue (CDD, extra).
+  contractEnd        DateTime?
+  /// Extra : MISSION | REMPLACEMENT
+  extraKind          String?
+  missionLabel       String?
+  /// Extra en remplacement : salarié remplacé.
+  replacesEmployeeId String?
+  /// Extra : tarif par jour (millimes).
+  dailyMillimes      Int         @default(0)
+  leftAt             DateTime?
+  leftReason         String?
+  /// Solde congés en jours (entier ; demi-journées via leaveHalfDays)
+  leaveBalanceDays   Int         @default(0)
+  note               String?     @db.Text
+  active             Boolean     @default(true)
+  createdAt          DateTime    @default(now())
+
+  team        OpsTeam?            @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  bonuses     OpsBonusStatement[]
+  payslips    OpsPayslip[]
+  leaves      OpsLeaveRequest[]
+  settlements OpsExitSettlement[]
+
+  @@index([teamId])
+  @@index([active, leftAt])
+  @@map("ops_employees")
+}
+
+model OpsLeaveRequest {
+  id         String         @id @default(cuid())
+  employeeId String
+  kind       OpsLeaveKind   @default(ANNUAL)
+  status     OpsLeaveStatus @default(PENDING)
+  startDate  DateTime
+  endDate    DateTime
+  days       Int            @default(1)
+  reason     String?
+  decidedBy  String?
+  decidedAt  DateTime?
+  createdAt  DateTime       @default(now())
+
+  employee OpsEmployee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, status])
+  @@index([startDate, endDate])
+  @@map("ops_leave_requests")
+}
+
+/// Clôture de départ (démission / fin contrat) : soldes congés + primes.
+model OpsExitSettlement {
+  id               String        @id @default(cuid())
+  employeeId       String
+  exitedAt         DateTime
+  reason           String
+  leaveDaysDue     Int           @default(0)
+  leavePayMillimes Int           @default(0)
+  bonusDueMillimes Int           @default(0)
+  status           OpsExitStatus @default(DRAFT)
+  note             String?       @db.Text
+  closedBy         String?
+  closedAt         DateTime?
+  createdAt        DateTime      @default(now())
+
+  employee OpsEmployee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, status])
+  @@map("ops_exit_settlements")
+}
+
+model OpsObjective {
+  id             String             @id @default(cuid())
+  /// « 2026-11 » pour un objectif mensuel, « 2026 » pour un objectif annuel.
+  month          String
+  /// MONTH | YEAR
+  period         String             @default("MONTH")
+  /// Objectif limité à un article.
+  productId      String?
+  /// Cible des indicateurs en nombre (quantité, visites, clients).
+  targetCount    Int                @default(0)
+  note           String?
+  activity       OpsActivity?
+  sellerUserId   String?
+  teamId         String?
+  metric         OpsObjectiveMetric
+  targetMillimes Int
+
+  team OpsTeam? @relation(fields: [teamId], references: [id], onDelete: SetNull)
+
+  @@index([month])
+  @@index([sellerUserId, month])
+  @@map("ops_objectives")
+}
+
+model OpsBonusStatement {
+  id                       String         @id @default(cuid())
+  employeeId               String
+  month                    String
+  pointsX10                Int
+  amountMillimes           Int
+  annualComplementMillimes Int            @default(0)
+  carryPointsX10           Int            @default(0)
+  status                   OpsBonusStatus @default(DRAFT)
+  validatedBy              String?
+  createdAt                DateTime       @default(now())
+
+  employee OpsEmployee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, month])
+  @@index([month, status])
+  @@map("ops_bonus_statements")
+}
+
+model OpsPayslip {
+  id                   String           @id @default(cuid())
+  employeeId           String
+  month                String
+  grossMillimes        Int
+  bonusMillimes        Int
+  cnssEmployeeMillimes Int
+  irppMillimes         Int
+  netMillimes          Int
+  employerMillimes     Int
+  status               OpsPayrollStatus @default(DRAFT)
+  createdAt            DateTime         @default(now())
+
+  employee OpsEmployee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, month])
+  @@index([month])
+  @@map("ops_payslips")
+}
+
+model OpsExpense {
+  id             String             @id @default(cuid())
+  month          String
+  label          String
+  category       OpsExpenseCategory
+  activity       OpsActivity?
+  amountMillimes Int
+  /// TVA déductible de la charge (facture du fournisseur), en plus du montant HT.
+  vatMillimes    Int                @default(0)
+  /// Voiture concernée (carburant, papiers, entretien) : la charge est répartie entre ses vendeurs au prorata des ventes.
+  locationId     String?
+  /// Charge avec fournisseur : facture à payer (docKind CHARGE), où la retenue à la source est déduite.
+  purchaseId     String?
+  createdAt      DateTime           @default(now())
+
+  @@index([month])
+  @@index([locationId, month])
+  @@index([purchaseId])
+  @@map("ops_expenses")
+}
+
+model OpsLedgerLine {
+  id             String       @id @default(cuid())
+  month          String
+  activity       OpsActivity?
+  account        String
+  label          String
+  debitMillimes  Int          @default(0)
+  creditMillimes Int          @default(0)
+  documentId     String?
+  ref            String?
+  createdAt      DateTime     @default(now())
+
+  document OpsDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@index([month, account])
+  @@index([activity, month])
+  @@map("ops_ledger_lines")
+}
+
+model OpsVisitRule {
+  id         String   @id @default(cuid())
+  customerId String
+  productId  String?
+  /// EVERY_N_DAYS | WEEKDAY | BIWEEKLY
+  cadence    String   @default("EVERY_N_DAYS")
+  everyDays  Int      @default(7)
+  /// 1 = lundi … 7 = dimanche
+  weekday    Int?
+  qty        Int?
+  note       String?
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  customer OpsCustomer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product  OpsProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([customerId, active])
+  @@map("ops_visit_rules")
+}
+
+model OpsSortie {
+  id               String    @id @default(cuid())
+  number           String    @unique
+  sellerUserId     String
+  vanId            String
+  depotId          String
+  tourId           String?
+  /// ISSUED | CLOSED
+  status           String    @default("ISSUED")
+  note             String?
+  gapMillimes      Int       @default(0)
+  createdAt        DateTime  @default(now())
+  closedAt         DateTime?
+  /// Réception confirmée par le vendeur (il a vérifié le chargement remis par le magasin).
+  receivedAt       DateTime?
+  receivedByUserId String?
+  receiveNote      String?   @db.VarChar(500)
+
+  van   OpsLocation     @relation("SortieVan", fields: [vanId], references: [id])
+  depot OpsLocation     @relation("SortieDepot", fields: [depotId], references: [id])
+  tour  OpsTour?        @relation(fields: [tourId], references: [id], onDelete: SetNull)
+  lines OpsSortieLine[]
+
+  @@index([sellerUserId, createdAt])
+  @@index([vanId, status])
+  @@map("ops_sorties")
+}
+
+model OpsSortieLine {
+  id         String @id @default(cuid())
+  sortieId   String
+  productId  String
+  openingQty Int
+  qtyOut     Int
+  qtySold    Int    @default(0)
+  qtyFree    Int    @default(0)
+  qtyBack    Int    @default(0)
+  qtyCounted Int?
+  qtyMissing Int    @default(0)
+
+  sortie  OpsSortie  @relation(fields: [sortieId], references: [id], onDelete: Cascade)
+  product OpsProduct @relation(fields: [productId], references: [id])
+
+  @@index([sortieId])
+  @@map("ops_sortie_lines")
+}
+
+model OpsCashMove {
+  id                String    @id @default(cuid())
+  /// FLOAT | REMITTANCE | BANK_DEPOSIT | PETTY | SHORTAGE (manque à l'arrêté) | SURPLUS (excès à l'arrêté)
+  kind              String
+  amountMillimes    Int
+  sellerUserId      String?
+  tourId            String?
+  reference         String?
+  note              String?
+  createdBy         String
+  createdAt         DateTime  @default(now())
+  /// Arrêté de caisse : ce qui était attendu quand le caissier a compté.
+  expectedMillimes  Int?
+  /// Écart (SHORTAGE / SURPLUS) : PENDING, puis SELLER (à la charge du vendeur), COMPANY (perte société),
+  /// INCOME (excès gardé en produit) ou RETURNED (excès rendu au vendeur).
+  gapStatus         String?
+  decidedByUserId   String?
+  decidedAt         DateTime?
+  decisionNote      String?   @db.VarChar(500)
+  /// Mouvement annulé (erreur de saisie) : écritures contre-passées, gardé pour la trace.
+  cancelledAt       DateTime?
+  cancelledByUserId String?
+  cancelReason      String?   @db.VarChar(500)
+
+  @@index([kind, createdAt])
+  @@index([sellerUserId, createdAt])
+  @@index([gapStatus])
+  @@map("ops_cash_moves")
+}
+
+model OpsSupplierPayment {
+  id             String   @id @default(cuid())
+  purchaseId     String
+  amountMillimes Int
+  rasMillimes    Int      @default(0)
+  /// N° du certificat de retenue remis au fournisseur.
+  rasCertificate String?
+  method         String   @default("TRANSFER")
+  reference      String?
+  note           String?
+  createdBy      String
+  paidAt         DateTime @default(now())
+
+  purchase OpsPurchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+
+  @@index([purchaseId])
+  @@map("ops_supplier_payments")
+}
+
+model OpsSyncInbox {
+  id             String   @id @default(cuid())
+  idempotencyKey String   @unique
+  payload        Json
+  status         String   @default("APPLIED")
+  error          String?
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("ops_sync_inbox")
+}
+
+/// Pièces d'un client ou d'un fournisseur (patente, RNE, CIN…), photographiées sur le terrain.
+model OpsPartyDocument {
+  id               String   @id @default(cuid())
+  customerId       String?
+  supplierId       String?
+  /// PATENTE | RNE | CIN_RECTO | CIN_VERSO | FACADE | AUTRE
+  kind             String
+  url              String   @db.VarChar(1024)
+  contentType      String   @default("image/jpeg")
+  sizeBytes        Int      @default(0)
+  uploadedByUserId String?
+  createdAt        DateTime @default(now())
+
+  customer OpsCustomer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  supplier OpsSupplier? @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([supplierId])
+  @@map("ops_party_documents")
+}
+
+/// Dépôts, magasins et voitures auxquels un utilisateur a accès (sans le droit « tout le stock »).
+model OpsUserLocation {
+  userId     String
+  locationId String
+  createdAt  DateTime @default(now())
+
+  location OpsLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, locationId])
+  @@index([locationId])
+  @@map("ops_user_locations")
+}
+
+/// Barème de retenue à la source (modifiable : les taux changent avec les lois de finances).
+model OpsWithholdingRule {
+  code              String   @id
+  label             String
+  /// 100 = 1 %
+  rateBp            Int
+  /// Montant TTC de la facture à partir duquel la retenue s'applique (0 = toujours).
+  thresholdMillimes Int      @default(0)
+  /// TTC | HT
+  base              String   @default("TTC")
+  /// ACHAT | VENTE
+  scope             String   @default("ACHAT")
+  active            Boolean  @default(true)
+  sort              Int      @default(0)
+  note              String?
+  updatedAt         DateTime @updatedAt
+
+  @@map("ops_withholding_rules")
+}
+
+/// Activités auxquelles un utilisateur est limité (aucune ligne = toutes les activités).
+model OpsUserActivity {
+  userId    String
+  activity  OpsActivity
+  createdAt DateTime    @default(now())
+
+  @@id([userId, activity])
+  @@map("ops_user_activities")
+}
+
+/// Voiture du jour d'un vendeur (remplacement, panne) : choisie parmi les voitures qui lui sont permises.
+model OpsDayVan {
+  userId     String      @id
+  locationId String
+  updatedAt  DateTime    @updatedAt
+  location   OpsLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@map("ops_day_vans")
+}
+
+/// Échecs de connexion récents (par e-mail ou par adresse IP) : blocage temporaire après trop d'essais.
+model LoginThrottle {
+  key         String    @id @db.VarChar(191)
+  failures    Int       @default(0)
+  firstAt     DateTime  @default(now())
+  lockedUntil DateTime?
+
+  @@map("login_throttles")
+}
+
+/// Bon de transfert entre dépôts / magasins : envoyé (stock en transit), puis reçu et compté par le responsable du stock d'arrivée.
+model OpsTransfer {
+  id               String    @id @default(cuid())
+  number           String    @unique
+  fromId           String
+  toId             String
+  /// SENT (en transit) | RECEIVED | ECART (reçu avec manque, à régler) | CLOSED (écart réglé) | REJECTED | CANCELLED
+  status           String    @default("SENT")
+  note             String?
+  createdByUserId  String
+  sentAt           DateTime  @default(now())
+  receivedByUserId String?
+  receivedAt       DateTime?
+  receiveNote      String?
+  /// Écart réglé : BACK (retrouvé, remis au départ) | LOSS (perte constatée)
+  settlement       String?
+  settledByUserId  String?
+  settledAt        DateTime?
+  settleNote       String?
+  createdAt        DateTime  @default(now())
+
+  from  OpsLocation       @relation("TransferFrom", fields: [fromId], references: [id])
+  to    OpsLocation       @relation("TransferTo", fields: [toId], references: [id])
+  lines OpsTransferLine[]
+
+  @@index([status, createdAt])
+  @@index([toId, status])
+  @@index([fromId, status])
+  @@map("ops_transfers")
+}
+
+model OpsTransferLine {
+  id           String @id @default(cuid())
+  transferId   String
+  productId    String
+  /// Quantités en pièces.
+  qtySent      Int
+  qtyReceived  Int?
+  /// Coût du carton à l'envoi (valeur de l'écart éventuel).
+  costMillimes Int    @default(0)
+
+  transfer OpsTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  product  OpsProduct  @relation(fields: [productId], references: [id])
+
+  @@index([transferId])
+  @@map("ops_transfer_lines")
+}
+
+/// Analyses de l'IA (calendrier de visites, prévision d'achats, conseils, questions) : gardées pour être relues sans relancer.
+model OpsAiReport {
+  id              String   @id @default(cuid())
+  /// CALENDRIER | ACHATS | STRATEGIE | QUESTION
+  kind            String
+  title           String
+  question        String?  @db.Text
+  payload         Json
+  engine          String?
+  model           String?
+  createdByUserId String
+  createdAt       DateTime @default(now())
+
+  @@index([kind, createdAt])
+  @@map("ops_ai_reports")
+}
+
+/// Droit particulier d'un compte, en plus ou en moins de ses rôles, éventuellement limité dans le temps
+/// (ex. crédit autorisé pendant le Ramadan, vente bloquée pendant une enquête de caisse).
+model OpsUserGrant {
+  id              String    @id @default(cuid())
+  userId          String
+  key             String
+  /// GRANT (accorde) | DENY (retire, l'emporte sur les rôles)
+  effect          String    @default("GRANT")
+  startsAt        DateTime  @default(now())
+  expiresAt       DateTime?
+  reason          String?
+  grantedByUserId String
+  createdAt       DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("ops_user_grants")
+}
+
+/// Journal des actions sensibles : droits, comptes, annulations, fiches clients, écarts…
+model OpsAudit {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  target    String?
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+  @@map("ops_audit")
+}
+
+/// Visite proposée par la direction (ou par l'IA) à un vendeur pour un jour donné.
+model OpsVisitPlan {
+  id              String   @id @default(cuid())
+  /// Jour de la visite (AAAA-MM-JJ, heure de Tunis).
+  day             String
+  sellerUserId    String
+  customerId      String
+  note            String?
+  /// haute | normale
+  priority        String   @default("normale")
+  /// PLANNED | DONE | SKIPPED
+  status          String   @default("PLANNED")
+  /// MANUEL | IA
+  source          String   @default("MANUEL")
+  createdByUserId String
+  createdAt       DateTime @default(now())
+
+  @@unique([day, sellerUserId, customerId])
+  @@index([sellerUserId, day])
+  @@map("ops_visit_plans")
+}
+
+/// Décision de la direction sur une anomalie de la veille : justifiée (masquée tant qu'elle ne change pas) ou reportée.
+model OpsWatchDecision {
+  id          String    @id @default(cuid())
+  /// Clé stable de l'anomalie (code + pièce, vendeur ou titre).
+  key         String
+  /// Empreinte au moment de la décision (montant) : si elle change, l'anomalie revient.
+  fingerprint String
+  /// JUSTIFIEE | REPORTEE
+  status      String
+  until       DateTime?
+  reason      String?
+  userId      String
+  createdAt   DateTime  @default(now())
+
+  @@index([key, createdAt])
+  @@map("ops_watch_decisions")
+}
+
+/// Correspondance « code (ou libellé) chez le fournisseur → notre article », apprise à chaque achat :
+/// la facture suivante du même fournisseur est reconnue sans deviner.
+model OpsSupplierProduct {
+  id               String   @id @default(cuid())
+  supplierId       String
+  productId        String
+  /// « ref:EVY-0142 » (code du fournisseur) ou « lib:duru summer breeze » (libellé normalisé, sans code).
+  supplierKey      String
+  supplierRef      String?
+  supplierLabel    String?
+  lastUnitMillimes Int      @default(0)
+  lastPackSize     Int      @default(1)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([supplierId, supplierKey])
+  @@index([productId])
+  @@map("ops_supplier_products")
+}
+
+/// Catégories de clients permises à un vendeur (vide = toutes). Les clients qui lui sont attribués restent visibles.
+model OpsUserCategory {
+  userId   String
+  category String
+
+  @@id([userId, category])
+  @@map("ops_user_categories")
+}
+
+/// Historique des secteurs : qui a eu quelle zone, à partir de quand, décidé par qui.
+model OpsZoneHistory {
+  id       String   @id @default(cuid())
+  userId   String
+  zoneId   String
+  /// ASSIGN | REMOVE
+  action   String
+  byUserId String?
+  at       DateTime @default(now())
+
+  @@index([userId, at])
+  @@index([zoneId, at])
+  @@map("ops_zone_history")
+}
+
+/// Inventaire (contrôle de stock) d'un dépôt, d'un magasin ou d'une voiture : complet ou par échantillon.
+/// On compte (droit « Faire un inventaire »), la direction décide ensuite des ajustements (droit séparé).
+model OpsInventory {
+  id           String    @id @default(cuid())
+  number       String    @unique
+  locationId   String
+  /// FULL | PICK (articles choisis) | TOP_VALUE (les plus chers en stock) | TOP_SOLD (les plus vendus) | RANDOM (tirage) | ACTIVITY
+  scope        String    @default("FULL")
+  scopeLabel   String?   @db.VarChar(200)
+  /// À l'aveugle : le compteur ne voit pas la quantité attendue avant la fin du comptage.
+  blind        Boolean   @default(true)
+  /// COUNTING | COUNTED (écarts à décider) | CLOSED | CANCELLED
+  status       String    @default("COUNTING")
+  /// Voiture : vendeur responsable et bon de chargement ouvert au moment du contrôle.
+  sellerUserId String?
+  sortieId     String?
+  note         String?   @db.VarChar(500)
+  createdBy    String
+  createdAt    DateTime  @default(now())
+  countedAt    DateTime?
+  countedBy    String?
+  closedAt     DateTime?
+  closedBy     String?
+  cancelReason String?   @db.VarChar(500)
+
+  location OpsLocation        @relation(fields: [locationId], references: [id])
+  lines    OpsInventoryLine[]
+
+  @@index([locationId, createdAt])
+  @@index([status])
+  @@index([sellerUserId])
+  @@map("ops_inventories")
+}
+
+model OpsInventoryLine {
+  id             String    @id @default(cuid())
+  inventoryId    String
+  productId      String
+  /// Stock (en pièces) au lancement de l'inventaire.
+  startQty       Int
+  /// Stock (en pièces) au moment où la ligne est comptée : les ventes faites pendant le comptage sont déjà déduites.
+  expectedQty    Int?
+  countedQty     Int?
+  countedBy      String?
+  countedAt      DateTime?
+  note           String?   @db.VarChar(300)
+  /// Article trouvé sur place mais absent de la liste.
+  added          Boolean   @default(false)
+  unitsPerCarton Int       @default(1)
+  costMillimes   Int       @default(0)
+  sellMillimes   Int       @default(0)
+  /// Décision sur l'écart : SELLER (à la charge du vendeur) | COMPANY (perte ou produit société) | NONE (constat, stock non ajusté)
+  decision       String?
+  decidedBy      String?
+  decidedAt      DateTime?
+
+  inventory OpsInventory @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  product   OpsProduct   @relation(fields: [productId], references: [id])
+
+  @@unique([inventoryId, productId])
+  @@index([productId])
+  @@map("ops_inventory_lines")
+}

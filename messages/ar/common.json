@@ -1,0 +1,56 @@
+{
+  "common": {
+    "loading": "جاري التحميل...",
+    "error": "خطأ",
+    "success": "نجاح",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "save": "حفظ",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "view": "عرض",
+    "back": "رجوع",
+    "next": "التالي",
+    "previous": "السابق",
+    "search": "بحث",
+    "filter": "تصفية",
+    "reset": "إعادة تعيين",
+    "apply": "تطبيق",
+    "close": "إغلاق",
+    "readMore": "اقرأ المزيد",
+    "learnMore": "اعرف المزيد",
+    "noResults": "لم يتم العثور على نتائج",
+    "contact": "اتصل",
+    "phone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "address": "العنوان"
+  },
+  "navigation": {
+    "home": "الرئيسية",
+    "vehicles": "المركبات",
+    "services": "الخدمات",
+    "news": "الأخبار",
+    "about": "من نحن",
+    "contact": "اتصل بنا",
+    "faq": "الأسئلة الشائعة",
+    "requestQuote": "طلب عرض سعر",
+    "vehiclesNew": "جديد",
+    "vehiclesUsed": "مستعمل"
+  },
+  "footer": {
+    "companyDescription": "Tritonis Motors — استيراد آسيا، بيع وتصدير عالمي.",
+    "navigation": "التنقل",
+    "services": "خدماتنا",
+    "contact": "اتصل",
+    "allRightsReserved": "جميع الحقوق محفوظة",
+    "legalNotice": "إشعار قانوني",
+    "terms": "الشروط",
+    "privacy": "سياسة الخصوصية",
+    "worldwideExport": "التصدير متاح عالمياً",
+    "brandLegalNote": "{displayName} — علامة تجارية لـ {legalName} (كندا)"
+  },
+  "brand": {
+    "displayName": "Tritonis Motors",
+    "legalName": "Tritonis Global Trading"
+  }
+}

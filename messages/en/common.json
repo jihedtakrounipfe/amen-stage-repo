@@ -1,0 +1,56 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "view": "View",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "search": "Search",
+    "filter": "Filter",
+    "reset": "Reset",
+    "apply": "Apply",
+    "close": "Close",
+    "readMore": "Read more",
+    "learnMore": "Learn more",
+    "noResults": "No results found",
+    "contact": "Contact",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address"
+  },
+  "navigation": {
+    "home": "Home",
+    "vehicles": "Vehicles",
+    "services": "Services",
+    "news": "News",
+    "about": "About",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "requestQuote": "Request a quote",
+    "vehiclesNew": "New",
+    "vehiclesUsed": "Used"
+  },
+  "footer": {
+    "companyDescription": "Tritonis Motors — Asia vehicles, worldwide sale and export.",
+    "navigation": "Navigation",
+    "services": "Our Services",
+    "contact": "Contact",
+    "allRightsReserved": "All rights reserved",
+    "legalNotice": "Legal notice",
+    "terms": "Terms",
+    "privacy": "Privacy policy",
+    "worldwideExport": "Worldwide export available",
+    "brandLegalNote": "{displayName} — brand of {legalName} (Canada)"
+  },
+  "brand": {
+    "displayName": "Tritonis Motors",
+    "legalName": "Tritonis Global Trading"
+  }
+}

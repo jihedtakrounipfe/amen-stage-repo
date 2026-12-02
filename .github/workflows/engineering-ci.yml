@@ -1,0 +1,159 @@
+# Verification de la branche d'ingenierie. Aucun deploiement.
+# Declenche seulement pour fyp-devops. Le jeton n'a que contents: read,
+# donc toutes les autres permissions GitHub sont none.
+# Le guide de lecture des echecs est docs/ENGINEERING-CI.md.
+
+name: Ingenierie
+
+on:
+  push:
+    branches:
+      - fyp-devops
+  pull_request:
+    branches:
+      - fyp-devops
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ingenierie-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Qualite et securite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: mysql://ci:unused@127.0.0.1:3306/ci
+      NEXT_TELEMETRY_DISABLED: "1"
+      NODE_OPTIONS: --max-old-space-size=4096
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Verifier la branche
+        id: garde
+        run: |
+          set -euo pipefail
+          echo "evenement=${GITHUB_EVENT_NAME} ref=${GITHUB_REF_NAME} base=${GITHUB_BASE_REF}"
+          if [ "${GITHUB_REF_NAME}" = "main" ] || [ "${GITHUB_REF_NAME}" = "master" ] || [ "${GITHUB_BASE_REF}" = "main" ] || [ "${GITHUB_BASE_REF}" = "master" ]; then
+            echo "::error::Ce workflow ne couvre pas la branche de production."
+            exit 1
+          fi
+          if [ "${GITHUB_REF_NAME}" != "fyp-devops" ] && [ "${GITHUB_BASE_REF}" != "fyp-devops" ]; then
+            echo "::error::Seule la branche fyp-devops est acceptee."
+            exit 1
+          fi
+
+      - name: Recuperer le code
+        id: source
+        if: ${{ !cancelled() && steps.garde.outcome == 'success' }}
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Installer Node.js 22
+        id: node
+        if: ${{ !cancelled() && steps.garde.outcome == 'success' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Installer Gitleaks 8.30.1
+        id: gitleaks-bin
+        if: ${{ !cancelled() && steps.garde.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          archive="${RUNNER_TEMP}/gitleaks.tar.gz"
+          curl -sSfL -o "$archive" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          sudo mv "$RUNNER_TEMP/gitleaks" /usr/local/bin/gitleaks
+          gitleaks version
+
+      # Fichiers du checkout seulement. .gitleaks.toml n'a pas d'allowlist de secret.
+      # L'historique et le commit 216a4c9 restent decrits dans docs/GITLEAKS.md.
+      - name: Scanner les fichiers avec Gitleaks
+        id: secrets
+        if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.node.outcome == 'success' && steps.gitleaks-bin.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          report="${RUNNER_TEMP}/gitleaks.json"
+          status=0
+          gitleaks detect --no-git --source . --config .gitleaks.toml --redact --no-banner --verbose --report-format json --report-path "$report" || status=$?
+          summary=0
+          node scripts/ci-gitleaks-summary.mjs "$report" || summary=$?
+          rm -f "$report"
+          if [ "$status" -ne 0 ] || [ "$summary" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Installer les dependances du lockfile
+        id: install
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
+        run: npm ci --no-audit --no-fund
+
+      - name: Audit des dependances de production
+        id: audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run ci:audit
+
+      - name: ESLint
+        id: lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+
+      - name: TypeScript
+        id: types
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run typecheck
+
+      - name: Tests unitaires
+        id: tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
+
+      - name: Build Next.js
+        id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          if npm run build; then
+            exit 0
+          fi
+          echo "Premier build interrompu, notamment si next/font n'a pas pu joindre Google Fonts. Nouvelle tentative."
+          npm run build
+
+      - name: Synthese
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          fail=0
+          {
+            echo "### Synthese"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          report() {
+            echo "$1: $2"
+            echo "- $1 : $2" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$2" = "failure" ]; then fail=1; fi
+          }
+          report "Branche" "${{ steps.garde.outcome }}"
+          report "Sources" "${{ steps.source.outcome }}"
+          report "Gitleaks" "${{ steps.secrets.outcome }}"
+          report "Node" "${{ steps.node.outcome }}"
+          report "Installation" "${{ steps.install.outcome }}"
+          report "Audit" "${{ steps.audit.outcome }}"
+          report "ESLint" "${{ steps.lint.outcome }}"
+          report "TypeScript" "${{ steps.types.outcome }}"
+          report "Tests" "${{ steps.tests.outcome }}"
+          report "Build" "${{ steps.build.outcome }}"
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::Au moins un controle requis a echoue."
+            exit 1
+          fi

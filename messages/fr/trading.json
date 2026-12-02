@@ -1,0 +1,544 @@
+{
+  "hero": {
+    "title": "{companyName}",
+    "subtitle": "Véhicules neufs et d’occasion, d’Asie vers le monde entier.",
+    "cta": "",
+    "worldwideLine": ""
+  },
+  "features": {
+    "title": "Pourquoi choisir {companyName}",
+    "premiumSelection": {
+      "title": "Sélection Asie",
+      "description": "Chaque véhicule est choisi en Chine, au Japon ou en Corée selon son état et son historique."
+    },
+    "inspection": {
+      "title": "Inspection et garantie",
+      "description": "Nous inspectons chaque véhicule et garantissons son état avant la vente."
+    },
+    "expertService": {
+      "title": "Société canadienne",
+      "description": "Société enregistrée au Canada, avec un cadre légal clair pour sécuriser votre achat."
+    },
+    "trustSecurity": {
+      "title": "Achat en confiance",
+      "description": "Un seul interlocuteur, Tritonis Motors : vous savez qui vend, qui exporte, et ce que contient votre devis."
+    },
+    "speed": {
+      "title": "Export mondial",
+      "description": "Nous organisons la livraison jusqu’à votre pays et répondons rapidement à vos demandes."
+    }
+  },
+  "testimonials": {
+    "title": "Témoignages clients",
+    "testimonial1": {
+      "text": "Parcours clair avec Tritonis Motors : un prix compréhensible et une équipe professionnelle.",
+      "author": "M. Ben Ali",
+      "role": "Client Tunisie"
+    },
+    "testimonial2": {
+      "text": "J’ai acheté mon véhicule via Tritonis Motors. Les rôles de chacun étaient clairs du début à la fin.",
+      "author": "Mme. Trabelsi",
+      "role": "Tunis"
+    },
+    "testimonial3": {
+      "text": "Bon suivi sur un véhicule hybride rechargeable, du choix du modèle jusqu’à l’expédition.",
+      "author": "M. Khelifi",
+      "role": "Client"
+    },
+    "submitTitle": "Partagez votre avis",
+    "submitSubtitle": "Votre temoignage sera publie apres validation.",
+    "nameLabel": "Votre nom",
+    "roleLabel": "Ville ou role (optionnel)",
+    "ratingLabel": "Note",
+    "textLabel": "Votre avis",
+    "submitButton": "Envoyer mon avis",
+    "success": "Merci ! Votre avis a bien ete envoye et sera examine avant publication.",
+    "error": "Impossible denvoyer votre avis. Reessayez.",
+    "nameRequired": "Indiquez votre nom",
+    "textRequired": "Ecrivez votre avis"
+  },
+  "cta": {
+    "title": "Prêt à trouver votre véhicule ?",
+    "description": "Parcourez le catalogue Tritonis Motors et demandez votre prix pour votre pays.",
+    "contactUs": "Nous contacter",
+    "viewCollection": "Voir le catalogue"
+  },
+  "services": {
+    "title": "Nos services",
+    "subtitle": "",
+    "learnMore": "En savoir plus",
+    "worldwideExport": "Export mondial disponible sur demande",
+    "partnershipNoteTitle": "Partenariat avec Amen Global Assistance",
+    "featuresTitle": "Caractéristiques",
+    "processTitle": "Processus",
+    "benefitsTitle": "Avantages",
+    "partnershipSection": {
+      "title": "Amen et Tritonis",
+      "description": "Tritonis Motors vend et expédie le véhicule. Amen Global Assistance accompagne le client en Tunisie.",
+      "description1": "Tritonis Motors (marque de Tritonis Global Trading, Canada) vend et exporte le véhicule — sourcé en Chine, Japon, Corée. Amen Global Assistance facilite le sourcing partenaires en Tunisie.",
+      "tradingCompany": {
+        "title": "Tritonis Motors",
+        "features": [
+          "Vente et export du véhicule",
+          "Sélection directe en Chine, au Japon et en Corée",
+          "Véhicules neufs et d’occasion"
+        ]
+      },
+      "amenGlobal": {
+        "title": "Amen Global Assistance",
+        "features": [
+          "Aide à la recherche du véhicule",
+          "Fournisseur externe sur demande",
+          "Ne vend pas de véhicules"
+        ],
+        "cta": "Découvrir Amen Global Assistance"
+      }
+    },
+    "exportSection": {
+      "title": "Export Mondial",
+      "description": "Nous proposons également nos services d'export de véhicules vers le monde entier. Contactez-nous pour plus d'informations sur nos services internationaux."
+    },
+    "cta": {
+      "title": "Voir les véhicules",
+      "description": "Parcourez le catalogue Tritonis Motors.",
+      "catalogue": "Catalogue",
+      "contact": "Nous contacter"
+    },
+    "fcr": {
+      "title": "Import sous régime FCR",
+      "subtitle": "Pour Tunisiens résidant à l’étranger",
+      "description": "Le FCR (Franchise de Changement de Résidence) est un régime tunisien qui permet aux Tunisiens résidant à l’étranger d’importer un véhicule avec des avantages fiscaux, sous conditions. Tritonis Motors sélectionne et vend le véhicule sourcé en Asie (Chine, Japon, Corée), avec devis CIF Radès.",
+      "partnerNote": "Tritonis Motors vend et exporte le véhicule. Le droit au FCR dépend de votre situation personnelle selon la réglementation tunisienne.",
+      "features": [
+        "Pour Tunisiens résidant à l’étranger (TRE)",
+        "Avantages fiscaux FCR sous conditions",
+        "Véhicule vendu par Tritonis Motors, sélectionné en Asie",
+        "Prix annoncé pour une livraison au port de Radès"
+      ],
+      "process": [
+        {
+          "title": "Votre situation",
+          "description": "Vérification de votre situation au regard des conditions du régime FCR"
+        },
+        {
+          "title": "Choix du véhicule",
+          "description": "Catalogue Tritonis ou sourcing Asie — neuf et occasion"
+        },
+        {
+          "title": "Achat Tritonis",
+          "description": "Vente et expédition, avec un prix annoncé jusqu’au port de Radès"
+        }
+      ],
+      "benefits": [
+        "Parcours pour Tunisiens résidant à l’étranger",
+        "Véhicule vendu par Tritonis Motors",
+        "Cadre FCR selon la réglementation tunisienne"
+      ]
+    },
+    "electric": {
+      "title": "Électrique & hybride rechargeable",
+      "subtitle": "Pour la Tunisie · loi de finances 2026",
+      "description": "Pour la Tunisie, Tritonis Motors propose des véhicules 100 % électriques et hybrides rechargeables (PHEV), neufs ou d’occasion, sourcés en Asie. La loi de finances 2026 prévoit des avantages fiscaux sous conditions (TVA réduite, exonérations selon le type et la cylindrée). Chaque dossier se vérifie au cas par cas.",
+      "partnerNote": "Tritonis Motors vend le véhicule. L’éligibilité aux avantages fiscaux dépend du véhicule et de votre profil.",
+      "features": [
+        "Véhicules 100 % électriques et hybrides rechargeables (PHEV)",
+        "Avantages fiscaux possibles selon la loi de finances 2026",
+        "Asie CN / JP / KR · neuf et occasion",
+        "Éligibilité à vérifier selon le véhicule et votre profil"
+      ],
+      "process": [
+        {
+          "title": "Choix du véhicule",
+          "description": "Électrique ou PHEV — catalogue Tritonis ou sourcing Asie"
+        },
+        {
+          "title": "Vérification du cadre",
+          "description": "Contrôle des conditions fiscales tunisiennes applicables à votre cas"
+        },
+        {
+          "title": "Achat Tritonis",
+          "description": "Vente et expédition, avec un prix adapté à votre destination"
+        }
+      ],
+      "benefits": [
+        "Offre alignée sur le cadre tunisien 2026",
+        "Pas de promesse automatique : dossier au cas par cas",
+        "Véhicule sélectionné en Asie et vendu par Tritonis Motors"
+      ]
+    },
+    "family": {
+      "title": "Programme Famille",
+      "subtitle": "Bientôt",
+      "description": "Le programme « Voiture pour chaque famille » n’est pas encore applicable. Nous afficherons l’offre dès que le cadre légal le permettra.",
+      "partnerNote": "Le programme Famille n'est pas encore applicable en Tunisie. Nous l'afficherons dès que le cadre légal le permettra — pas d'offre active aujourd'hui.",
+      "features": [
+        "Offre non active — bientôt",
+        "Pas encore applicable en Tunisie",
+        "Nous vous informerons dès activation",
+        "En attendant : catalogue Tritonis Motors"
+      ],
+      "process": [
+        {
+          "title": "Vérification d'éligibilité",
+          "description": "Vérification de votre éligibilité au programme"
+        },
+        {
+          "title": "Sélection du véhicule",
+          "description": "Choix parmi nos véhicules éligibles neufs ou d'occasion"
+        },
+        {
+          "title": "Orientation vers Amen Global Assistance (non-résidents)",
+          "description": "Pour les non-résidents tunisiens, mise en relation avec Amen Global Assistance en Tunisie pour le traitement du dossier"
+        },
+        {
+          "title": "Traitement du dossier par Amen Global Assistance",
+          "description": "Amen Global Assistance en Tunisie prépare et dépose le dossier auprès des autorités compétentes"
+        },
+        {
+          "title": "Financement et livraison",
+          "description": "Accompagnement dans les démarches de financement et remise des clés"
+        }
+      ],
+      "benefits": [
+        "Accès facilité au programme",
+        "Large choix de véhicules",
+        "Support financier",
+        "Processus simplifié"
+      ],
+      "comingSoon": "Bientôt — pas encore applicable en Tunisie"
+    },
+    "tunisiaAudience": {
+      "badge": "Pour la Tunisie",
+      "hint": "Parcours dédié — réglementation et régimes tunisiens (ex. FCR)"
+    },
+    "global": {
+      "title": "Import et export mondial",
+      "subtitle": "De l’Asie vers le monde entier",
+      "description": "Tritonis Motors vend des véhicules neufs et d’occasion provenant de Chine, du Japon et de la Corée. Nous organisons la livraison vers votre pays. Le devis est adapté à votre destination et à votre port d’arrivée.",
+      "features": [
+        "Véhicules depuis la Chine, le Japon et la Corée",
+        "Neuf et occasion",
+        "Livraison vers votre pays",
+        "Devis adapté à votre destination"
+      ],
+      "process": [
+        {
+          "title": "Besoin et destination",
+          "description": "Vous précisez le véhicule souhaité et le pays de livraison"
+        },
+        {
+          "title": "Sélection en Asie",
+          "description": "Choix dans le catalogue Tritonis ou recherche auprès de nos partenaires"
+        },
+        {
+          "title": "Devis et achat",
+          "description": "Proposition de prix adaptée à votre destination, puis vente par Tritonis Motors"
+        },
+        {
+          "title": "Expédition",
+          "description": "Organisation de l’expédition vers votre port d’arrivée"
+        }
+      ],
+      "benefits": [
+        "Réseau Asie CN / JP / KR",
+        "Livraison internationale",
+        "Un interlocuteur unique : Tritonis Motors",
+        "Devis clair selon la destination"
+      ],
+      "cover": {
+        "importLabel": "Asie CN / JP / KR",
+        "exportLabel": "Export",
+        "worldLabel": "monde entier",
+        "destinations": "Devis adaptés à votre port — MENA, Maghreb et au-delà"
+      }
+    },
+    "maghreb": {
+      "title": "Moyen-Orient et Afrique du Nord",
+      "subtitle": "Une offre pensée pour la région MENA",
+      "description": "Ce service s’adresse aux clients du Moyen-Orient et d’Afrique du Nord. Tritonis Motors sélectionne des véhicules d’Asie adaptés à la demande locale, puis organise la livraison vers votre pays, qu’il s’agisse du Maghreb, du Golfe ou d’une autre destination de la région MENA.",
+      "features": [
+        "Sélection adaptée à la demande régionale",
+        "Destinations : Maghreb, Golfe et autres pays de la région",
+        "Véhicules d’Asie, neufs et d’occasion",
+        "Livraison organisée vers le port d’arrivée dans la région"
+      ],
+      "process": [
+        {
+          "title": "Votre marché",
+          "description": "Nous identifions votre pays MENA et le type de véhicule recherché"
+        },
+        {
+          "title": "Sélection adaptée",
+          "description": "Choix en Asie selon la demande et les usages locaux"
+        },
+        {
+          "title": "Devis régional",
+          "description": "Proposition de prix selon votre port d’arrivée dans la région"
+        },
+        {
+          "title": "Expédition",
+          "description": "Envoi organisé vers votre destination MENA"
+        }
+      ],
+      "benefits": [
+        "Focus sur la région MENA",
+        "Sélection alignée sur le marché local",
+        "Expérience des expéditions vers le Maghreb et le Golfe",
+        "Interlocuteur unique : Tritonis Motors"
+      ]
+    }
+  },
+  "contact": {
+    "title": "Contactez-nous",
+    "subtitle": "Vente et export de véhicules venus d’Asie : écrivez-nous, nous vous répondons.",
+    "contactInfo": {
+      "title": "Informations de contact",
+      "phone": "Téléphone",
+      "email": "Email",
+      "address": "Adresse",
+      "hours": "Horaires",
+      "hoursWeek": "Lun – Ven : 9h – 18h",
+      "hoursSat": "Sam : 9h – 13h",
+      "location": "Canada"
+    },
+    "help": {
+      "title": "Besoin d'aide ?",
+      "description": "Questions sur un devis, le catalogue ou l'export ? Consultez la FAQ ou écrivez-nous.",
+      "viewFaq": "Voir la FAQ"
+    },
+    "form": {
+      "title": "Envoyez-nous un message",
+      "name": "Nom complet",
+      "namePlaceholder": "Votre nom",
+      "email": "Email",
+      "emailPlaceholder": "votre@email.com",
+      "phone": "Téléphone",
+      "phonePlaceholder": "Numéro de téléphone",
+      "subject": "Sujet",
+      "subjectPlaceholder": "Sujet de votre message",
+      "message": "Message",
+      "messagePlaceholder": "Ex. : Je souhaite recevoir un prix pour un véhicule livré dans mon pays.",
+      "captcha": "Vérification anti-spam",
+      "captchaRequired": "Veuillez valider le captcha avant d’envoyer.",
+      "captchaNotConfigured": "Captcha non configuré.",
+      "submitFailed": "Échec de l’envoi. Veuillez réessayer.",
+      "send": "Envoyer le message",
+      "sending": "Envoi en cours...",
+      "success": {
+        "title": "Message envoyé avec succès !",
+        "description": "Nous vous répondrons dans les plus brefs délais."
+      },
+      "phoneCode": "Indicatif"
+    },
+    "features": {
+      "quickResponse": {
+        "title": "Réponse rapide",
+        "description": "Réponse sous 24 h sur devis et catalogue"
+      },
+      "directSupport": {
+        "title": "Export mondial",
+        "description": "Livraison organisée vers votre pays, avec un prix adapté à votre destination"
+      },
+      "availability": {
+        "title": "Accompagnement",
+        "description": "Un interlocuteur qui suit votre commande jusqu’à l’expédition"
+      }
+    },
+    "catalogue": "Voir le catalogue"
+  },
+  "about": {
+    "title": "À propos de Tritonis Motors",
+    "subtitle": "Tritonis Motors est la marque spécialisée des véhicules de Tritonis Global Trading. Véhicules neufs et d’occasion venus d’Asie.",
+    "vision": {
+      "title": "Notre vision",
+      "launchYear": "Lancement prévu en {year}",
+      "paragraph1": "{companyName} est la marque spécialisée des véhicules de {legalName}, société canadienne. Notre vision : rendre l’achat d’un véhicule venu d’Asie simple, sûr et accessible dans le monde entier. Nous sélectionnons avec soin des véhicules neufs et d’occasion en Chine, au Japon et en Corée, puis nous assurons leur vente et leur expédition jusqu’au pays du client, avec un prix clair, un suivi sérieux et sans frais cachés.",
+      "description": "Rendre l’achat d’un véhicule venu d’Asie simple et sûr, avec un prix clair, un suivi sérieux et une livraison jusqu’au pays du client."
+    },
+    "partnership": {
+      "title": "Partenariat Amen",
+      "paragraph1": "Tritonis Motors et Amen Global Assistance travaillent ensemble pour offrir un service simple et clair aux clients en Tunisie. Tritonis Motors sélectionne, vend et expédie le véhicule, tandis qu’Amen Global Assistance aide le client à trouver le véhicule adapté et assure le suivi en Tunisie. Chaque entreprise garde un rôle précis afin que le client sache à qui s’adresser à chaque étape.",
+      "description": "Amen Global Assistance accompagne les clients en Tunisie pour le choix du véhicule et le suivi. Tritonis Motors reste responsable de la vente et de l’expédition."
+    },
+    "mission": {
+      "title": "Notre mission",
+      "description": "Notre mission est de simplifier l’achat international d’un véhicule et d’offrir à chaque client une expérience claire, fiable et sans surprise, du choix de la voiture jusqu’à son expédition.",
+      "points": [
+        "Véhicules neufs et d’occasion sélectionnés en Chine, au Japon et en Corée",
+        "Modèles thermiques, électriques et hybrides rechargeables",
+        "Prix adapté à votre destination et présenté avant l’achat",
+        "Suivi personnalisé de votre demande jusqu’à l’expédition"
+      ]
+    },
+    "strengths": {
+      "title": "Nos forces",
+      "partnerships": {
+        "title": "Partenariats stratégiques",
+        "description": "Collaboration avec Amen Global Assistance en Tunisie : accompagnement du client sur place, pendant que Tritonis Motors sélectionne, vend et expédie le véhicule."
+      },
+      "network": {
+        "title": "Réseau Asie",
+        "description": "Nous sélectionnons des véhicules neufs et d’occasion en Chine, au Japon et en Corée pour nos clients partout dans le monde."
+      },
+      "vision": {
+        "title": "Vision claire",
+        "description": "{companyName} est la marque spécialisée des véhicules de {legalName}, société canadienne."
+      },
+      "ambition": {
+        "title": "Ambition commerciale",
+        "description": "Proposer des véhicules fiables sur les marchés que nous couvrons, avec un parcours d’achat simple."
+      }
+    },
+    "values": {
+      "title": "Nos valeurs",
+      "trust": {
+        "title": "Confiance",
+        "description": "Nous construisons des relations durables basées sur la transparence et l'intégrité."
+      },
+      "excellence": {
+        "title": "Excellence",
+        "description": "Nous visons l'excellence dans chaque aspect de notre service, de la sélection à la livraison."
+      },
+      "service": {
+        "title": "Service client",
+        "description": "Votre satisfaction est notre priorité. Nous vous accompagnons à chaque étape."
+      },
+      "innovation": {
+        "title": "Innovation",
+        "description": "Nous restons à la pointe de la technologie et des tendances automobiles."
+      }
+    },
+    "whyChoose": {
+      "title": "Pourquoi nous choisir ?",
+      "modernVision": {
+        "title": "Canada + Asie",
+        "description": "Une société canadienne et des véhicules sélectionnés en Chine, au Japon et en Corée."
+      },
+      "solidPartnerships": {
+        "title": "Rôles clairs avec Amen",
+        "description": "Amen Global Assistance accompagne le client en Tunisie, Tritonis Motors vend et expédie le véhicule. Chacun son rôle, sans confusion."
+      },
+      "experiencedTeam": {
+        "title": "Parcours transparent",
+        "description": "Vous connaissez le prix, le vendeur et les étapes avant de vous engager."
+      },
+      "closing": "Parcourez le catalogue Tritonis Motors et demandez votre prix pour votre pays.",
+      "qualitySelection": {
+        "title": "Catalogue neuf & occasion",
+        "description": "Sélection Asie, badge Éligible FCR soft, régimes affichés"
+      }
+    },
+    "metaDescription": "Découvrez {companyName}, marque spécialisée des véhicules de {legalName}. Véhicules neufs et d’occasion venus d’Asie."
+  },
+  "news": {
+    "title": "Actualités automobile",
+    "subtitle": "Actualités liées aux véhicules d’Asie, aux régimes et au parcours Tritonis Motors × Amen.",
+    "categories": {
+      "NOUVEAUTES": "Nouveautés",
+      "CONSEILS_ACHAT": "Conseils d'achat",
+      "ACTUALITES_MARCHE": "Actualités marché",
+      "GUIDES_PRATIQUES": "Guides pratiques"
+    },
+    "noArticles": "Aucun article trouvé",
+    "noArticlesSearch": "Aucun article ne correspond à votre recherche. Essayez d'autres mots-clés.",
+    "noArticlesYet": "Aucun article disponible pour le moment. Revenez bientôt pour découvrir nos actualités !",
+    "viewAll": "Voir tous les articles",
+    "resultsCount": "{count} article trouvé",
+    "resultsCountPlural": "{count} articles trouvés",
+    "readMore": "Lire la suite",
+    "popularArticles": "Articles populaires",
+    "categoriesTitle": "Catégories",
+    "views": "vues",
+    "dateNotAvailable": "Date non disponible",
+    "cta": {
+      "title": "Intéressé par nos véhicules ?",
+      "description": "Parcourez le catalogue Tritonis Motors : véhicules neufs et d’occasion venus d’Asie.",
+      "button": "Voir le catalogue"
+    },
+    "disclaimer": "Contenu informatif."
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "subtitle": "Trouvez des réponses aux questions les plus courantes sur nos services",
+    "intro": "Questions fréquentes sur Tritonis Motors, nos véhicules venus d’Asie et l’export.",
+    "scriptAnswer": "Contactez-nous ou parcourez le catalogue. Nous vendons et expédions le véhicule, avec un prix adapté à votre destination."
+  },
+  "admin": {
+    "products": {
+      "title": "Produits",
+      "subtitle": "Gestion des produits (au-delà des véhicules)",
+      "newProduct": "Nouveau produit",
+      "name": "Nom",
+      "type": "Type",
+      "category": "Catégorie",
+      "price": "Prix",
+      "currency": "Devise",
+      "quantity": "Quantité",
+      "status": "Statut",
+      "description": "Description",
+      "active": "Actif",
+      "inactive": "Inactif",
+      "discontinued": "Discontinué"
+    },
+    "tradingAuto": {
+      "title": "Trading Auto",
+      "subtitle": "Gestion des stratégies de trading automatisé",
+      "newStrategy": "Nouvelle stratégie",
+      "strategyName": "Nom de la stratégie",
+      "strategyType": "Type de stratégie",
+      "normal": "Normal",
+      "triangular": "Triangulaire",
+      "mixed": "Mixte",
+      "isActive": "Activer la stratégie",
+      "autoExecute": "Auto-exécution",
+      "rules": "Règles",
+      "performance": "Performance",
+      "executions": "Exécutions",
+      "lastExecuted": "Dernière exécution",
+      "execute": "Exécuter"
+    },
+    "compliance": {
+      "title": "Conformité Dubai",
+      "subtitle": "Suivi de la conformité réglementaire Dubai Free Zone",
+      "newRecord": "Nouveau dossier",
+      "recordType": "Type de conformité",
+      "dubaiFreeZone": "Dubai Free Zone",
+      "vat": "VAT",
+      "tax": "Tax",
+      "regulatory": "Réglementaire",
+      "kycAml": "KYC/AML",
+      "entityType": "Type d'entité",
+      "entityId": "ID de l'entité",
+      "status": "Statut",
+      "pending": "En attente",
+      "compliant": "Conforme",
+      "nonCompliant": "Non conforme",
+      "underReview": "En révision",
+      "total": "Total dossiers",
+      "compliantCount": "Conformes",
+      "nonCompliantCount": "Non conformes",
+      "pendingCount": "En attente"
+    },
+    "analytics": {
+      "title": "Analytics & Reporting",
+      "subtitle": "Vue d'ensemble de la performance et métriques de trading",
+      "totalRevenue": "Chiffre d'affaires total",
+      "totalSales": "Total ventes",
+      "directSales": "Ventes directes",
+      "triangularTrading": "Trading triangulaire",
+      "orders": "Commandes",
+      "products": "Produits",
+      "tradingStrategies": "Stratégies trading",
+      "activeStrategies": "Stratégies actives",
+      "recentSales": "Ventes récentes",
+      "salesDistribution": "Répartition des ventes"
+    }
+  },
+  "fcr": {
+    "hero": {
+      "title": "Votre véhicule FCR, directement d’Asie",
+      "comingSoon": "",
+      "disclaimer": ""
+    }
+  }
+}

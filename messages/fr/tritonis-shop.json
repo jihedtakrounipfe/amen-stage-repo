@@ -1,0 +1,10 @@
+﻿{
+  "nav": {
+    "home": "Accueil",
+    "categories": "Categories",
+    "catalog": "Catalogue",
+    "about": "A propos",
+    "contact": "Contact",
+    "trading": "Tritonis Trading"
+  }
+}

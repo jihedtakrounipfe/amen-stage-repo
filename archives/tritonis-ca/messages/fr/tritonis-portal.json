@@ -1,0 +1,112 @@
+{
+  "hero": {
+    "ctaPortals": "Découvrir nos activités",
+    "ctaContact": "Nous contacter",
+    "ctaMotors": "Tritonis Motors",
+    "kicker": "Tritonis Global Trading",
+    "title": "Votre partenaire en",
+    "titleLine2": "commerce international",
+    "lead": "Tritonis vous accompagne depuis le Canada pour acheter des véhicules ou des produits à l’étranger. Nous gérons le sourcing, la logistique et le suivi jusqu’à la livraison.",
+    "slogan": "Une équipe de confiance pour vos projets internationaux.",
+    "welcome": "Bienvenue sur le portail Tritonis",
+    "access": "Accédez à nos sites spécialisés pour démarrer votre projet."
+  },
+  "portals": {
+    "label": "Nos activités",
+    "title": "Deux sites pour vos projets",
+    "lead": "Choisissez le site adapté à ce que vous souhaitez acheter.",
+    "open": "Voir",
+    "leadEnd": "et trouvez ce dont vous avez besoin.",
+    "enterShop": "Aller sur Tritonis Shop",
+    "enterMotors": "Aller sur Tritonis Motors"
+  },
+  "portalsContent": {
+    "motors": {
+      "title": "Véhicules et export",
+      "description": "Sur Tritonis Motors, vous trouvez des véhicules neufs et d’occasion. Notre équipe prépare le devis, organise l’export et vous suit jusqu’à la destination.",
+      "bullets": [
+        "Véhicules neufs et d’occasion disponibles",
+        "Export organisé vers votre pays",
+        "Un interlocuteur dédié pour votre dossier"
+      ],
+      "line1": "Véhicules et solutions automobiles",
+      "line2": "Import et export",
+      "f1": "Véhicules",
+      "f2": "Solutions automobiles",
+      "f3": "Import et export",
+      "f4": "Réseau mondial"
+    },
+    "shop": {
+      "title": "Boutique et distribution",
+      "description": "Sur Tritonis Shop, vous commandez des produits sélectionnés dans le monde. La qualité, le choix et l’expédition internationale sont pris en charge pour vous.",
+      "bullets": [
+        "Catalogue de produits internationaux",
+        "Sélection contrôlée pour la qualité",
+        "Livraison possible dans plusieurs pays"
+      ],
+      "line1": "Produits de qualité et large choix",
+      "line2": "Approvisionnement et distribution",
+      "f1": "Produits de qualité",
+      "f2": "Large choix",
+      "f3": "Approvisionnement mondial",
+      "f4": "Import et distribution"
+    }
+  },
+  "about": {
+    "label": "Le groupe",
+    "title": "Une marque claire pour échanger à l’international",
+    "lead": "Nous réunissons l’automobile et le commerce sous une même organisation. Vous savez où acheter, qui vous suit, et comment votre commande avance depuis le Canada."
+  },
+  "pillars": {
+    "rolesTitle": "Deux métiers, une même marque",
+    "rolesText": "Tritonis Motors s’occupe des véhicules. Tritonis Shop s’occupe des produits. Chaque site a son catalogue et son équipe.",
+    "networkTitle": "Une présence mondiale",
+    "networkText": "Nous travaillons avec des partenaires contrôlés pour acheter, expédier et livrer vers les marchés que nous servons.",
+    "brandTitle": "Un commerce international sérieux",
+    "brandText": "Que vous achetiez un véhicule ou un produit, vous bénéficiez du même niveau d’exigence et de suivi."
+  },
+  "cta": {
+    "title": "Vous avez un projet ?",
+    "lead": "Appelez-nous ou envoyez-nous un e-mail. Nous vous orientons vers le bon site et la bonne équipe."
+  },
+  "footer": {
+    "official": "Portail officiel - {host}",
+    "rights": "Tous droits réservés.",
+    "brand": "Tritonis Global Trading",
+    "description": "Nous aidons nos clients à acheter des véhicules et des produits à l’international, avec un suivi clair depuis le Canada.",
+    "navTitle": "Navigation",
+    "about": "À propos du groupe",
+    "portals": "Nos activités",
+    "contact": "Nous contacter",
+    "portalTitle": "Nos sites",
+    "motors": "Tritonis Motors",
+    "shop": "Tritonis Shop",
+    "contactTitle": "Contact",
+    "legalNotice": "Mentions légales",
+    "terms": "CGV",
+    "privacy": "Confidentialité"
+  },
+  "nav": {
+    "label": "Navigation",
+    "home": "Accueil",
+    "about": "À propos",
+    "services": "Nos services",
+    "reach": "Portée mondiale",
+    "contact": "Contact",
+    "open": "Ouvrir le menu",
+    "close": "Fermer le menu"
+  },
+  "intro": {
+    "kicker": "Tritonis Global Trading",
+    "title": "Votre partenaire en commerce international",
+    "lead": "Le groupe propose deux sites complémentaires. Tritonis Shop pour les produits et la distribution. Tritonis Motors pour les véhicules et l’export. Choisissez celui qui correspond à votre besoin."
+  },
+  "highlights": {
+    "qualityTitle": "Un suivi sérieux",
+    "qualityText": "Nous contrôlons chaque étape, de la sélection jusqu’à la livraison dans votre pays.",
+    "varietyTitle": "Deux expertises",
+    "varietyText": "Vous pouvez acheter un véhicule ou des produits, selon votre projet, sous la même marque Tritonis.",
+    "worldwideTitle": "Depuis le Canada",
+    "worldwideText": "Nous organisons vos achats internationaux et restons votre interlocuteur jusqu’à la réception."
+  }
+}

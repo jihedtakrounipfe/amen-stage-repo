@@ -1,0 +1,148 @@
+.catalog-paginator {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.catalog-paginator-summary {
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.dark .catalog-paginator-summary {
+  color: #94a3b8;
+}
+
+.catalog-paginator-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.catalog-paginator-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #0f172a;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.catalog-paginator-btn:hover:not(.is-disabled) {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.catalog-paginator-btn.is-disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.catalog-paginator-pages {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.catalog-paginator-page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  color: #475569;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.catalog-paginator-page:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.catalog-paginator-page.is-active {
+  border-color: currentColor;
+}
+
+.catalog-paginator-gap {
+  padding: 0 0.25rem;
+  color: #94a3b8;
+  font-size: 0.875rem;
+}
+
+/* Shop */
+.catalog-paginator--shop .catalog-paginator-btn {
+  border-radius: 0.65rem;
+  border-color: var(--line, #e4e6f0);
+  background: var(--bg, #fff);
+  color: var(--ink, #1a1a1a);
+}
+
+.catalog-paginator--shop .catalog-paginator-page.is-active {
+  background: var(--brand, #fd5300);
+  border-color: var(--brand, #fd5300);
+  color: #fff;
+}
+
+.catalog-paginator--shop .catalog-paginator-summary {
+  color: var(--muted, #5c6588);
+}
+
+/* Cars */
+.catalog-paginator--cars .catalog-paginator-btn,
+.catalog-paginator--cars .catalog-paginator-page {
+  border-radius: 0;
+}
+
+.catalog-paginator--cars .catalog-paginator-btn {
+  border-color: var(--amen-gray-dark, #e8e8e8);
+  background: var(--amen-bg-card, #fff);
+  color: var(--amen-text-dark, #0a0a0a);
+}
+
+.catalog-paginator--cars .catalog-paginator-page.is-active {
+  background: #0a0a0a;
+  border-color: #0a0a0a;
+  color: #fff;
+}
+
+.dark .catalog-paginator--cars .catalog-paginator-page.is-active {
+  background: #fff;
+  border-color: #fff;
+  color: #0a0a0a;
+}
+
+.catalog-paginator--cars .catalog-paginator-summary {
+  color: var(--amen-text-soft, #6e6e6e);
+}
+
+/* Trading */
+.catalog-paginator--trading .catalog-paginator-btn {
+  border-color: rgba(46, 58, 95, 0.2);
+  background: var(--trading-bg-card, #fff);
+  color: var(--trading-text-dark, #0a0c2e);
+  border-radius: 0.5rem;
+}
+
+.catalog-paginator--trading .catalog-paginator-page.is-active {
+  background: var(--trading-primary, #3e4e6f);
+  border-color: var(--trading-primary, #3e4e6f);
+  color: #fff;
+}
+
+.catalog-paginator--trading .catalog-paginator-summary {
+  color: var(--trading-text-light, #64748b);
+}

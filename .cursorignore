@@ -1,0 +1,39 @@
+# Add directories or file patterns to ignore during indexing (e.g. foo/ or *.csv)
+/node_modules
+/.next
+/out
+/build
+/coverage
+/dist
+/docs
+/logs
+/tmp
+/var
+/www
+/wwwroot
+/public
+
+# Fichiers générés et temporaires
+*.tsbuildinfo
+*.log
+build-debug.log
+next-env.d.ts
+
+# Fichiers de configuration et migrations
+/prisma/migrations
+.vercel
+
+# Fichiers de traduction (souvent volumineux, rarement modifiés)
+/messages/**/*.json
+
+# Fichiers de documentation (si vous ne les modifiez pas souvent)
+*.md
+!README.md
+
+# Fichiers de test (si vous ne travaillez pas dessus)
+/tests
+
+# Fichiers de seed et scripts de migration (souvent volumineux)
+/prisma/seed.ts
+/scripts/*.ts
+!scripts/next-build.js

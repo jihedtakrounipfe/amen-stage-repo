@@ -1,0 +1,584 @@
+@page {
+  size: A4 portrait;
+  margin: 0.4cm 0.5cm;
+}
+
+@media print {
+  @page {
+    margin: 0.5cm 0.5cm;
+  }
+}
+
+* {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Arial', 'Helvetica', sans-serif;
+  background: white !important;
+  color: black !important;
+  font-size: 9.5pt;
+  line-height: 1.25;
+  margin: 0;
+  padding: 0;
+}
+
+/* Masquer la sidebar et topbar sur la page d'impression (écran et impression) */
+/* Masquer la sidebar */
+aside,
+[class*="AdminSidebar"] {
+  display: none !important;
+}
+
+/* Masquer le header (topbar) mais pas le header du devis */
+header:not(.quote-header) {
+  display: none !important;
+}
+
+/* Masquer les éléments décoratifs du background */
+[class*="absolute"][class*="inset-0"] {
+  display: none !important;
+}
+
+/* Ajuster le layout AdminShell pour masquer sidebar et header */
+div[class*="min-h-screen"][class*="md:flex"] {
+  display: block !important;
+}
+
+div[class*="min-h-screen"][class*="md:flex"] > aside {
+  display: none !important;
+}
+
+div[class*="min-h-screen"][class*="md:flex"] > div[class*="flex-1"] > header {
+  display: none !important;
+}
+
+div[class*="min-h-screen"][class*="md:flex"] > div[class*="flex-1"] > main {
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* S'assurer que le conteneur de devis est visible au format A4 */
+.quote-print-container {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 5pt !important;
+  background: white !important;
+  box-sizing: border-box !important;
+}
+
+@media print {
+  /* Masquer le layout admin mais garder le contenu du devis */
+  body > *:not(.quote-print-container):not(script):not(style) {
+    display: none !important;
+  }
+  
+  /* Masquer les éléments du layout admin qui sont en dehors du conteneur */
+  body > div:not(.quote-print-container) > aside,
+  body > div:not(.quote-print-container) > nav,
+  body > div:not(.quote-print-container) > header:not(.quote-header),
+  nav:not(.quote-header),
+  header:not(.quote-header),
+  aside:not(.quote-content),
+  footer {
+    display: none !important;
+  }
+  
+  /* S'assurer que le conteneur de devis et tout son contenu sont visibles */
+  .quote-print-container,
+  .quote-print-container * {
+    display: revert !important;
+    visibility: visible !important;
+  }
+  
+  /* Masquer les boutons et liens mais pas le contenu */
+  button:not(.quote-print-container button),
+  .no-print,
+  [data-no-print] {
+    display: none !important;
+  }
+  
+  /* Masquer les liens mais garder le texte */
+  a[href]:not([href^="#"]):not([href^="javascript:"]) {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
+  
+  /* Afficher le conteneur de devis au format A4 */
+  .quote-print-container {
+    display: block !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-after: auto !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  
+  .quote-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  
+  /* S'assurer que tout le contenu du devis est visible */
+  .quote-print-container,
+  .quote-print-container * {
+    visibility: visible !important;
+    color: black !important;
+    background: transparent !important;
+  }
+  
+  /* Forcer l'affichage des éléments de type block */
+  .quote-print-container div,
+  .quote-print-container section,
+  .quote-print-container h1,
+  .quote-print-container h2,
+  .quote-print-container h3,
+  .quote-print-container p {
+    display: block !important;
+    visibility: visible !important;
+  }
+  
+  /* Forcer l'affichage des éléments inline */
+  .quote-print-container span,
+  .quote-print-container strong,
+  .quote-print-container em {
+    display: inline !important;
+    visibility: visible !important;
+  }
+  
+  /* Forcer l'affichage des tableaux */
+  .quote-print-container table {
+    display: table !important;
+    visibility: visible !important;
+    width: 100% !important;
+  }
+  
+  .quote-print-container tr {
+    display: table-row !important;
+    visibility: visible !important;
+  }
+  
+  .quote-print-container td,
+  .quote-print-container th {
+    display: table-cell !important;
+    visibility: visible !important;
+  }
+  
+  .quote-print-container thead {
+    display: table-header-group !important;
+  }
+  
+  .quote-print-container tbody {
+    display: table-row-group !important;
+  }
+  
+  .quote-print-container tfoot {
+    display: table-footer-group !important;
+  }
+  
+  .quote-content {
+    padding: 0.15cm 0.25cm !important;
+    display: block !important;
+    visibility: visible !important;
+  }
+  
+  /* S'assurer que tous les éléments sont visibles */
+  .quote-header,
+  .quote-footer,
+  .section-box {
+    display: block !important;
+    visibility: visible !important;
+  }
+  
+  .grid {
+    display: grid !important;
+    visibility: visible !important;
+  }
+  
+  .flex {
+    display: flex !important;
+    visibility: visible !important;
+  }
+  
+  /* S'assurer que les grilles et flex fonctionnent correctement */
+  .quote-print-container .grid {
+    display: grid !important;
+    visibility: visible !important;
+  }
+  
+  .quote-print-container .grid-cols-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  
+  .quote-print-container .flex {
+    display: flex !important;
+    visibility: visible !important;
+  }
+  
+  /* S'assurer que les éléments de texte sont visibles */
+  .quote-print-container h1,
+  .quote-print-container h3,
+  .quote-print-container p {
+    display: block !important;
+    visibility: visible !important;
+  }
+  
+  .quote-print-container span {
+    display: inline !important;
+    visibility: visible !important;
+  }
+  
+  /* Éviter les coupures dans les sections importantes */
+  .quote-header,
+  .quote-footer {
+    page-break-inside: avoid !important;
+  }
+  
+  /* Permettre les coupures dans le contenu mais éviter dans les lignes de tableau */
+  .quote-content > * {
+    page-break-inside: auto !important;
+  }
+}
+
+.quote-print-container {
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 2pt;
+  background: white;
+  min-height: auto;
+  box-sizing: border-box;
+}
+
+@media screen {
+  body {
+    background: #f5f5f5;
+    padding: 20px;
+  }
+  
+  .quote-print-container {
+    background: white;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    min-height: auto;
+    box-sizing: border-box;
+  }
+}
+
+/* Éviter les coupures dans les tableaux */
+table {
+  page-break-inside: auto;
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 2pt;
+  font-size: 9pt;
+}
+
+table th, table td {
+  padding: 0.75pt;
+}
+
+tr {
+  page-break-inside: avoid;
+  page-break-after: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tfoot {
+  display: table-footer-group;
+}
+
+/* Styles pour l'impression */
+.quote-header {
+  border-bottom: 1pt solid #000;
+  padding-top: 2pt;
+  padding-bottom: 2pt;
+  margin-bottom: 2pt;
+  margin-top: 2pt;
+}
+
+.quote-footer {
+  border-top: 1pt solid #000;
+  padding-top: 2pt;
+  margin-top: 2pt;
+  font-size: 7.5pt;
+  text-align: center;
+}
+
+.section-box {
+  border: 1pt solid #333;
+  padding: 1pt;
+  margin-bottom: 1.5pt;
+}
+
+h1 {
+  font-size: 18pt;
+  font-weight: bold;
+  margin: 0 0 2pt 0;
+}
+
+h3 {
+  font-size: 9pt;
+  font-weight: bold;
+  margin: 0 0 1pt 0;
+}
+
+.text-sm {
+  font-size: 9pt;
+}
+
+.font-bold {
+  font-weight: bold;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+}
+
+.grid-cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media print {
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1.5pt !important;
+  }
+  
+  .grid {
+    display: grid !important;
+  }
+  
+  .flex {
+    display: flex !important;
+  }
+  
+  .space-y-0 > * + * {
+    margin-top: 0 !important;
+  }
+  
+  .mb-0\.5 {
+    margin-bottom: 0.5pt !important;
+  }
+  
+  .mb-1 {
+    margin-bottom: 0.75pt !important;
+  }
+  
+  .mb-2 {
+    margin-bottom: 1.5pt !important;
+  }
+  
+  .mb-3 {
+    margin-bottom: 1.5pt !important;
+  }
+  
+  .mt-0\.5 {
+    margin-top: 0.5pt !important;
+  }
+  
+  .mt-2 {
+    margin-top: 1.5pt !important;
+  }
+  
+  .mt-3 {
+    margin-top: 1.5pt !important;
+  }
+  
+  .gap-2 {
+    gap: 1.5pt !important;
+  }
+  
+  .gap-3 {
+    gap: 1.5pt !important;
+  }
+  
+  .p-1\.5 {
+    padding: 1pt !important;
+  }
+  
+  .p-1 {
+    padding: 0.75pt !important;
+  }
+  
+  table {
+    margin-bottom: 2pt !important;
+  }
+  
+  .quote-header {
+    margin-bottom: 2pt !important;
+    padding-top: 2pt !important;
+    padding-bottom: 2pt !important;
+  }
+  
+  .quote-footer {
+    margin-top: 2pt !important;
+    padding-top: 2pt !important;
+  }
+}
+
+.gap-2 {
+  gap: 1.5pt;
+}
+
+.gap-3 {
+  gap: 1.5pt;
+}
+
+.gap-4 {
+  gap: 2pt;
+}
+
+.gap-6 {
+  gap: 2pt;
+}
+
+.mb-2 {
+  margin-bottom: 1.5pt;
+}
+
+.mb-3 {
+  margin-bottom: 1.5pt;
+}
+
+.mb-4 {
+  margin-bottom: 2pt;
+}
+
+.mb-6 {
+  margin-bottom: 2pt;
+}
+
+.mt-2 {
+  margin-top: 1.5pt;
+}
+
+.mt-3 {
+  margin-top: 1.5pt;
+}
+
+.p-2 {
+  padding: 0.75pt;
+}
+
+.p-1\.5 {
+  padding: 1pt;
+}
+
+.p-1 {
+  padding: 0.75pt;
+}
+
+.p-3 {
+  padding: 1.5pt;
+}
+
+.border {
+  border: 0.5pt solid #333;
+}
+
+.border-gray-300 {
+  border: 0.5pt solid #d1d5db;
+}
+
+.bg-gray-100 {
+  background-color: #f3f4f6;
+}
+
+.text-gray-600 {
+  color: #4b5563;
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.whitespace-pre-wrap {
+  white-space: pre-wrap;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.items-start {
+  align-items: flex-start;
+}
+
+.text-3xl {
+  font-size: 18pt;
+}
+
+.text-lg {
+  font-size: 10pt;
+}
+
+.space-y-0 > * + * {
+  margin-top: 0;
+}
+
+.space-y-0\.5 > * + * {
+  margin-top: 1pt;
+}
+
+.ml-3 {
+  margin-left: 12pt;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.border-collapse {
+  border-collapse: collapse;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.w-20 {
+  width: 80pt;
+}
+
+.w-24 {
+  width: 96pt;
+}

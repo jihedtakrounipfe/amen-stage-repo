@@ -1,0 +1,56 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "view": "Voir",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "reset": "Réinitialiser",
+    "apply": "Appliquer",
+    "close": "Fermer",
+    "readMore": "Lire la suite",
+    "learnMore": "En savoir plus",
+    "noResults": "Aucun résultat trouvé",
+    "contact": "Contact",
+    "phone": "Téléphone",
+    "email": "Email",
+    "address": "Adresse"
+  },
+  "navigation": {
+    "home": "Accueil",
+    "vehicles": "Véhicules",
+    "services": "Services",
+    "news": "Actualités",
+    "about": "À propos",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "requestQuote": "Demander un devis",
+    "vehiclesNew": "Neuf",
+    "vehiclesUsed": "Occasion"
+  },
+  "footer": {
+    "companyDescription": "Tritonis Motors — véhicules d’Asie, vente et export mondial.",
+    "navigation": "Navigation",
+    "services": "Nos Services",
+    "contact": "Contact",
+    "allRightsReserved": "Tous droits réservés",
+    "legalNotice": "Mentions légales",
+    "terms": "CGV",
+    "privacy": "Politique de confidentialité",
+    "worldwideExport": "Export mondial disponible",
+    "brandLegalNote": "{displayName} — marque de {legalName} (Canada)"
+  },
+  "brand": {
+    "displayName": "Tritonis Motors",
+    "legalName": "Tritonis Global Trading"
+  }
+}

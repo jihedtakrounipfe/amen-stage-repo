@@ -1,0 +1,21 @@
+title = "tradingcampany-devops-engineering"
+
+# Regles officielles Gitleaks. Aucune regle n'est desactivee.
+[extend]
+useDefault = true
+
+# Exclut uniquement les dependances et les fichiers generes.
+# Ne pas ajouter ici .env, .env.example, .env.docker, ni un commit.
+# Une allowlist de chemins .git ne concerne que le repertoire d'objets
+# lors d'un scan de fichiers. Elle ne retire pas les secrets des commits.
+[allowlist]
+description = "Dependances et fichiers generes. Les fichiers d'environnement restent analyses."
+paths = [
+  '''(^|[\\/])node_modules([\\/]|$)''',
+  '''(^|[\\/])\.git([\\/]|$)''',
+  '''(^|[\\/])\.next([\\/]|$)''',
+  '''(^|[\\/])coverage([\\/]|$)''',
+  '''(^|[\\/])dist([\\/]|$)''',
+  '''(^|[\\/])build([\\/]|$)''',
+  '''(^|[\\/])out([\\/]|$)''',
+]
