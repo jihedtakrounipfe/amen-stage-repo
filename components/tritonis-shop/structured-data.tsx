@@ -3,6 +3,7 @@ import {
   TRADING_EMAIL,
   TRADING_PHONE_TEL,
 } from "@/lib/trading-contact"
+import { serializeJsonLd } from "@/lib/appsec-output"
 
 export function TritonisShopStructuredData() {
   const siteUrl = getTritonisShopSiteUrl()
@@ -33,7 +34,7 @@ export function TritonisShopStructuredData() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
     />
   )
 }

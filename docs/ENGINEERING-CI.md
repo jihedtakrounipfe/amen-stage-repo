@@ -2,7 +2,7 @@
 
 Workflow : `.github/workflows/engineering-ci.yml`.
 
-Il verifie la branche `fyp-devops`. Il ne deploie rien, ne contacte pas Vercel et n'utilise pas la base de production. Le seul acces de base declare dans le workflow est une URL MySQL factice, sans serveur.
+Il verifie la branche `fyp-devops`. Les jobs `verify`, `analyse` et `sbom` ne deploient pas. Le job `deliver` publie l'image sur GHCR seulement apres leur succes, et seulement sur un push de `fyp-devops`. Il ne contacte pas Vercel et n'utilise pas la base de production. Le seul acces de base declare dans le workflow est une URL MySQL factice, sans serveur.
 
 ## Declencheurs
 
@@ -15,7 +15,7 @@ Une nouvelle execution sur la meme reference annule celle qui est encore en cour
 
 ## Permissions et cache
 
-Le jeton du workflow a uniquement `contents: read`. Les autres permissions GitHub sont donc absentes. Le checkout ne conserve pas ce jeton dans Git.
+Le jeton global du workflow a `contents: read`. Le job `sbom` ajoute `actions: write` pour deposer l'artefact. Le job `deliver` ajoute `packages: write` pour GHCR, avec le `GITHUB_TOKEN` du depot. Aucun secret de production n'est ajoute. Le checkout ne conserve pas ce jeton dans Git.
 
 Le cache npm conserve les archives telechargees, indexees par `package-lock.json`. `npm ci` reinstalle ensuite exactement les versions du lockfile. Le dossier `node_modules` n'est pas mis en cache.
 
@@ -64,4 +64,4 @@ Sur une machine de developpement, ce scan voit aussi `.env.docker`, qui est igno
 
 ## Ce qui reste hors de cette etape
 
-Aucun job ne publie d'image, ne deploie et ne modifie une infrastructure. Le workflow n'a pas encore ete execute par GitHub tant qu'il n'est pas pousse.
+Les jobs `verify`, `analyse` et `sbom` ne publient pas d'image et ne deploient pas. Le job `deliver` publie l'image `ghcr.io/<proprietaire>/tradingcampany-engineering-app` seulement apres leur succes, et seulement sur un push de `fyp-devops`. Les tags sont le SHA complet du commit et `fyp-devops`. Il n'y a pas de tag `latest`. Les sites publics restent sur Vercel : ce n'est pas un deploiement continu de production. Aucun run GitHub n'a encore publie cette image.

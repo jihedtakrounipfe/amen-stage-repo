@@ -19,6 +19,7 @@ import {
   announceHtmlPlain,
   textsFromAdHtml,
 } from "@/lib/amen-shop-announce"
+import { sanitizeAnnounceMarkup } from "@/lib/article-html"
 import { getShopCatalog } from "@/lib/shop-catalog-server"
 import {
   findShopAnnouncement,
@@ -41,11 +42,11 @@ function shopText(fr: string, en?: string, ar?: string): ShopText {
 }
 
 function shopHtml(fr: string, en?: string, ar?: string): ShopText {
-  const french = sanitizeAnnounceHtml(fr)
+  const french = sanitizeAnnounceHtml(sanitizeAnnounceMarkup(fr))
   return {
     fr: french,
-    en: sanitizeAnnounceHtml(en || french),
-    ar: sanitizeAnnounceHtml(ar || french),
+    en: sanitizeAnnounceHtml(sanitizeAnnounceMarkup(en || french)),
+    ar: sanitizeAnnounceHtml(sanitizeAnnounceMarkup(ar || french)),
   }
 }
 

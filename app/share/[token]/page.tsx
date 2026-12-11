@@ -1,5 +1,8 @@
+import { cookies } from "next/headers"
 import { notFound, redirect } from "next/navigation"
-import { getDocumentShareByToken, validateShareAccess, incrementShareDownloadCount } from "@/app/actions/document-share"
+import { getDocumentShareByToken, validateShareAccess } from "@/app/actions/document-share"
+import { sharePageModel, shareUnlockCookieName } from "@/lib/share-access"
+import { verifyShareUnlockCookie } from "@/app/actions/document-share"
 import { ShareDocumentView } from "./_components/ShareDocumentView"
 
 interface SharePageProps {
@@ -9,7 +12,8 @@ interface SharePageProps {
 
 export default async function SharePage({ params, searchParams }: SharePageProps) {
   const { token } = await params
-  const { password } = await searchParams
+  const query = await searchParams
+  if (query.password) redirect(`/share/${token}`)
 
   // Récupérer le partage
   const shareResult = await getDocumentShareByToken(token)
@@ -19,29 +23,27 @@ export default async function SharePage({ params, searchParams }: SharePageProps
   }
 
   const share = shareResult.share
+  const model = sharePageModel(share)
 
   // Si un mot de passe est requis, valider l'accès
   if (share.password) {
-    if (!password) {
-      // Afficher le formulaire de mot de passe
-      return <ShareDocumentView share={share} requiresPassword={true} />
-    }
-
-    const validation = await validateShareAccess(token, password)
-
-    if (!validation.valid) {
-      return <ShareDocumentView share={share} requiresPassword={true} error={validation.error} />
-    }
-  } else {
-    // Valider l'accès même sans mot de passe (expiration, limite)
-    const validation = await validateShareAccess(token)
-
-    if (!validation.valid) {
-      return <ShareDocumentView share={share} requiresPassword={false} error={validation.error} />
+    const jar = await cookies()
+    const unlocked = await verifyShareUnlockCookie(token, jar.get(shareUnlockCookieName(token))?.value)
+    if (!unlocked) {
+      return <ShareDocumentView share={model} requiresPassword={true} />
     }
   }
 
-  // Afficher le document
-  return <ShareDocumentView share={share} requiresPassword={false} />
+  {
+    const validation = await validateShareAccess(token, undefined, {
+      unlockVerified: true,
+    })
+
+    if (!validation.valid) {
+      return <ShareDocumentView share={model} requiresPassword={false} error={validation.error} />
+    }
+  }
+
+  return <ShareDocumentView share={model} requiresPassword={false} />
 }
 

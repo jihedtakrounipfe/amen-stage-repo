@@ -1,6 +1,7 @@
 import { AMEN_EMAIL } from "@/lib/amen-contact"
 import { getAmenGroupSiteUrl, getFcrSiteUrl } from "@/lib/amen-host"
 import { GROUP_ICONS_BASE, SITE_ICON_CACHE, siteIconUrl } from "@/lib/site-icons"
+import { serializeJsonLd } from "@/lib/appsec-output"
 
 export function GroupStructuredData() {
   const siteUrl = getAmenGroupSiteUrl()
@@ -41,7 +42,7 @@ export function GroupStructuredData() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
     />
   )
 }

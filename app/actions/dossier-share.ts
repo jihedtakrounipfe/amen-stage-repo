@@ -6,6 +6,7 @@ import { SharePermission } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 import bcrypt from "bcryptjs"
 import { randomBytes } from "crypto"
+import { shareFailureLog } from "@/lib/share-failure"
 
 /**
  * Génère un token public sécurisé
@@ -101,17 +102,21 @@ export async function createDossierShare(data: {
       share,
       publicUrl: data.isPublic ? `/share/dossier/${publicToken}` : null,
     }
-  } catch (error: any) {
-    console.error("Error creating dossier share:", error)
-    return { error: error.message || "Erreur lors de la création du partage" }
+  } catch (error) {
+    console.error(shareFailureLog("creation dossier", error))
+    return { error: "Erreur lors de la création du partage" }
   }
 }
 
 /**
- * Récupère un partage de dossier par son token public
+ * Lecture interne d'un partage de dossier par token (non exportée : le résultat contient le hash
+ * du mot de passe et les URL des documents, il ne doit jamais être renvoyé tel quel à un appelant public).
  */
-export async function getDossierShareByToken(token: string) {
+async function getDossierShareByToken(token: string) {
   try {
+    if (typeof token !== "string" || !token || token.length > 128) {
+      return { error: "Lien de partage invalide" }
+    }
     const share = await prisma.dossierShare.findUnique({
       where: { publicToken: token },
       include: {
@@ -120,7 +125,6 @@ export async function getDossierShareByToken(token: string) {
             user: {
               select: {
                 id: true,
-                email: true,
                 name: true,
               },
             },
@@ -149,9 +153,9 @@ export async function getDossierShareByToken(token: string) {
     }
 
     return { success: true, share }
-  } catch (error: any) {
-    console.error("Error fetching dossier share:", error)
-    return { error: error.message || "Erreur lors de la récupération du partage" }
+  } catch (error) {
+    console.error(shareFailureLog("lecture dossier", error))
+    return { error: "Accès refusé" }
   }
 }
 
@@ -183,7 +187,7 @@ export async function validateDossierShareAccess(
 
     // Vérifier le mot de passe
     if (share.password) {
-      if (!password) {
+      if (typeof password !== "string" || !password) {
         return { valid: false, error: "Mot de passe requis" }
       }
 
@@ -193,10 +197,10 @@ export async function validateDossierShareAccess(
       }
     }
 
-    return { valid: true, share }
-  } catch (error: any) {
-    console.error("Error validating dossier share access:", error)
-    return { valid: false, error: error.message || "Erreur lors de la validation" }
+    return { valid: true, share: { ...share, password: share.password ? "protected" : null } }
+  } catch (error) {
+    console.error(shareFailureLog("validation dossier", error))
+    return { valid: false, error: "Accès refusé" }
   }
 }
 
@@ -243,9 +247,9 @@ export async function getDossierShares(dossierId: string) {
     })
 
     return { success: true, shares }
-  } catch (error: any) {
-    console.error("Error fetching dossier shares:", error)
-    return { error: error.message || "Erreur lors de la récupération des partages" }
+  } catch (error) {
+    console.error(shareFailureLog("liste dossiers", error))
+    return { error: "Erreur lors de la récupération des partages" }
   }
 }
 
@@ -317,9 +321,9 @@ export async function updateDossierShare(
     revalidatePath(`/admin/trading/dossiers/${share.dossierId}`)
 
     return { success: true, share: updated }
-  } catch (error: any) {
-    console.error("Error updating dossier share:", error)
-    return { error: error.message || "Erreur lors de la mise à jour du partage" }
+  } catch (error) {
+    console.error(shareFailureLog("modification dossier", error))
+    return { error: "Erreur lors de la mise à jour du partage" }
   }
 }
 
@@ -353,9 +357,9 @@ export async function deleteDossierShare(shareId: string) {
     revalidatePath(`/admin/trading/dossiers/${share.dossierId}`)
 
     return { success: true }
-  } catch (error: any) {
-    console.error("Error deleting dossier share:", error)
-    return { error: error.message || "Erreur lors de la suppression du partage" }
+  } catch (error) {
+    console.error(shareFailureLog("suppression dossier", error))
+    return { error: "Erreur lors de la suppression du partage" }
   }
 }
 

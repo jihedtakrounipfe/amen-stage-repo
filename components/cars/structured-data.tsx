@@ -1,6 +1,7 @@
 import { AMEN_EMAIL, AMEN_FACEBOOK, AMEN_PHONE_TEL } from "@/lib/amen-contact"
 import { AMEN_CARS_NAME, CARS_SITE_URL } from "@/lib/amen-cars"
 import { CARS_ICONS_BASE, SITE_ICON_CACHE, siteIconUrl } from "@/lib/site-icons"
+import { serializeJsonLd } from "@/lib/appsec-output"
 
 export function CarsStructuredData() {
   const organizationSchema = {
@@ -29,7 +30,7 @@ export function CarsStructuredData() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationSchema) }}
     />
   )
 }

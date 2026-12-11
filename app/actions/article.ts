@@ -3,9 +3,11 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { createMultilingualText, MultilingualText } from "@/lib/i18n"
+import { sanitizeArticleContent } from "@/lib/article-html"
 import { BusinessUnit } from "@prisma/client"
 import { getSessionUser, assertPermission } from "@/lib/rbac"
 import { uploadToBlob, deleteFromBlob } from "@/lib/vercel-blob"
+import { checkMediaFile } from "@/lib/document-file-policy"
 
 export async function createArticle(data: {
   title: string | MultilingualText
@@ -36,9 +38,7 @@ export async function createArticle(data: {
           : data.excerpt)
       : null
     
-    const content = typeof data.content === 'string'
-      ? createMultilingualText(data.content)
-      : data.content
+    const content = sanitizeArticleContent(data.content)
 
     const article = await prisma.article.create({
       data: {
@@ -106,9 +106,7 @@ export async function updateArticle(id: string, data: {
     }
     
     if (data.content) {
-      updateData.content = typeof data.content === 'string'
-        ? createMultilingualText(data.content)
-        : data.content
+      updateData.content = sanitizeArticleContent(data.content)
     }
     
     if (data.image !== undefined) {
@@ -196,7 +194,7 @@ export async function deleteArticle(id: string) {
 export async function getArticleBySlug(slug: string) {
   try {
     const article = await prisma.article.findFirst({
-      where: { slug, businessUnit: BusinessUnit.TRADING },
+      where: { slug, status: 'PUBLISHED', businessUnit: BusinessUnit.TRADING },
     })
     return article
   } catch (error) {
@@ -256,6 +254,10 @@ export async function uploadArticleImage(formData: FormData) {
     if (!allowedTypes.includes(file.type)) {
       return { success: false, error: "Type de fichier non autorisé. Formats acceptés : JPG, PNG, WEBP" }
     }
+    const media = await checkMediaFile(file, "image", maxSize)
+    if ("error" in media) {
+      return { success: false, error: media.error }
+    }
 
     // Déterminer le business unit
     let businessUnit: BusinessUnit = BusinessUnit.TRADING
@@ -287,8 +289,7 @@ export async function uploadArticleImage(formData: FormData) {
 
     // Générer un nom de fichier unique basé sur le timestamp et le nom original
     const timestamp = Date.now()
-    const fileExtension = file.name.split('.').pop() || 'jpg'
-    const fileName = `article-${timestamp}.${fileExtension}`    // Upload vers TRADING_ENT/articles/
+    const fileName = `article-${timestamp}.${media.extension}`    // Upload vers TRADING_ENT/articles/
     const blobPathPrefix = "TRADING_ENT/articles"
     const blob = await uploadToBlob(fileName, file, {
       access: "public",

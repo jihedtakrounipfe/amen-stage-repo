@@ -1,0 +1,64 @@
+# Metriques conteneurs (cAdvisor, factory containerd). Le label "name" est reconstruit par
+# metric_relabel_configs dans prometheus.yml : sans lui, ContainerMetricsMissing se declenche.
+groups:
+  - name: containers
+    rules:
+      - record: container:cpu_usage_cores:rate5m
+        expr: sum by (name) (rate(container_cpu_usage_seconds_total{name=~"tradingcampany-.+"}[5m]))
+
+      - record: container:memory_working_set_bytes
+        expr: max by (name) (container_memory_working_set_bytes{name=~"tradingcampany-.+"})
+
+      - alert: ContainerRestarted
+        # Sous-requete sur max by (name) : couvre aussi la recreation (nouvel ID = nouvelle serie).
+        expr: changes(max by (name) (container_start_time_seconds{name=~"tradingcampany-engineering-.+"})[15m:30s]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          team: engineering
+        annotations:
+          summary: "Le conteneur {{ $labels.name }} a redemarre"
+          description: "container_start_time_seconds a change {{ $value }} fois en 15 minutes (crash, OOM kill ou healthcheck docker)."
+          runbook: "1) docker inspect {{ $labels.name }} : lire State.OOMKilled, State.ExitCode et RestartCount 2) docker logs --since 20m {{ $labels.name }} 3) si OOMKilled, verifier mem_limit (2g) et le panneau memoire."
+
+      - alert: ContainerHighCpu
+        expr: container:cpu_usage_cores:rate5m{name=~"tradingcampany-engineering-.+"} > 1.6
+        for: 10m
+        labels:
+          severity: warning
+          team: engineering
+        annotations:
+          summary: "CPU eleve sur {{ $labels.name }} ({{ $value | printf \"%.2f\" }} coeurs)"
+          description: "Le conteneur consomme plus de 80 % de sa limite de 2 CPU depuis 10 minutes."
+          runbook: "1) docker stats --no-stream 2) identifier les routes lentes dans les logs applicatifs 3) verifier qu'aucun job (cron, import) ne tourne en boucle."
+
+      - alert: ContainerHighMemory
+        # Factory containerd sous Docker Desktop : container_spec_memory_limit_bytes vaut 0.
+        # Repli sur la limite mem_limit connue (2 Gio) quand la limite n'est pas exposee.
+        expr: |
+          (
+            max by (name) (container_memory_working_set_bytes{name=~"tradingcampany-engineering-.+"})
+              / max by (name) (container_spec_memory_limit_bytes{name=~"tradingcampany-engineering-.+"} > 0)
+            or
+            max by (name) (container_memory_working_set_bytes{name=~"tradingcampany-engineering-.+"}) / 2147483648
+              unless on (name) max by (name) (container_spec_memory_limit_bytes{name=~"tradingcampany-engineering-.+"} > 0)
+          ) > 0.9
+        for: 10m
+        labels:
+          severity: warning
+          team: engineering
+        annotations:
+          summary: "Memoire a {{ $value | humanizePercentage }} de la limite sur {{ $labels.name }}"
+          description: "Le working set depasse 90 % de mem_limit depuis 10 minutes : risque d'OOM kill."
+          runbook: "1) docker stats --no-stream {{ $labels.name }} 2) rechercher une fuite (croissance continue sur le dashboard Conteneurs) 3) planifier un redemarrage controle du service concerne apres validation."
+
+      - alert: ContainerMetricsMissing
+        expr: absent(container_last_seen{name="tradingcampany-engineering-app-1"})
+        for: 10m
+        labels:
+          severity: warning
+          team: monitoring
+        annotations:
+          summary: "Aucune metrique cAdvisor pour le conteneur applicatif"
+          description: "cAdvisor ne remonte plus le conteneur tradingcampany-engineering-app-1 (conteneur supprime/renomme ou limitation Docker Desktop : labels name absents)."
+          runbook: "1) docker ps -a --filter name=tradingcampany-engineering-app 2) docker logs tradingcampany-monitoring-cadvisor-1 (erreurs 'failed to get container' / containerd) 3) si limite Docker Desktop, s'appuyer sur docker stats et les sondes blackbox."

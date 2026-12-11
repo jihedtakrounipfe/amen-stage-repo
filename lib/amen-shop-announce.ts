@@ -1,5 +1,6 @@
 import type { ShopCategory, ShopProduct, ShopText } from "@/lib/amen-shop-catalog"
 import { expandCategorySlugs, rootCategories } from "@/lib/shop-category-tree"
+import { sanitizeAnnounceMarkup } from "@/lib/article-html"
 
 export type ShopAnnounceSlot = "slide" | "tile"
 
@@ -39,11 +40,12 @@ export type ShopAnnouncementRecord = {
 }
 
 export function sanitizeAnnounceHtml(input: string) {
-  return String(input || "")
+  const rough = String(input || "")
     .replace(/<\/?(script|style|iframe|object|embed|link|meta|form)[^>]*>/gi, "")
     .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/javascript:/gi, "")
     .trim()
+  return sanitizeAnnounceMarkup(rough)
 }
 
 export function announceHtmlPlain(input: string) {

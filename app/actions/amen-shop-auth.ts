@@ -2,7 +2,9 @@
 
 import bcrypt from "bcryptjs"
 import { revalidatePath } from "next/cache"
+import { headers } from "next/headers"
 import { prisma } from "@/lib/prisma"
+import { forwardedClientIp, guardedLogin, LOGIN_LOCKED_MESSAGE, scopedThrottleKeys } from "@/lib/appsec-login-guard"
 import {
   clearAmenShopCustomerCookie,
   getAmenShopCustomerSession,
@@ -47,10 +49,16 @@ export async function registerAmenShopCustomer(formData: FormData) {
 export async function loginAmenShopCustomer(formData: FormData) {
   const email = String(formData.get("email") || "").trim().toLowerCase()
   const password = String(formData.get("password") || "")
-  const customer = await prisma.amenShopCustomer.findUnique({ where: { email } })
-  if (!customer) return { ok: false as const, error: "E-mail ou mot de passe incorrect." }
-  const valid = await bcrypt.compare(password, customer.passwordHash)
-  if (!valid) return { ok: false as const, error: "E-mail ou mot de passe incorrect." }
+  const requestHeaders = await headers()
+  const ip = forwardedClientIp(requestHeaders.get("x-forwarded-for"), requestHeaders.get("x-real-ip"))
+  const attempt = await guardedLogin(scopedThrottleKeys("gros", email, ip), async () => {
+    const found = await prisma.amenShopCustomer.findUnique({ where: { email } })
+    if (!found) return null
+    return (await bcrypt.compare(password, found.passwordHash)) ? found : null
+  })
+  if (attempt.status === "locked") return { ok: false as const, error: LOGIN_LOCKED_MESSAGE }
+  if (attempt.status !== "ok") return { ok: false as const, error: "E-mail ou mot de passe incorrect." }
+  const customer = attempt.value
   await setAmenShopCustomerCookie({ sub: customer.id, email: customer.email, name: customer.name })
   await attachAmenShopRequestsByEmail(customer.id, customer.email)
   revalidateAccount()

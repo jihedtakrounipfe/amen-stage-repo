@@ -2,13 +2,15 @@
 
 import { auth } from "@/lib/auth"
 import { uploadToBlob, deleteFromBlob } from "@/lib/vercel-blob"
+import { blobAccessForVisibility, PRIVATE_BLOB_UNAVAILABLE_MESSAGE } from "@/lib/blob-access"
+import { readStoredBlobAsBlob } from "@/lib/private-blob"
+import { rejectUnsafeUpload } from "@/lib/document-file-policy"
 import { prisma } from "@/lib/prisma"
 import { queueSync } from "@/lib/sync-queue"
 import { checkFolderAccess } from "./folder-permissions"
 import { DocumentType, BusinessUnit, DocumentVisibility } from "@prisma/client"
 import { revalidatePath } from "next/cache"
-import { getSessionUser, assertPermission } from "@/lib/rbac"
-import { MAX_FILE_SIZE, validateFile } from "@/lib/document-constants"
+import { getSessionUser, assertPermission, can } from "@/lib/rbac"
 import { checkUploadRateLimit } from "@/lib/rate-limit"
 import { getFolderBlobPath } from "@/lib/folder-path"
 import { DocumentValidationError, DocumentAccessError, DocumentUploadError, getUserFriendlyMessage } from "@/lib/errors"
@@ -18,9 +20,17 @@ import { syncDocumentToBlob } from "@/lib/sync-bdd-to-blob"
 export async function uploadDocument(formData: FormData) {
   try {
     const session = await auth()
-
-    if (!session?.user) {
+    if (!session?.user?.id) {
       return { error: "Non authentifié" }
+    }
+    const allowed = await can(session.user.id, "amen:documents:create")
+    if (!allowed) {
+      return { error: "Non autorisé" }
+    }
+
+    const rateLimit = checkUploadRateLimit(session.user.id)
+    if (!rateLimit.allowed) {
+      return { error: rateLimit.error || "Limite de taux atteinte. Veuillez réessayer plus tard." }
     }
 
     const file = formData.get("file") as File
@@ -31,18 +41,15 @@ export async function uploadDocument(formData: FormData) {
       return { error: "Données manquantes" }
     }
 
-    // Validation du fichier (taille et type MIME)
-    const fileValidation = validateFile(file)
-    if (!fileValidation.valid) {
-      return { error: fileValidation.error }
-    }
+    const unsafe = await rejectUnsafeUpload(file)
+    if (unsafe) return { error: unsafe }
 
-    // Upload to Vercel Blob
+    // Document PRIVATE : store Blob privé obligatoire (pas de fallback public).
     const blob = await uploadToBlob(file.name, file, {
-      access: "public",
+      access: blobAccessForVisibility("PRIVATE"),
+      pathPrefix: "AMEN_PRIV",
     })
 
-    // Save to database
     const document = await prisma.document.create({
       data: {
         type: type as DocumentType,
@@ -52,13 +59,20 @@ export async function uploadDocument(formData: FormData) {
         mimeType: file.type,
         userId: session.user.id,
         businessUnit: "AMEN",
+        visibility: DocumentVisibility.PRIVATE,
       },
     })
 
     revalidatePath("/(amen)/dashboard")
-    return { success: true, document }
+    const { url, ...withoutUrl } = document
+    void url
+    return { success: true, document: withoutUrl }
   } catch (error) {
     console.error("Error uploading document:", error)
+    const message = error instanceof Error ? error.message : ""
+    if (message.includes("Stockage Blob privé non configuré") || message === PRIVATE_BLOB_UNAVAILABLE_MESSAGE) {
+      return { error: PRIVATE_BLOB_UNAVAILABLE_MESSAGE }
+    }
     return { error: "Erreur lors de l'upload du document" }
   }
 }
@@ -85,11 +99,8 @@ export async function uploadTradingDocument(formData: FormData) {
       return { error: "Données manquantes" }
     }
 
-    // Validation du fichier (taille et type MIME)
-    const fileValidation = validateFile(file)
-    if (!fileValidation.valid) {
-      return { error: fileValidation.error }
-    }
+    const unsafe = await rejectUnsafeUpload(file)
+    if (unsafe) return { error: unsafe }
 
     // Validation visibilité
     const documentVisibility = visibility === "PRIVATE" ? DocumentVisibility.PRIVATE : DocumentVisibility.COMPANY
@@ -143,13 +154,11 @@ export async function uploadTradingDocument(formData: FormData) {
       }
     }
 
-    // Upload to Vercel Blob avec le chemin complet de l'arborescence
-    // Note: Vercel Blob dans cette version ne supporte que "public"
-    // La sécurité est gérée au niveau de l'application via le champ visibility
+    // PRIVATE → Blob private ; COMPANY → public (sauf store entièrement privé)
     const blob = await measureExecutionTime(
       "document.upload",
       () => uploadToBlob(file.name, file, {
-        access: "public",
+        access: blobAccessForVisibility(documentVisibility),
         pathPrefix: blobPathPrefix,
       }),
       { visibility: documentVisibility, folderId: folderId || "none" }
@@ -193,6 +202,10 @@ export async function uploadTradingDocument(formData: FormData) {
     // Si c'est une erreur personnalisée, retourner le message utilisateur
     if (error instanceof DocumentValidationError || error instanceof DocumentUploadError || error instanceof DocumentAccessError) {
       return { error: error.userMessage }
+    }
+    const message = typeof error?.message === "string" ? error.message : ""
+    if (message.includes("Stockage Blob privé non configuré") || message === PRIVATE_BLOB_UNAVAILABLE_MESSAGE) {
+      return { error: PRIVATE_BLOB_UNAVAILABLE_MESSAGE }
     }
     return { error: getUserFriendlyMessage(error) }
   }
@@ -453,11 +466,8 @@ export async function replaceDocument(documentId: string, newFile: File) {
       return { error: "Vous n'avez pas accès à ce document" }
     }
 
-    // Validation du fichier (taille et type MIME)
-    const fileValidation = validateFile(newFile)
-    if (!fileValidation.valid) {
-      return { error: fileValidation.error }
-    }
+    const unsafe = await rejectUnsafeUpload(newFile)
+    if (unsafe) return { error: unsafe }
 
     // Déterminer le chemin Blob Storage avec les racines TRADING
     let blobPathPrefix: string
@@ -473,9 +483,9 @@ export async function replaceDocument(documentId: string, newFile: File) {
       blobPathPrefix = existingDocument.visibility === DocumentVisibility.PRIVATE ? "TRADING_PRIV" : "TRADING_ENT"
     }
 
-    // Upload le nouveau fichier
+    // Upload le nouveau fichier (même mode d'accès que la visibilité du document)
     const blob = await uploadToBlob(newFile.name, newFile, {
-      access: "public",
+      access: blobAccessForVisibility(existingDocument.visibility),
       pathPrefix: blobPathPrefix,
     })
 
@@ -568,19 +578,17 @@ export async function updateDocumentMetadata(
           ? data.name!.trim() 
           : `${data.name!.trim()}.${oldExtension}`
 
-        // Télécharger le fichier depuis l'ancien chemin
+        // Télécharger via helper (SDK auth si Blob privé ; fetch si encore public)
         console.log(`   Téléchargement depuis: ${oldUrl}`)
-        const fileResponse = await fetch(oldUrl)
-        if (!fileResponse.ok) {
+        const fileBlob = await readStoredBlobAsBlob(oldUrl)
+        if (!fileBlob) {
           console.warn(`⚠️  Impossible de télécharger le fichier depuis ${oldUrl}`)
           // Continuer sans déplacer le fichier
         } else {
-          const fileBlob = await fileResponse.blob()
-
           // Uploader au nouveau chemin avec le nouveau nom
           console.log(`   Upload vers: ${blobPathPrefix}/${newNameWithExtension}`)
           const newBlob = await uploadToBlob(newNameWithExtension, fileBlob, {
-            access: "public",
+            access: blobAccessForVisibility(document.visibility),
             pathPrefix: blobPathPrefix,
             addRandomSuffix: false, // Conserver le nom exact
           })
@@ -740,21 +748,20 @@ export async function updateDocumentMetadata(
           newBlobPathPrefix = document.visibility === DocumentVisibility.PRIVATE ? "TRADING_PRIV" : "TRADING_ENT"
         }
 
-        // Télécharger le fichier depuis l'ancien chemin
+        // Télécharger via helper (SDK auth si Blob privé ; fetch si encore public)
         console.log(`   Téléchargement depuis: ${oldUrl}`)
-        const fileResponse = await fetch(oldUrl)
-        if (!fileResponse.ok) {
+        const fileBlob = await readStoredBlobAsBlob(oldUrl)
+        if (!fileBlob) {
           console.warn(`⚠️  Impossible de télécharger le fichier depuis ${oldUrl}`)
-          throw new Error(`Impossible de télécharger le fichier: ${fileResponse.statusText}`)
+          throw new Error("Impossible de télécharger le fichier source")
         }
 
-        const fileBlob = await fileResponse.blob()
         const filename = oldName
 
         // Uploader au nouveau chemin
         console.log(`   Upload vers: ${newBlobPathPrefix}/${filename}`)
         const newBlob = await uploadToBlob(filename, fileBlob, {
-          access: "public",
+          access: blobAccessForVisibility(document.visibility),
           pathPrefix: newBlobPathPrefix,
           addRandomSuffix: false, // Conserver le nom exact
         })

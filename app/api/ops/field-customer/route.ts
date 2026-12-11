@@ -6,6 +6,7 @@ import { opTime } from "@/lib/ops/field-ops"
 import { formText, savePartyPhotos } from "@/lib/ops/party-docs"
 import { matchGovernorate } from "@/lib/ops/tunisia"
 import { customerType } from "@/lib/ops/customer-types"
+import { safeErrorMessage } from "@/lib/api-authz-input"
 
 /**
  * Client ajouté par le vendeur sur le terrain (souvent sans réseau, envoyé plus tard).
@@ -32,8 +33,10 @@ export async function POST(request: Request) {
 
   const existing = await prisma.opsCustomer.findUnique({ where: { id }, include: { _count: { select: { partyDocuments: true } } } })
   if (existing) {
-    // Déjà reçu (envoi répété) : on complète seulement les photos si elles manquaient.
-    if (existing._count.partyDocuments === 0) await savePartyPhotos(formData, { customerId: id }, ctx.userId).catch(() => 0)
+    // Déjà reçu (envoi répété) : on complète seulement les photos si elles manquaient,
+    // et seulement pour le vendeur qui a ouvert la fiche (ou qui voit tous les clients).
+    const sameAuthor = existing.openedByUserId === ctx.userId || existing.sellerUserId === ctx.userId || ctx.seeAllClients
+    if (sameAuthor && existing._count.partyDocuments === 0) await savePartyPhotos(formData, { customerId: id }, ctx.userId).catch(() => 0)
     return NextResponse.json({ ok: true, id, duplicate: true })
   }
 
@@ -74,7 +77,8 @@ export async function POST(request: Request) {
       },
     })
   } catch (error) {
-    return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Création refusée" }, { status: 400 })
+    console.error("ops field-customer: creation refusee")
+    return NextResponse.json({ ok: false, error: safeErrorMessage(error, "Création refusée") }, { status: 400 })
   }
 
   let photos = 0
@@ -83,7 +87,7 @@ export async function POST(request: Request) {
     photos = await savePartyPhotos(formData, { customerId: id }, ctx.userId)
   } catch (error) {
     // Le client est créé ; les photos manquantes seront reprises au bureau.
-    photoError = error instanceof Error ? error.message : "Photos non enregistrées"
+    photoError = safeErrorMessage(error, "Photos non enregistrées")
   }
   revalidatePath("/ops/clients")
   revalidatePath("/ops/carte")

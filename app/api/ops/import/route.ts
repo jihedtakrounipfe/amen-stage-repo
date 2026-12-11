@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache"
 import { getOpsContext, type OpsContext } from "@/lib/ops/context"
 import { isImportKind } from "@/lib/ops/import-spec"
 import { canImport, readSheet, runImport, templateWorkbook } from "@/lib/ops/import-run"
+import { safeErrorMessage } from "@/lib/api-authz-input"
 
 const MAX_BYTES = 5 * 1024 * 1024
 
@@ -57,6 +58,6 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ ok: true, committed: commit, report })
   } catch (error) {
-    return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Import refusé" }, { status: 400 })
+    return NextResponse.json({ ok: false, error: safeErrorMessage(error, "Import refusé") }, { status: 400 })
   }
 }

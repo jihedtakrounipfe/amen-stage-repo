@@ -42,3 +42,13 @@ next-env.d.ts
 
 # Local build log. Keep the file on disk, never publish it.
 /build-debug.log
+
+# Generated supply-chain reports. CI uploads the SBOM as an artifact.
+/sbom.cdx.json
+/semgrep.json
+/trivy.json
+/osv.json
+
+/security/zap/reports/
+monitoring/.env.monitoring*
+!monitoring/.env.monitoring.example

@@ -1,0 +1,125 @@
+# Auto-surveillance de la stack de monitoring.
+groups:
+  - name: monitoring-stack
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none
+          team: monitoring
+        annotations:
+          summary: "Alerte sentinelle toujours active"
+          description: "Prouve que la chaine Prometheus -> Alertmanager fonctionne. Son absence dans Alertmanager signifie que la chaine d'alerte est cassee."
+          runbook: "Si Watchdog n'apparait pas sur http://127.0.0.1:9093 : verifier docker logs tradingcampany-monitoring-prometheus-1 (section notifier) et la cible alertmanager."
+
+      - alert: ScrapeTargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: warning
+          team: monitoring
+        annotations:
+          summary: "Cible de scrape {{ $labels.job }} indisponible"
+          description: "{{ $labels.instance }} (job {{ $labels.job }}) ne repond plus au scrape depuis 2 minutes."
+          runbook: "1) http://127.0.0.1:9090/targets : lire l'erreur de scrape 2) docker compose -p tradingcampany-monitoring ps 3) docker logs du conteneur correspondant."
+
+      - alert: BlackboxProbeTargetDown
+        expr: up{job=~"blackbox-.+"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          team: monitoring
+        annotations:
+          summary: "blackbox_exporter injoignable : sondes applicatives aveugles"
+          description: "Le job {{ $labels.job }} ne peut plus interroger blackbox_exporter ; les alertes AppHealthcheckFailing ne peuvent plus se declencher."
+          runbook: "1) docker logs tradingcampany-monitoring-blackbox-1 2) docker compose -p tradingcampany-monitoring up -d blackbox."
+
+      - alert: PrometheusRuleEvaluationFailures
+        expr: increase(prometheus_rule_evaluation_failures_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+          team: monitoring
+        annotations:
+          summary: "Echecs d'evaluation de regles Prometheus ({{ $labels.rule_group }})"
+          description: "{{ $value }} echecs d'evaluation sur 5 minutes."
+          runbook: "1) http://127.0.0.1:9090/rules : lire lastError 2) node scripts/validate-monitoring.mjs 3) corriger la regle puis redemarrer prometheus."
+
+      - alert: PrometheusAlertmanagerNotConnected
+        expr: prometheus_notifications_alertmanagers_discovered < 1
+        for: 5m
+        labels:
+          severity: critical
+          team: monitoring
+        annotations:
+          summary: "Prometheus n'a aucun Alertmanager"
+          description: "Les alertes ne sont plus transmises."
+          runbook: "1) docker compose -p tradingcampany-monitoring ps alertmanager 2) verifier la section alerting de prometheus.yml."
+
+      - alert: PrometheusNotificationsFailing
+        expr: rate(prometheus_notifications_errors_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+          team: monitoring
+        annotations:
+          summary: "Erreurs d'envoi Prometheus -> Alertmanager"
+          description: "Prometheus echoue a envoyer des alertes a {{ $labels.alertmanager }}."
+          runbook: "1) docker logs tradingcampany-monitoring-prometheus-1 | rechercher 'notifier' 2) verifier la sante d'Alertmanager (/-/ready)."
+
+      - alert: AlertmanagerConfigReloadFailed
+        expr: alertmanager_config_last_reload_successful == 0
+        for: 5m
+        labels:
+          severity: warning
+          team: monitoring
+        annotations:
+          summary: "Rechargement de configuration Alertmanager en echec"
+          description: "Alertmanager tourne avec une ancienne configuration."
+          runbook: "1) node scripts/validate-monitoring.mjs (amtool check-config) 2) corriger alertmanager.yml 3) redemarrer alertmanager."
+
+      - alert: LokiRulerEvaluationFailures
+        expr: sum(increase(loki_prometheus_rule_evaluation_failures_total[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+          team: monitoring
+        annotations:
+          summary: "Le ruler Loki echoue a evaluer les regles de securite"
+          description: "{{ $value }} echecs d'evaluation sur 5 minutes : les alertes de securite basees sur les logs sont aveugles."
+          runbook: "1) curl.exe http://127.0.0.1:3100/prometheus/api/v1/rules 2) docker logs tradingcampany-monitoring-loki-1 | rechercher 'ruler' 3) valider la requete LogQL dans Grafana Explore."
+
+      - alert: AlloyLokiWriteDropping
+        expr: sum(rate(loki_write_dropped_entries_total[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+          team: monitoring
+        annotations:
+          summary: "Alloy perd des lignes de logs vers Loki"
+          description: "Des entrees sont abandonnees par loki.write (Loki indisponible, limites d'ingestion ou labels refuses)."
+          runbook: "1) http://127.0.0.1:12345 (UI Alloy, composant loki.write) 2) docker logs tradingcampany-monitoring-loki-1 | rechercher 'rate limit' / 'stream limit' 3) verifier qu'aucun label non borne n'a ete ajoute."
+
+      - alert: AlloyDockerLogParsingErrors
+        expr: sum(increase(loki_source_docker_target_parsing_errors_total[10m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+          team: monitoring
+        annotations:
+          summary: "Alloy n'arrive pas a lire certains logs Docker"
+          description: "{{ $value }} erreurs de parsing loki.source.docker sur 10 minutes : des lignes (dont des evenements de securite) peuvent etre perdues."
+          runbook: "1) UI Alloy http://127.0.0.1:12345 : composant loki.source.docker.engineering 2) docker logs tradingcampany-monitoring-alloy-1 3) verifier le driver de logs json-file des conteneurs applicatifs."
+
+      - alert: AlloyLogPipelineStalled
+        expr: |
+          sum(increase(loki_write_sent_entries_total[6h])) == 0
+            and on () (time() - max(process_start_time_seconds{job="alloy"})) > 21600
+        for: 15m
+        labels:
+          severity: info
+          team: monitoring
+        annotations:
+          summary: "Aucune ligne de log envoyee a Loki depuis 6 h"
+          description: "Alloy tourne depuis plus de 6 h sans avoir pousse une seule ligne : application inactive ou collecte cassee."
+          runbook: "1) docker logs --since 6h tradingcampany-engineering-app-1 : l'application a-t-elle produit des logs ? 2) si oui, UI Alloy http://127.0.0.1:12345 (discovery.docker doit lister les conteneurs tradingcampany-engineering-*) 3) verifier le montage ro de /var/run/docker.sock et le filtre com.docker.compose.project."

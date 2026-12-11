@@ -1,0 +1,239 @@
+# Stack de surveillance locale (etape 7 DevSecOps) - projet compose distinct.
+#
+# Demarrage (depuis la racine du depot) :
+#   docker compose -p tradingcampany-monitoring -f monitoring/docker-compose.monitoring.yml --env-file monitoring/.env.monitoring.local up -d
+# Arret (n'affecte QUE la stack monitoring, jamais tradingcampany-engineering) :
+#   docker compose -p tradingcampany-monitoring -f monitoring/docker-compose.monitoring.yml --env-file monitoring/.env.monitoring.local down
+#
+# Regles d'isolation :
+# - aucun conteneur de tradingcampany-engineering n'est rattache a ce reseau ;
+#   l'application et MySQL sont sondes via host.docker.internal (ports deja publies sur 127.0.0.1) ;
+# - tous les ports publies sont lies a 127.0.0.1 ;
+# - images epinglees, aucune notification sortante vers Internet.
+name: tradingcampany-monitoring
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+networks:
+  monitoring:
+    name: tradingcampany-monitoring
+
+volumes:
+  prometheus_data:
+  alertmanager_data:
+  loki_data:
+  grafana_data:
+  alloy_data:
+
+services:
+  prometheus:
+    <<: *hardening
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.size=2GB
+      # Recoit les series ALERTS / regles d'enregistrement du ruler Loki (reseau interne uniquement).
+      - --web.enable-remote-write-receiver
+      - --web.external-url=http://127.0.0.1:9090
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks: [monitoring]
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: "1.0"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  alertmanager:
+    <<: *hardening
+    image: prom/alertmanager:v0.28.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --web.external-url=http://127.0.0.1:9093
+      # Instance unique : desactive le gossip cluster (port 9094) inutile en local.
+      - --cluster.listen-address=
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager_data:/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    networks: [monitoring]
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 256m
+    cpus: "0.5"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9093/-/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  blackbox:
+    <<: *hardening
+    image: prom/blackbox-exporter:v0.27.0
+    command:
+      - --config.file=/etc/blackbox/blackbox.yml
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    # Pas de port publie : seul Prometheus l'interroge sur le reseau interne.
+    networks: [monitoring]
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 128m
+    cpus: "0.25"
+
+  loki:
+    <<: *hardening
+    image: grafana/loki:3.5.3
+    command:
+      - -config.file=/etc/loki/loki.yml
+      - -config.expand-env=true
+    volumes:
+      - ./loki/loki.yml:/etc/loki/loki.yml:ro
+      # Regles du ruler : <dossier>/<tenant>/*.yml ; tenant "fake" quand auth_enabled=false.
+      - ./loki/rules:/etc/loki/rules:ro
+      - loki_data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    networks: [monitoring]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: "1.0"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3100/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  alloy:
+    <<: *hardening
+    image: grafana/alloy:v1.10.0
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      # Hors de /var/lib/alloy (alloy:alloy 0770) : avec cap_drop ALL, root n'a plus DAC_OVERRIDE.
+      - --storage.path=/alloy-data
+      - --disable-reporting
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy_data:/alloy-data
+      # Socket Docker en LECTURE SEULE : necessaire a discovery.docker et loki.source.docker
+      # (lecture des metadonnees et des logs des conteneurs tradingcampany-engineering-*).
+      # Le flag :ro empeche de remplacer le fichier socket mais n'empeche pas les appels API :
+      # Alloy est donc filtre cote configuration (projet compose) et reste sans port public autre que son UI locale.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:12345:12345"
+    networks: [monitoring]
+    depends_on:
+      loki:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    mem_limit: 512m
+    cpus: "0.5"
+
+  cadvisor:
+    <<: *hardening
+    # Docker Desktop 4.x (moteur 29, store d'images containerd / snapshotter overlayfs) :
+    # la factory "docker" de cAdvisor echoue ("failed to identify the read-write layer ID"),
+    # on passe donc par la factory containerd (namespace moby). Le label name vaut alors l'ID
+    # du conteneur : Prometheus reconstruit un nom stable a partir de l'image (voir prometheus.yml).
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    command:
+      - --docker_only=false
+      - --raw_cgroup_prefix_whitelist=/docker/
+      - --containerd=/run/containerd/containerd.sock
+      - --containerd-namespace=moby
+      - --housekeeping_interval=15s
+      - --store_container_labels=false
+      - --disable_metrics=percpu,sched,tcp,udp,disk,diskIO,hugetlb,referenced_memory,cpu_topology,resctrl,process,advtcp,memory_numa
+    volumes:
+      # Montages en lecture seule (chemins de la VM WSL2 de Docker Desktop, pas de Windows).
+      - /:/rootfs:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Socket containerd en lecture seule : metadonnees (image) des conteneurs du namespace moby.
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    devices:
+      - /dev/kmsg
+    # Pas de port publie : scrape interne par Prometheus uniquement.
+    networks: [monitoring]
+    read_only: true
+    mem_limit: 256m
+    cpus: "0.5"
+
+  grafana:
+    <<: *hardening
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:?GRAFANA_ADMIN_USER doit etre defini dans monitoring/.env.monitoring.local}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD doit etre defini dans monitoring/.env.monitoring.local}
+      GF_SERVER_ROOT_URL: http://127.0.0.1:3005
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_BASIC_ENABLED: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_ALLOW_ORG_CREATE: "false"
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_SECURITY_COOKIE_SAMESITE: strict
+      GF_SECURITY_DISABLE_BRUTE_FORCE_LOGIN_PROTECTION: "false"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PLUGIN_ADMIN_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_UNIFIED_ALERTING_ENABLED: "true"
+      GF_LOG_MODE: console
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3005:3000"
+    networks: [monitoring]
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    mem_limit: 512m
+    cpus: "0.5"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s

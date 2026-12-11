@@ -4,6 +4,23 @@ import { prisma } from "@/lib/prisma"
 import { getSessionUser, assertPermission } from "@/lib/rbac"
 import { sendEmailNotification } from "@/lib/email-service"
 import { createDocumentShare } from "./document-share"
+import { checkFolderAccess } from "./folder-permissions"
+import { decideDocumentDownload } from "@/lib/document-download-access"
+import { escapeHtml, escapeHtmlMultiline, headerSafe, safeHref } from "@/lib/appsec-output"
+
+async function canReadDocument(
+  user: { id: string; role?: string | null },
+  document: { userId: string; visibility: "PRIVATE" | "COMPANY"; folderId: string | null }
+) {
+  const folderReadable = document.folderId ? await checkFolderAccess(document.folderId, user.id, "read") : false
+  return (
+    decideDocumentDownload({
+      user: { id: user.id, role: String(user.role ?? "") },
+      document,
+      folderReadable,
+    }) === "allow"
+  )
+}
 
 /**
  * Envoie une copie d'un document par email
@@ -34,7 +51,7 @@ export async function sendDocumentCopy(data: {
       },
     })
 
-    if (!document) {
+    if (!document || !(await canReadDocument(user, document))) {
       return { error: "Document introuvable" }
     }
 
@@ -72,19 +89,19 @@ export async function sendDocumentCopy(data: {
 
     // Préparer le template d'email
     const emailTemplate = {
-      subject: `Document partagé : ${document.name}`,
+      subject: headerSafe(`Document partagé : ${document.name}`),
       body: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #3E4E6F;">Document partagé</h2>
-          <p>Bonjour ${data.recipientName || data.recipientEmail},</p>
-          <p>${user.name || user.email} vous a partagé un document :</p>
+          <p>Bonjour ${escapeHtml(data.recipientName || data.recipientEmail)},</p>
+          <p>${escapeHtml(user.name || user.email)} vous a partagé un document :</p>
           <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <p style="margin: 0;"><strong>Document :</strong> ${document.name}</p>
-            <p style="margin: 5px 0 0 0;"><strong>Type :</strong> ${document.type}</p>
+            <p style="margin: 0;"><strong>Document :</strong> ${escapeHtml(document.name)}</p>
+            <p style="margin: 5px 0 0 0;"><strong>Type :</strong> ${escapeHtml(document.type)}</p>
           </div>
-          ${data.message ? `<p style="margin: 20px 0;">${data.message}</p>` : ""}
+          ${data.message ? `<p style="margin: 20px 0;">${escapeHtmlMultiline(data.message)}</p>` : ""}
           <div style="margin: 30px 0;">
-            <a href="${fullShareUrl}" 
+            <a href="${safeHref(fullShareUrl)}" 
                style="display: inline-block; padding: 12px 24px; background: #3E4E6F; color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">
               Télécharger le document
             </a>
@@ -170,6 +187,9 @@ export async function sendDocumentsCopy(data: {
     if (documents.length === 0) {
       return { error: "Aucun document trouvé" }
     }
+    for (const document of documents) {
+      if (!(await canReadDocument(user, document))) return { error: "Aucun document trouvé" }
+    }
 
     // Créer des liens de partage pour chaque document si demandé
     const shareUrls: string[] = []
@@ -203,8 +223,8 @@ export async function sendDocumentsCopy(data: {
       .map(
         (doc, index) => `
       <div style="background: #f5f5f5; padding: 10px; border-radius: 6px; margin: 10px 0;">
-        <p style="margin: 0;"><strong>${doc.name}</strong> (${doc.type})</p>
-        <a href="${shareUrls[index]}" style="color: #3E4E6F; font-size: 12px;">Télécharger</a>
+        <p style="margin: 0;"><strong>${escapeHtml(doc.name)}</strong> (${escapeHtml(doc.type)})</p>
+        <a href="${safeHref(shareUrls[index])}" style="color: #3E4E6F; font-size: 12px;">Télécharger</a>
       </div>
     `
       )
@@ -215,10 +235,10 @@ export async function sendDocumentsCopy(data: {
       body: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #3E4E6F;">Documents partagés</h2>
-          <p>Bonjour ${data.recipientName || data.recipientEmail},</p>
-          <p>${user.name || user.email} vous a partagé ${documents.length} document(s) :</p>
+          <p>Bonjour ${escapeHtml(data.recipientName || data.recipientEmail)},</p>
+          <p>${escapeHtml(user.name || user.email)} vous a partagé ${documents.length} document(s) :</p>
           ${documentsList}
-          ${data.message ? `<p style="margin: 20px 0;">${data.message}</p>` : ""}
+          ${data.message ? `<p style="margin: 20px 0;">${escapeHtmlMultiline(data.message)}</p>` : ""}
           ${data.createShareLinks && data.shareExpiresInDays ? `<p style="color: #666; font-size: 12px;">Ces liens expireront dans ${data.shareExpiresInDays} jour(s).</p>` : ""}
           <p style="color: #666; font-size: 12px; margin-top: 30px;">
             Si vous n'avez pas demandé ces documents, vous pouvez ignorer cet email.

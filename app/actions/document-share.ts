@@ -6,6 +6,9 @@ import { SharePermission } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 import bcrypt from "bcryptjs"
 import { randomBytes } from "crypto"
+import { cookies } from "next/headers"
+import { shareFailureLog } from "@/lib/share-failure"
+import { shareCookieUnlocks, shareUnlockCookieName } from "@/lib/share-access"
 
 /**
  * Génère un token public sécurisé
@@ -102,9 +105,77 @@ export async function createDocumentShare(data: {
       share,
       publicUrl: data.isPublic ? `/share/${publicToken}` : null,
     }
-  } catch (error: any) {
-    console.error("Error creating document share:", error)
-    return { error: error.message || "Erreur lors de la création du partage" }
+  } catch (error) {
+    console.error(shareFailureLog("creation document", error))
+    return { error: "Erreur lors de la création du partage" }
+  }
+}
+
+async function loadPublicShare(token: string) {
+  if (typeof token !== "string" || !token || token.length > 128) return null
+  const share = await prisma.documentShare.findUnique({
+    where: { publicToken: token },
+    include: {
+      document: {
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      },
+    },
+  })
+  return share?.isPublic ? share : null
+}
+
+type LoadedShare = NonNullable<Awaited<ReturnType<typeof loadPublicShare>>>
+
+/** Cookie signé posé par POST /api/share/[token] après un mot de passe correct. */
+async function shareUnlockedByCookie(token: string, passwordHash?: string | null) {
+  try {
+    const secret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET ?? ""
+    const jar = await cookies()
+    return shareCookieUnlocks(token, jar.get(shareUnlockCookieName(token))?.value, secret, {
+      binding: passwordHash ?? undefined,
+    })
+  } catch {
+    // Hors contexte Next (ex. appel direct du handler en tests HTTP) : pas de cookie lisible.
+    return false
+  }
+}
+
+/** Empreinte de binding pour le cookie de déverrouillage (hash stocké, jamais le mot de passe clair). */
+export async function shareUnlockBinding(token: string): Promise<string | null> {
+  const share = await loadPublicShare(token)
+  return share?.password ?? null
+}
+
+/** Vérifie un cookie de déverrouillage fourni par la requête HTTP (routes API). */
+export async function verifyShareUnlockCookie(token: string, cookie: string | undefined): Promise<boolean> {
+  const binding = await shareUnlockBinding(token)
+  if (binding === null) {
+    const share = await loadPublicShare(token)
+    return Boolean(share && !share.password)
+  }
+  const secret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET ?? ""
+  return shareCookieUnlocks(token, cookie, secret, { binding })
+}
+
+/**
+ * Ces fonctions sont aussi des Server Actions publiques : le hash du mot de passe ne sort jamais,
+ * et l'URL de stockage n'est rendue que si le partage est réellement ouvert (non expiré, déverrouillé).
+ */
+function redactShare(share: LoadedShare, unlocked: boolean) {
+  const expired = Boolean(share.expiresAt && new Date(share.expiresAt) < new Date())
+  const exhausted = Boolean(share.downloadLimit && share.downloadCount >= share.downloadLimit)
+  const fileVisible = unlocked && !expired && !exhausted
+  return {
+    ...share,
+    password: share.password ? "protected" : null,
+    document: { ...share.document, url: fileVisible ? share.document.url : "" },
   }
 }
 
@@ -113,53 +184,35 @@ export async function createDocumentShare(data: {
  */
 export async function getDocumentShareByToken(token: string) {
   try {
-    const share = await prisma.documentShare.findUnique({
-      where: { publicToken: token },
-      include: {
-        document: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                email: true,
-                name: true,
-              },
-            },
-          },
-        },
-      },
-    })
+    const share = await loadPublicShare(token)
 
     if (!share) {
       return { error: "Lien de partage invalide" }
     }
 
-    if (!share.isPublic) {
-      return { error: "Ce lien n'est pas public" }
-    }
-
-    return { success: true, share }
-  } catch (error: any) {
-    console.error("Error fetching document share:", error)
-    return { error: error.message || "Erreur lors de la récupération du partage" }
+    const unlocked = share.password ? await shareUnlockedByCookie(token, share.password) : true
+    return { success: true, share: redactShare(share, unlocked) }
+  } catch {
+    console.error("share lookup failed")
+    return { error: "Accès refusé" }
   }
 }
 
 /**
- * Valide l'accès à un partage (mot de passe, expiration, limite)
+ * Valide l'accès à un partage (mot de passe, expiration, limite).
+ * `passwordVerified` n'est honoré que si le cookie de déverrouillage signé est présent et valide.
  */
 export async function validateShareAccess(
   token: string,
-  password?: string
+  password?: string,
+  options?: { passwordVerified?: boolean; unlockVerified?: boolean }
 ): Promise<{ valid: boolean; error?: string; share?: any }> {
   try {
-    const result = await getDocumentShareByToken(token)
+    const share = await loadPublicShare(token)
 
-    if (result.error || !result.share) {
-      return { valid: false, error: result.error }
+    if (!share) {
+      return { valid: false, error: "Lien de partage invalide" }
     }
-
-    const share = result.share
 
     // Vérifier l'expiration
     if (share.expiresAt && new Date(share.expiresAt) < new Date()) {
@@ -173,41 +226,46 @@ export async function validateShareAccess(
 
     // Vérifier le mot de passe
     if (share.password) {
-      if (!password) {
-        return { valid: false, error: "Mot de passe requis" }
-      }
+      // unlockVerified : le caller a déjà validé le cookie via Request (routes API / page).
+      const cookieUnlocked = options?.unlockVerified
+        ? true
+        : options?.passwordVerified
+          ? await shareUnlockedByCookie(token, share.password)
+          : false
+      if (!cookieUnlocked) {
+        if (typeof password !== "string" || !password) {
+          return { valid: false, error: "Mot de passe requis" }
+        }
 
-      const isPasswordValid = await bcrypt.compare(password, share.password)
-      if (!isPasswordValid) {
-        return { valid: false, error: "Mot de passe incorrect" }
+        const isPasswordValid = await bcrypt.compare(password, share.password)
+        if (!isPasswordValid) {
+          return { valid: false, error: "Mot de passe incorrect" }
+        }
       }
     }
 
-    return { valid: true, share }
-  } catch (error: any) {
-    console.error("Error validating share access:", error)
-    return { valid: false, error: error.message || "Erreur lors de la validation" }
+    return { valid: true, share: redactShare(share, true) }
+  } catch {
+    console.error("share validation failed")
+    return { valid: false, error: "Accès refusé" }
   }
 }
 
-/**
- * Incrémente le compteur de téléchargements
- */
-export async function incrementShareDownloadCount(token: string) {
+export async function claimShareDownload(token: string) {
   try {
-    await prisma.documentShare.update({
-      where: { publicToken: token },
-      data: {
-        downloadCount: {
-          increment: 1,
-        },
-      },
-    })
-
-    return { success: true }
-  } catch (error: any) {
-    console.error("Error incrementing download count:", error)
-    return { error: error.message || "Erreur lors de la mise à jour" }
+    const share = await loadPublicShare(token)
+    if (!share) return { claimed: false }
+    if (share.password && !(await shareUnlockedByCookie(token, share.password))) return { claimed: false }
+    const updated = await prisma.$executeRaw`
+      UPDATE document_shares
+      SET downloadCount = downloadCount + 1, updatedAt = NOW()
+      WHERE publicToken = ${token}
+        AND (downloadLimit IS NULL OR downloadCount < downloadLimit)
+    `
+    return { claimed: Number(updated) > 0 }
+  } catch (error) {
+    console.error(shareFailureLog("compteur document", error))
+    return { claimed: false, unavailable: true }
   }
 }
 
@@ -254,9 +312,9 @@ export async function getDocumentShares(documentId: string) {
     })
 
     return { success: true, shares }
-  } catch (error: any) {
-    console.error("Error fetching document shares:", error)
-    return { error: error.message || "Erreur lors de la récupération des partages" }
+  } catch (error) {
+    console.error(shareFailureLog("lecture documents", error))
+    return { error: "Erreur lors de la récupération des partages" }
   }
 }
 
@@ -329,9 +387,9 @@ export async function updateDocumentShare(
     revalidatePath(`/admin/trading/documents/${share.documentId}`)
 
     return { success: true, share: updated }
-  } catch (error: any) {
-    console.error("Error updating document share:", error)
-    return { error: error.message || "Erreur lors de la mise à jour du partage" }
+  } catch (error) {
+    console.error(shareFailureLog("modification document", error))
+    return { error: "Erreur lors de la mise à jour du partage" }
   }
 }
 
@@ -365,9 +423,9 @@ export async function deleteDocumentShare(shareId: string) {
     revalidatePath(`/admin/trading/documents/${share.documentId}`)
 
     return { success: true }
-  } catch (error: any) {
-    console.error("Error deleting document share:", error)
-    return { error: error.message || "Erreur lors de la suppression du partage" }
+  } catch (error) {
+    console.error(shareFailureLog("suppression document", error))
+    return { error: "Erreur lors de la suppression du partage" }
   }
 }
 

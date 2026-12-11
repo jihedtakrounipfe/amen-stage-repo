@@ -200,6 +200,7 @@ export async function evaluateNotificationRules(
   }
 ) {
   const notifyClient = options?.notifyClient ?? false
+  const user = await getSessionUser()
   try {
     const workflow = await prisma.saleWorkflow.findUnique({
       where: { id: workflowId },
@@ -232,6 +233,8 @@ export async function evaluateNotificationRules(
     if (!workflow || !workflow.template) {
       return { success: false, error: "Workflow ou template introuvable" }
     }
+
+    await assertPermission(user.id, `${workflow.sale.businessUnit.toLowerCase()}:ventes:update`)
 
     // Trouver l'étape correspondante
     const step = workflow.template.steps.find((s) => s.stepKey === context.stepKey)

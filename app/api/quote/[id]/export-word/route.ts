@@ -1,7 +1,8 @@
 import { resolveExportCompanyName } from "@/lib/brand"
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getSessionUser, assertPermission } from "@/lib/rbac"
+import { requireStaffApi } from "@/lib/api-authz-server"
+import { contentDispositionAttachment } from "@/lib/document-download-access"
 import { getOrCreateSettings } from "@/app/actions/settings"
 import { BusinessUnit } from "@prisma/client"
 import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, HeadingLevel, BorderStyle, ShadingType } from "docx"
@@ -12,9 +13,9 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const gate = await requireStaffApi("trading:devis:read")
+    if ("response" in gate) return gate.response
     const { id } = await params
-    const user = await getSessionUser()
-    await assertPermission(user.id, "trading:devis:read")
 
     const quote = await prisma.quote.findUnique({
       where: { id },
@@ -756,24 +757,13 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "Content-Disposition": `attachment; filename="Devis-${quote.number}.docx"`,
+        "Content-Disposition": contentDispositionAttachment(`Devis-${quote.number}.docx`),
         "Content-Length": buffer.length.toString(),
+        "Cache-Control": "private, no-store",
       },
     })
   } catch (error: any) {
     console.error("Error exporting quote to Word:", error)
-    console.error("Error stack:", error.stack)
-    return NextResponse.json(
-      { 
-        error: error.message || "Erreur lors de l'export en Word",
-        details: process.env.NODE_ENV === "development" ? error.stack : undefined
-      },
-      { 
-        status: 500,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    )
+    return NextResponse.json({ error: "Erreur lors de l'export en Word" }, { status: 500 })
   }
 }

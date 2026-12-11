@@ -20,6 +20,7 @@ import { cookies } from "next/headers"
 import { prisma } from "@/lib/prisma"
 import { getCustomerSession } from "@/lib/tritonis-shop-customer"
 import type { Prisma } from "@prisma/client"
+import { serializeJsonLd } from "@/lib/appsec-output"
 
 export const dynamic = "force-dynamic"
 
@@ -125,7 +126,7 @@ export default async function TritonisShopProductPage({
     <main>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(productSchema) }}
       />
       <section className="ts-section !pt-8 md:!pt-10">
         <div className="ts-container">

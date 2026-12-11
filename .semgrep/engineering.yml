@@ -1,0 +1,18 @@
+rules:
+  - id: engineering-no-pull-request-target
+    languages: [yaml]
+    severity: ERROR
+    message: Un workflow pull_request_target peut executer du code non fiable avec les droits du depot.
+    paths:
+      include:
+        - .github/workflows
+    pattern-regex: 'pull_request_target'
+
+  - id: engineering-no-write-all
+    languages: [yaml]
+    severity: ERROR
+    message: La permission write-all depasse le moindre privilege.
+    paths:
+      include:
+        - .github/workflows
+    pattern-regex: 'write-all'

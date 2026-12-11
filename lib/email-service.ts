@@ -6,6 +6,7 @@
 import { BusinessUnit } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import type { SiteSettingsData } from "@/app/actions/settings"
+import { safeErrorSummary } from "@/lib/log-redaction"
 
 interface EmailRecipient {
   email: string
@@ -271,15 +272,11 @@ export async function sendEmail(
         break
       case "console":
       default:
-        console.error("📧 EMAIL NOT SENT — provider=console (SMTP non configuré)", {
-          to,
-          subject,
-          from: config.from,
-        })
+        console.error("EMAIL NOT SENT — provider=console (SMTP non configure)")
         break
     }
   } catch (error: any) {
-    console.error("Error sending email:", error)
+    console.error("Error sending email:", safeErrorSummary(error))
     if (config.provider !== "console") {
       throw error
     }

@@ -1,0 +1,143 @@
+# Regles du ruler Loki sur les evenements de securite JSON (logger="security") emis par l'application.
+# Dossier "fake" = tenant par defaut de Loki quand auth_enabled=false.
+# Les labels de flux utilises (service, logger, event) sont bornes et poses par Alloy ;
+# ip_hash / user_ref / route ne sont JAMAIS des labels et n'apparaissent pas dans les alertes.
+groups:
+  - name: security-recording
+    interval: 1m
+    rules:
+      - record: security:events:count5m
+        expr: sum by (event, outcome) (count_over_time({service="app", logger="security"} | json outcome="outcome" [5m]))
+
+  - name: security-alerts
+    interval: 1m
+    rules:
+      - alert: SecurityLoginFailureBurst
+        expr: sum(count_over_time({service="app", logger="security", event="auth.login_failure"}[5m])) > 10
+        for: 0m
+        labels:
+          severity: warning
+          category: security
+          event: auth.login_failure
+          service: app
+        annotations:
+          summary: "Rafale d'echecs de connexion ({{ $value }} en 5 min)"
+          description: "Plus de 10 auth.login_failure en 5 minutes : tentative de brute force ou de credential stuffing probable."
+          runbook: "1) Grafana > Evenements de securite : repartition par reason/role 2) LogQL : sum by (ip_hash) (count_over_time({logger=\"security\", event=\"auth.login_failure\"} | json [15m])) pour isoler la source (hash, pas d'IP en clair) 3) verifier que auth.login_throttled suit (limiteur actif) 4) si un compte est vise, le verrouiller / forcer la reinitialisation."
+
+      - alert: SecurityLoginFailureFlood
+        expr: sum(count_over_time({service="app", logger="security", event="auth.login_failure"}[5m])) > 50
+        for: 0m
+        labels:
+          severity: critical
+          category: security
+          event: auth.login_failure
+          service: app
+        annotations:
+          summary: "Attaque de connexion massive ({{ $value }} echecs en 5 min)"
+          description: "Plus de 50 auth.login_failure en 5 minutes."
+          runbook: "1) meme analyse que SecurityLoginFailureBurst 2) bloquer la source au niveau reverse proxy / pare-feu si un ip_hash domine 3) informer le responsable securite et conserver les logs (retention Loki 7 j)."
+
+      - alert: SecurityLoginThrottled
+        expr: sum(count_over_time({service="app", logger="security", event="auth.login_throttled"}[5m])) > 0
+        for: 0m
+        labels:
+          severity: warning
+          category: security
+          event: auth.login_throttled
+          service: app
+        annotations:
+          summary: "Limitation de connexion declenchee ({{ $value }} en 5 min)"
+          description: "Le limiteur de tentatives de connexion a bloque au moins une source."
+          runbook: "1) Grafana > Evenements de securite : correlation avec auth.login_failure 2) identifier l'ip_hash concerne via LogQL | json 3) confirmer s'il s'agit d'un utilisateur legitime (support) ou d'une attaque."
+
+      - alert: SecurityAnomalyDetected
+        expr: sum(count_over_time({service="app", logger="security", event="security.anomaly_detected"}[5m])) > 0
+        for: 0m
+        labels:
+          severity: critical
+          category: security
+          event: security.anomaly_detected
+          service: app
+        annotations:
+          summary: "Anomalie de securite detectee par l'application ({{ $value }})"
+          description: "L'application a emis security.anomaly_detected : toute occurrence doit etre analysee."
+          runbook: "1) Grafana Explore : {logger=\"security\", event=\"security.anomaly_detected\"} | json | lire reason et route 2) correler avec authz.denied et auth.* du meme ip_hash/user_ref 3) si compromission suspectee : revoquer les sessions de l'utilisateur et escalader."
+
+      - alert: SecurityAuthzDeniedSpike
+        expr: sum(count_over_time({service="app", logger="security", event="authz.denied"}[10m])) > 20
+        for: 0m
+        labels:
+          severity: warning
+          category: security
+          event: authz.denied
+          service: app
+        annotations:
+          summary: "Pic de refus d'autorisation ({{ $value }} en 10 min)"
+          description: "Plus de 20 authz.denied en 10 minutes : enumeration de ressources ou escalade de privileges tentee."
+          runbook: "1) Grafana > Evenements de securite : refus par role et route 2) LogQL | json : regrouper par user_ref pour voir si un seul compte est en cause 3) verifier un eventuel bug de permissions apres deploiement avant de conclure a une attaque."
+
+      - alert: SecurityShareTokenInvalidSpike
+        expr: sum(count_over_time({service="app", logger="security", event="share.token_invalid"}[10m])) > 10
+        for: 0m
+        labels:
+          severity: warning
+          category: security
+          event: share.token_invalid
+          service: app
+        annotations:
+          summary: "Pic de jetons de partage invalides ({{ $value }} en 10 min)"
+          description: "Plus de 10 share.token_invalid en 10 minutes : tentative de devinette de liens de partage."
+          runbook: "1) LogQL | json : regrouper par ip_hash 2) verifier l'entropie et la duree de vie des jetons de partage 3) si une source unique : la bloquer et revoquer les liens sensibles."
+
+      - alert: SecurityDocumentDownloadDeniedSpike
+        expr: sum(count_over_time({service="app", logger="security", event="document.download_denied"}[10m])) > 10
+        for: 0m
+        labels:
+          severity: warning
+          category: security
+          event: document.download_denied
+          service: app
+        annotations:
+          summary: "Pic de telechargements de documents refuses ({{ $value }} en 10 min)"
+          description: "Plus de 10 document.download_denied en 10 minutes : acces non autorise a des documents tente."
+          runbook: "1) LogQL | json : regrouper par user_ref et role 2) verifier les permissions documentaires du role 3) escalader si un compte CLIENT tente d'acceder aux documents d'autres clients (IDOR)."
+
+      - alert: SecurityRateLimitExceededSpike
+        expr: sum(count_over_time({service="app", logger="security", event="rate_limit.exceeded"}[10m])) > 50
+        for: 0m
+        labels:
+          severity: warning
+          category: security
+          event: rate_limit.exceeded
+          service: app
+        annotations:
+          summary: "Depassements de limite de debit ({{ $value }} en 10 min)"
+          description: "Plus de 50 rate_limit.exceeded en 10 minutes : scraping ou abus d'API."
+          runbook: "1) Grafana > Evenements de securite : routes concernees 2) identifier l'ip_hash dominant 3) ajuster la limite ou bloquer la source."
+
+      - alert: SecurityCronAuthFailure
+        expr: sum(count_over_time({service="app", logger="security", event="cron.auth_failure"}[15m])) > 0
+        for: 0m
+        labels:
+          severity: critical
+          category: security
+          event: cron.auth_failure
+          service: app
+        annotations:
+          summary: "Appel d'un endpoint cron avec un secret invalide ({{ $value }})"
+          description: "Seul le planificateur doit appeler les routes cron : un echec d'authentification signale une sonde externe ou un secret CRON desynchronise."
+          runbook: "1) verifier que le planificateur utilise le secret courant (variable d'environnement, jamais en clair) 2) LogQL | json : route et ip_hash 3) si appel externe : faire tourner le secret CRON et verifier l'exposition des routes."
+
+      - alert: SecuritySessionInvalidSpike
+        expr: sum(count_over_time({service="app", logger="security", event="auth.session_invalid"}[10m])) > 30
+        for: 0m
+        labels:
+          severity: info
+          category: security
+          event: auth.session_invalid
+          service: app
+        annotations:
+          summary: "Nombreuses sessions invalides ({{ $value }} en 10 min)"
+          description: "Plus de 30 auth.session_invalid en 10 minutes : rotation de secret NextAuth, expiration massive ou rejeu de cookies."
+          runbook: "1) verifier une rotation recente de NEXTAUTH_SECRET 2) LogQL | json : regrouper par reason 3) si rejeu de cookies suspecte, invalider les sessions."

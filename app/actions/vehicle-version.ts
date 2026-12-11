@@ -7,6 +7,7 @@ import { extractVehicleSpecsFromDocument } from "@/lib/vehicle-import"
 import { normalizeVehicleKey, vehicleKeyEquals } from "@/lib/vehicle-model-key"
 import { uploadToBlob, deleteFromBlob } from "@/lib/vercel-blob"
 import { optimizeVehicleImageFile } from "@/lib/optimize-image"
+import { checkMediaFile, rejectUnsafeUpload } from "@/lib/document-file-policy"
 import { revalidatePath, revalidateTag } from "next/cache"
 
 function revalidateVersionMediaPaths(versionId: string, brand?: string, model?: string) {
@@ -468,6 +469,11 @@ export async function createVersionFromDocument(
   await assertPermission(user.id, "trading:vehicles:create")
 
   try {
+    const unsafe = await rejectUnsafeUpload(documentFile)
+    if (unsafe) {
+      return { success: false, error: unsafe }
+    }
+
     // 1. Upload du document vers Vercel Blob
     const blob = await uploadToBlob(
       `vehicle-versions/${Date.now()}-${documentFile.name}`,
@@ -639,10 +645,14 @@ export async function uploadVersionMedia(formData: FormData) {
     if (file.size > maxSize) {
       return { success: false, error: `Fichier trop volumineux (max ${isVideo ? "100 MB" : "5 MB"})` }
     }
+    const media = await checkMediaFile(file, isImage ? "image" : "video", maxSize)
+    if ("error" in media) {
+      return { success: false, error: media.error }
+    }
 
     const timestamp = Date.now()
     let uploadFile: File = file
-    let fileName = `version-${isVideo ? "video" : "image"}-${timestamp}.${file.name.split(".").pop() || (isVideo ? "mp4" : "jpg")}`
+    let fileName = `version-${isVideo ? "video" : "image"}-${timestamp}.${media.extension}`
 
     if (isImage) {
       const { file: optimizedFile, meta } = await optimizeVehicleImageFile(file)

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { BusinessUnit, SaleType } from "@prisma/client"
 import { getSessionUser, assertPermission } from "@/lib/rbac"
 import { uploadToBlob, deleteFromBlob } from "@/lib/vercel-blob"
+import { checkMediaFile } from "@/lib/document-file-policy"
 
 async function generateSaleNumber(businessUnit: BusinessUnit): Promise<string> {
   const year = new Date().getFullYear()
@@ -194,6 +195,10 @@ export async function uploadSaleImage(formData: FormData) {
     if (!allowedTypes.includes(file.type)) {
       return { success: false, error: "Type de fichier non autorisé. Formats acceptés : JPG, PNG, WEBP" }
     }
+    const media = await checkMediaFile(file, "image", maxSize)
+    if ("error" in media) {
+      return { success: false, error: media.error }
+    }
 
     // Déterminer le business unit
     let businessUnit: BusinessUnit = BusinessUnit.TRADING
@@ -228,8 +233,7 @@ export async function uploadSaleImage(formData: FormData) {
 
     // Générer un nom de fichier unique basé sur le timestamp et le nom original
     const timestamp = Date.now()
-    const fileExtension = file.name.split('.').pop() || 'jpg'
-    const fileName = `sale-${timestamp}.${fileExtension}`
+    const fileName = `sale-${timestamp}.${media.extension}`
 
     // Upload vers TRADING_ENT/sales/
     const blobPathPrefix = "TRADING_ENT/sales"

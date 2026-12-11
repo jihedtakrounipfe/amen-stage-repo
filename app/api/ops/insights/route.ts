@@ -1,13 +1,17 @@
 import { NextResponse } from "next/server"
+import { bearerAuthorization } from "@/lib/bearer-secret"
 import { auth } from "@/lib/auth"
 import { getOpsContext } from "@/lib/ops/context"
 import { loadInsights } from "@/lib/ops/insights"
 
 export async function GET(request: Request) {
   const period = new URL(request.url).searchParams.get("period") || "month"
-  const token = process.env.OPS_INSIGHTS_TOKEN
   const header = request.headers.get("authorization")
-  if (token && header === `Bearer ${token}`) {
+  const verdict = bearerAuthorization(header, process.env.OPS_INSIGHTS_TOKEN)
+  if (verdict === "rejected") {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+  }
+  if (verdict === "accepted") {
     const data = await loadInsights(period)
     return NextResponse.json(data)
   }

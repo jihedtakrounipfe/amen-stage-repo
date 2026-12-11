@@ -2150,6 +2150,8 @@ export async function createOpsUserAction(formData: FormData) {
       await audit(ctx.userId, "COMPTE_MODIFIE", created.id, { statut: legacyRole, origine: "compte client existant" })
     }
     if (roleId) {
+      const { assertCanGive, roleKeys } = await import("@/lib/ops/escalation")
+      assertCanGive(ctx, await roleKeys([roleId]))
       await prisma.userRoleLink.upsert({
         where: { userId_roleId: { userId: created.id, roleId } },
         update: {},
@@ -2313,7 +2315,14 @@ export async function setUserRolesAction(formData: FormData) {
     const ctx = await getOpsContext()
     if (!ctx.canUsers && !ctx.canSettings) throw new Error("Droit insuffisant")
     const userId = String(formData.get("userId"))
-    const roleIds = formData.getAll("roleId").map(String).filter(Boolean)
+    const requestedRoleIds = formData.getAll("roleId").map(String).filter(Boolean)
+    const opsRoles = requestedRoleIds.length
+      ? await prisma.role.findMany({
+          where: { id: { in: requestedRoleIds }, key: { startsWith: "ops-" } },
+          select: { id: true },
+        })
+      : []
+    const roleIds = opsRoles.map((role) => role.id)
     {
       const { assertCanGive, assertCanManage, roleKeys } = await import("@/lib/ops/escalation")
       await assertCanManage(ctx, userId)

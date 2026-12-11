@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { getLocalizedText } from "@/lib/i18n"
+import { sanitizeArticleHtml } from "@/lib/article-html"
 import { getTranslations } from "next-intl/server"
 import { cookies } from 'next/headers'
 import { getFcrSiteUrl } from "@/lib/amen-host"
@@ -186,7 +187,7 @@ export default async function VeilleLegaleArticlePage({ params }: ArticlePagePro
           <CardContent className="p-8 md:p-12">
             <div 
               className="prose prose-lg max-w-none text-amen-text-dark"
-              dangerouslySetInnerHTML={{ __html: content }}
+              dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(content) }}
             />
           </CardContent>
         </Card>

@@ -12,6 +12,7 @@ import { syncFolderToBlob } from "@/lib/sync-bdd-to-blob"
 import { uploadToBlob, deleteFromBlob } from "@/lib/vercel-blob"
 import { invalidateFolderPathCache } from "@/lib/folder-path"
 import { getFolderBlobPath } from "@/lib/folder-path"
+import { blobAccessForVisibility } from "@/lib/blob-access"
 
 /**
  * Assure que le dossier racine "Entreprise" existe pour un business unit donné
@@ -126,9 +127,14 @@ export async function uploadFileToFolderPath(
   // Obtenir le chemin Blob pour le dossier
   const blobPathPrefix = await getFolderBlobPath(folderId)
 
-  // Upload vers Blob Storage
+  // Justificatifs / chemins Drive : COMPANY → public ; PRIVATE → store privé (sinon échec clair)
+  const blobAccess =
+    visibility === FolderVisibility.PRIVATE
+      ? blobAccessForVisibility("PRIVATE")
+      : blobAccessForVisibility("COMPANY")
+
   const blob = await uploadToBlob(documentName, file, {
-    access: "public",
+    access: blobAccess,
     pathPrefix: blobPathPrefix,
   })
 

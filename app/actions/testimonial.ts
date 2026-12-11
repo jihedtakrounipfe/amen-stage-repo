@@ -260,6 +260,8 @@ export async function submitPublicTestimonial(data: {
 
 /** Importe les 3 témoignages par défaut s’il n’y en a aucun. */
 export async function ensureDefaultTestimonials() {
+  const user = await getSessionUser()
+  await assertPermission(user.id, "trading:cms:read")
   const count = await prisma.testimonial.count({
     where: { businessUnit: BusinessUnit.TRADING },
   })

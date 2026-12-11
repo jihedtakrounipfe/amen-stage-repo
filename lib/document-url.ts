@@ -1,5 +1,9 @@
 /**
- * Utilitaires pour générer des URLs sécurisées pour les documents
+ * URLs applicatives de téléchargement / prévisualisation.
+ *
+ * Ces routes appliquent les contrôles session/share. Elles ne rendent pas
+ * privé un objet encore stocké sur un Blob public : l'URL Vercel reste
+ * lisible hors app tant que l'objet n'a pas été migré vers un store privé.
  */
 
 /**

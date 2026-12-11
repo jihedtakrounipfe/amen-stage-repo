@@ -5,6 +5,7 @@ import { getProviders, signIn } from "next-auth/react"
 import { useSearchParams } from "next/navigation"
 import { getCompanyName } from "@/lib/brand"
 import { isOpsPublicHost } from "@/lib/ops/host"
+import { safeInternalPath } from "@/lib/appsec-paths"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -34,7 +35,7 @@ function LoginForm() {
   const defaultTarget = onApp ? "/" : "/admin"
   const title = onApp ? "Amen Global" : "Admin Portal"
   const subtitle = onApp ? "Vente & distribution" : TRADING_DISPLAY_NAME
-  const asked = searchParams.get("callbackUrl")
+  const asked = safeInternalPath(searchParams.get("callbackUrl"), "")
   const callbackUrl = asked && !(defaultTarget === "/" && asked.startsWith("/admin")) ? asked : defaultTarget
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -58,10 +59,7 @@ function LoginForm() {
       } else if (result?.ok) {
         // Navigation complète : le cookie de session doit être renvoyé
         // au middleware (router.push peut arriver trop tôt / sans cookie).
-        const target =
-          callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
-            ? callbackUrl
-            : defaultTarget
+        const target = safeInternalPath(callbackUrl, defaultTarget)
         window.location.assign(target)
         return
       }

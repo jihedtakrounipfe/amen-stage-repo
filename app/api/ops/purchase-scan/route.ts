@@ -3,6 +3,7 @@ import { getOpsContext, type OpsContext } from "@/lib/ops/context"
 import { prisma } from "@/lib/prisma"
 import { readDocumentJson } from "@/lib/ops/ai-read"
 import { INVOICE_PROMPT, INVOICE_SCHEMA, cleanInvoice, matchSupplier, prefillLines } from "@/lib/ops/invoice-scan"
+import { safeErrorMessage } from "@/lib/api-authz-input"
 
 export const maxDuration = 60
 
@@ -62,6 +63,6 @@ export async function POST(request: Request) {
       lines: prefillLines(scan, products, known),
     })
   } catch (error) {
-    return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Lecture impossible" }, { status: 502 })
+    return NextResponse.json({ ok: false, error: safeErrorMessage(error, "Lecture impossible") }, { status: 502 })
   }
 }

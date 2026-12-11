@@ -1,5 +1,13 @@
 import { put, list, del } from "@vercel/blob"
 import { retryBlobOperation } from "@/lib/retry"
+import { safeBlobPath } from "@/lib/appsec-paths"
+import { redactString, safeErrorSummary } from "@/lib/log-redaction"
+import {
+  type BlobAccessMode,
+  assertPrivateBlobConfigured,
+  isPrivateBlobConfigured,
+} from "@/lib/blob-access"
+import { resolveUploadToken } from "@/lib/private-blob"
 
 /**
  * Crée un "marqueur" de dossier dans Blob Storage
@@ -71,67 +79,86 @@ export function validateBlobConfig(): boolean {
 }
 
 /**
- * Upload un fichier vers Vercel Blob Storage
- * @param filename Nom du fichier
- * @param file Fichier à uploader (File ou Blob)
- * @param options Options d'upload (access, addRandomSuffix, pathPrefix)
- * @returns L'objet blob avec l'URL du fichier uploadé
- * @throws Error si le token est manquant ou si l'upload échoue
+ * Upload un fichier vers Vercel Blob Storage.
+ * `access: "private"` exige un store privé configuré (pas de cast silencieux vers public).
  */
 export async function uploadToBlob(
   filename: string,
   file: File | Blob,
   options?: {
-    access?: "public" | "private"
+    access?: BlobAccessMode
     addRandomSuffix?: boolean
     allowOverwrite?: boolean
     pathPrefix?: string // Préfixe pour organiser les fichiers (ex: "TRADING_PRIV/", "TRADING_ENT/")
   }
 ) {
-  // Valider la configuration
-  const token = process.env.BLOB_TRADING_READ_WRITE_TOKEN
+  const access: BlobAccessMode = options?.access ?? "public"
 
+  if (access === "private") {
+    assertPrivateBlobConfigured()
+  }
+
+  const token = resolveUploadToken(access)
   if (!token) {
     const errorMessage =
-      "Token Vercel Blob manquant. Configurez BLOB_TRADING_READ_WRITE_TOKEN dans votre .env"
+      access === "private"
+        ? "Token Blob privé manquant. Configurez BLOB_PRIVATE_READ_WRITE_TOKEN ou BLOB_TRADING_READ_WRITE_TOKEN (store privé)."
+        : "Token Vercel Blob manquant. Configurez BLOB_TRADING_READ_WRITE_TOKEN dans votre .env"
     console.error("❌", errorMessage)
     throw new Error(errorMessage)
   }
 
   try {
-    // Construire le chemin complet avec le préfixe si fourni
-    const fullPath = options?.pathPrefix 
-      ? `${options.pathPrefix.replace(/\/$/, "")}/${filename}` // Enlever le slash final s'il existe
-      : filename
+    // Nom fourni par le client : la clé reste sous le préfixe (pas de « .. », séparateurs ni caractères de contrôle)
+    const fullPath = safeBlobPath(options?.pathPrefix, filename)
 
-    // Utiliser retry pour les uploads Blob
-    const blob = await retryBlobOperation(
-      () => put(fullPath, file, {
-        access: (options?.access || "public") as "public",
-        token,
-        addRandomSuffix: options?.addRandomSuffix ?? true,
-        allowOverwrite: options?.allowOverwrite ?? false,
-      })
+    const blob = await retryBlobOperation(() =>
+      access === "private"
+        ? put(fullPath, file, {
+            access: "private",
+            token,
+            addRandomSuffix: options?.addRandomSuffix ?? true,
+            allowOverwrite: options?.allowOverwrite ?? false,
+          })
+        : put(fullPath, file, {
+            access: "public",
+            token,
+            addRandomSuffix: options?.addRandomSuffix ?? true,
+            allowOverwrite: options?.allowOverwrite ?? false,
+          }),
     )
 
     return blob
   } catch (error: any) {
-    console.error("❌ Erreur lors de l'upload vers Vercel Blob:", error)
-    
-    // Messages d'erreur plus spécifiques
-    if (error.message?.includes("token") || error.message?.includes("unauthorized")) {
+    console.error("Erreur lors de l'upload vers Vercel Blob:", safeErrorSummary(error))
+
+    if (access === "private" && !isPrivateBlobConfigured()) {
+      throw error
+    }
+
+    const summary = String(error?.message || "")
+    if (
+      access === "private" &&
+      (/access/i.test(summary) || /private/i.test(summary) || /store/i.test(summary))
+    ) {
+      throw new Error(
+        "Échec upload Blob privé : le store configuré n'accepte peut‑être que le public. " +
+          "Créez un Blob store Private et renseignez BLOB_PRIVATE_READ_WRITE_TOKEN. " +
+          "Aucun fallback vers access public n'est effectué.",
+      )
+    }
+
+    if (summary.includes("token") || summary.includes("unauthorized")) {
       throw new Error(
         "Token Vercel Blob invalide ou expiré. Vérifiez votre configuration dans .env"
       )
     }
-    
-    if (error.message?.includes("size") || error.message?.includes("too large")) {
+
+    if (summary.includes("size") || summary.includes("too large")) {
       throw new Error("Le fichier est trop volumineux pour Vercel Blob")
     }
 
-    throw new Error(
-      error.message || "Erreur lors de l'upload vers Vercel Blob"
-    )
+    throw new Error(summary || "Erreur lors de l'upload vers Vercel Blob")
   }
 }
 
@@ -312,7 +339,6 @@ export async function deleteFolderMarker(folderPath: string): Promise<void> {
     
     // Si le marqueur a été trouvé, le supprimer
     if (markerBlob) {
-      console.log(`   URL du marqueur: ${markerBlob.url}`)
       console.log(`   Pathname du marqueur: ${markerBlob.pathname}`)
       console.log(`   Suppression du marqueur...`)
       
@@ -442,17 +468,23 @@ export async function deleteFromBlob(url: string) {
   }
 
   try {
-    console.log(`🗑️  Tentative de suppression du fichier: ${url}`)
+    let pathnameHint = "blob"
+    try {
+      pathnameHint = new URL(url).pathname.replace(/^\//, "") || "blob"
+    } catch {
+      pathnameHint = "blob"
+    }
+    console.log(`Tentative de suppression Blob: ${redactString(pathnameHint)}`)
     
     let deleted = false
 
     // Essayer d'abord avec le SDK del() qui est plus fiable
     try {
       await del([url], { token })
-      console.log(`✓ Suppression effectuée via SDK del()`)
+      console.log(`Suppression effectuee via SDK del()`)
       deleted = true
     } catch (delError: any) {
-      console.warn(`⚠️  Erreur lors de la suppression via SDK del():`, delError.message)
+      console.warn(`Erreur lors de la suppression via SDK del():`, safeErrorSummary(delError))
       // Continuer avec l'API REST
     }
 
@@ -464,7 +496,7 @@ export async function deleteFromBlob(url: string) {
         const urlObj = new URL(url)
         const pathname = urlObj.pathname.substring(1) // Enlever le slash initial
 
-        console.log(`   Tentative de suppression via API REST avec pathname: ${pathname}`)
+        console.log(`Tentative de suppression via API REST: ${redactString(pathname)}`)
         
         const response = await retryBlobOperation(
           () => fetch(`https://blob.vercel-storage.com/${pathname}`, {

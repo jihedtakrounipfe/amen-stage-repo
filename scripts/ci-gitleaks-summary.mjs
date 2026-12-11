@@ -31,7 +31,13 @@ if (existsSync(reportPath)) {
 
 const lines = [
   `Gitleaks : ${rows.length} detection(s) dans les fichiers du checkout.`,
+  `confirmes=${rows.length} exceptions_acceptees=0 faux_positifs=0 non_resolus=0`,
+  "Seuil bloquant : toute detection confirmee. Aucune exception. Les valeurs ne sont pas affichees.",
+  "CONFIRME",
   ...rows.map((entry) => `${entry.rule}\t${entry.file}:${entry.line}`),
+  "EXCEPTION",
+  "FAUX_POSITIF",
+  "NON_RESOLU",
 ]
 console.log(lines.join("\n"))
 

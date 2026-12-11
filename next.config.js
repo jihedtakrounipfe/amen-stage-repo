@@ -1,4 +1,5 @@
 const createNextIntlPlugin = require('next-intl/plugin')
+const { securityHeaderRules } = require('./lib/security-headers')
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
 function isSearchIndexingEnabled() {
@@ -59,29 +60,34 @@ const staticAssetCacheHeaders = [
   },
 ]
 
+// HSTS seulement derriere HTTPS : production Vercel, ou SECURITY_HSTS=true
+// pour un autre hebergement HTTPS. Jamais sur le conteneur HTTP local.
+function isHstsEnabled() {
+  if (process.env.SECURITY_HSTS === 'false') return false
+  if (process.env.SECURITY_HSTS === 'true') return true
+  return process.env.VERCEL_ENV === 'production'
+}
+
+function securityRules() {
+  const prefix = isSearchIndexingEnabled()
+    ? []
+    : [['X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet, noimageindex']]
+  return securityHeaderRules({
+    hsts: isHstsEnabled(),
+    production: process.env.NODE_ENV === 'production',
+    prefix,
+  })
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Keep default build id behavior (Next falls back to nanoid).
   // Standalone is used only by the engineering Docker build.
   // A normal next build, including Vercel, leaves this unset.
   ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" } : {}),
+  poweredByHeader: false,
   async headers() {
-    if (isSearchIndexingEnabled()) {
-      return staticAssetCacheHeaders
-    }
-
-    return [
-      ...staticAssetCacheHeaders,
-      {
-        source: '/:path*',
-        headers: [
-          {
-            key: 'X-Robots-Tag',
-            value: 'noindex, nofollow, noarchive, nosnippet, noimageindex',
-          },
-        ],
-      },
-    ]
+    return [...staticAssetCacheHeaders, ...securityRules()]
   },
   images: {
     remotePatterns: [

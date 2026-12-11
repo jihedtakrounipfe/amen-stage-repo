@@ -1,5 +1,6 @@
 import { put } from "@vercel/blob"
 import { prisma } from "@/lib/prisma"
+import { isInlineSafeType } from "@/lib/document-download-access"
 
 /** Pièces photographiées sur le terrain, à vérifier ensuite par l'administration. */
 export const PARTY_DOC_KINDS = [
@@ -41,7 +42,7 @@ export async function savePartyPhotos(
   const folder = owner.customerId ? `OPS_KYC/clients/${owner.customerId}` : `OPS_KYC/fournisseurs/${owner.supplierId}`
   let saved = 0
   for (const { kind, file } of files.slice(0, 12)) {
-    if (!file.type.startsWith("image/") && file.type !== "application/pdf") throw new Error("Seules les photos et les PDF sont acceptés")
+    if (!isInlineSafeType(file.type)) throw new Error("Seules les photos et les PDF sont acceptés")
     if (file.size > MAX_PHOTO_BYTES) throw new Error("Photo trop lourde (5 Mo maximum)")
     const extension = file.type === "application/pdf" ? "pdf" : file.type === "image/png" ? "png" : "jpg"
     const blob = await put(`${folder}/${kind.toLowerCase()}.${extension}`, file, {

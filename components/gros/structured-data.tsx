@@ -1,6 +1,7 @@
 import { AMEN_EMAIL, AMEN_FACEBOOK, AMEN_PHONE_TEL } from "@/lib/amen-contact"
 import { AMEN_SHOP_NAME, GROS_SITE_URL } from "@/lib/amen-gros"
 import { getShopCatalog } from "@/lib/shop-catalog-server"
+import { serializeJsonLd } from "@/lib/appsec-output"
 
 export async function ShopStructuredData() {
   const { categories } = await getShopCatalog()
@@ -40,6 +41,6 @@ export async function ShopStructuredData() {
   }
 
   return (
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
   )
 }

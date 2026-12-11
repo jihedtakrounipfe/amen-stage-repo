@@ -2,7 +2,10 @@ import { NextResponse } from "next/server"
 import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/prisma"
 import { getShopCatalog } from "@/lib/shop-catalog-server"
-import { getTurnstileSecretKey } from "@/lib/turnstile-config"
+import { getTurnstileSecretKey, TURNSTILE_TEST_SECRET_KEY } from "@/lib/turnstile-config"
+import { turnstileSecretFor } from "@/lib/api-authz-input"
+import { checkRateLimit } from "@/lib/rate-limit"
+import { clientIp } from "@/lib/login-throttle"
 
 export const runtime = "nodejs"
 
@@ -36,6 +39,9 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ ok: false, error: "INVALID_JSON" }, { status: 400 })
   }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return NextResponse.json({ ok: false, error: "INVALID_JSON" }, { status: 400 })
+  }
 
   const productId = String(payload.productId || "").trim()
   const author = String(payload.author || "").trim()
@@ -57,8 +63,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "TOO_LONG" }, { status: 400 })
   }
 
+  const limit = checkRateLimit({
+    userId: clientIp(req) || "inconnu",
+    operation: "shop-review",
+    maxRequests: 5,
+    windowMs: 10 * 60_000,
+  })
+  if (!limit.allowed) {
+    return NextResponse.json({ ok: false, error: "RATE_LIMITED" }, { status: 429 })
+  }
+
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || ""
-  const secret = getTurnstileSecretKey(host)
+  const secret = turnstileSecretFor({
+    host,
+    nodeEnv: process.env.NODE_ENV,
+    configured: getTurnstileSecretKey(null),
+    localTestSecret: TURNSTILE_TEST_SECRET_KEY,
+  })
   if (secret) {
     if (!turnstileToken) {
       return NextResponse.json({ ok: false, error: "CAPTCHA_REQUIRED" }, { status: 400 })

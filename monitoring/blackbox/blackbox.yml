@@ -1,0 +1,48 @@
+# Modules de sonde blackbox_exporter.
+# L'application est sondee via host.docker.internal (port publie 127.0.0.1:3000 de Docker Desktop) :
+# aucun changement de code ni de reseau sur le conteneur applicatif.
+modules:
+  # /api/health : 200 + corps JSON {"status":"ok"} obligatoire.
+  http_health:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      follow_redirects: false
+      preferred_ip_protocol: ip4
+      fail_if_body_not_matches_regexp:
+        - '"status"\s*:\s*"ok"'
+      fail_if_ssl: false
+
+  # Page d'accueil : le middleware route par en-tete Host. Avec Host=127.0.0.1:3000, "/" repond 307 vers /amen.
+  # On n'utilise pas follow_redirects (la Location absolue 127.0.0.1 pointerait vers le conteneur de sonde).
+  http_home_redirect:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      headers:
+        Host: 127.0.0.1:3000
+      valid_status_codes: [200, 301, 302, 307, 308]
+      follow_redirects: false
+      preferred_ip_protocol: ip4
+
+  # Page d'accueil rendue (/amen) : 200 attendu, mesure la latence de rendu reelle.
+  http_home_page:
+    prober: http
+    timeout: 10s
+    http:
+      method: GET
+      headers:
+        Host: 127.0.0.1:3000
+      valid_status_codes: [200]
+      follow_redirects: false
+      preferred_ip_protocol: ip4
+
+  # MySQL : simple ouverture TCP (aucun utilisateur DB cree pour la surveillance).
+  tcp_connect:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4

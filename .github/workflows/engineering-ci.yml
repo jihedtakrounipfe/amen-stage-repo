@@ -1,6 +1,21 @@
-# Verification de la branche d'ingenierie. Aucun deploiement.
-# Declenche seulement pour fyp-devops. Le jeton n'a que contents: read,
-# donc toutes les autres permissions GitHub sont none.
+# Verification de la branche d'ingenierie.
+# Les jobs verify, analyse et sbom ne deploient pas.
+# Le job deliver publie l'image sur GHCR seulement apres leur succes,
+# et seulement sur un push de fyp-devops. Les sites publics restent sur Vercel.
+# Declenche pour fyp-devops. Jeton global : contents: read.
+# Le job sbom peut deposer un artefact. Le job deliver a packages: write.
+# Aucun secret de production, aucun deploiement SSH, aucun appel Vercel.
+# Politique : secret detecte = echec ; Semgrep ERROR = echec ;
+# dependance critique confirmee = echec ; Trivy critique confirme = echec.
+# Les severites elevees restent visibles et ne sont pas ignorees.
+# Quatre classes, dans chaque synthese : confirmes, exceptions acceptees,
+# faux positifs, non resolus. Aucune exception generale.
+# Exception unique : CVE-2026-137199, cross-spawn 7.0.6 embarque par npm
+# dans node:22.23.5 (digest sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb,
+# image du 2026-11-24). Aucune image Node 22 officielle ne le corrige au 2026-12-03.
+# Revue le 2027-03-03, apres quoi ce CVE redevient bloquant. Aucun autre CVE n'est ignore.
+# Trivy 0.77.0 n'inspecte pas Compose. Checkov 3.4.14 et 3.3.29 n'exposent
+# plus de framework docker_compose. KICS 2.2.1 lit les deux fichiers Compose.
 # Le guide de lecture des echecs est docs/ENGINEERING-CI.md.
 
 name: Ingenierie
@@ -93,6 +108,21 @@ jobs:
             exit 1
           fi
 
+      - name: Scanner l'index Git avec Gitleaks
+        id: secrets-staged
+        if: ${{ !cancelled() && steps.gitleaks-bin.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          report="${RUNNER_TEMP}/gitleaks-staged.json"
+          status=0
+          gitleaks protect --staged --redact --no-banner --config .gitleaks.toml --report-format json --report-path "$report" || status=$?
+          summary=0
+          node scripts/ci-gitleaks-summary.mjs "$report" || summary=$?
+          rm -f "$report"
+          if [ "$status" -ne 0 ] || [ "$summary" -ne 0 ]; then
+            exit 1
+          fi
+
       - name: Installer les dependances du lockfile
         id: install
         if: ${{ !cancelled() && steps.node.outcome == 'success' }}
@@ -146,6 +176,7 @@ jobs:
           report "Branche" "${{ steps.garde.outcome }}"
           report "Sources" "${{ steps.source.outcome }}"
           report "Gitleaks" "${{ steps.secrets.outcome }}"
+          report "Gitleaks index" "${{ steps.secrets-staged.outcome }}"
           report "Node" "${{ steps.node.outcome }}"
           report "Installation" "${{ steps.install.outcome }}"
           report "Audit" "${{ steps.audit.outcome }}"
@@ -157,3 +188,267 @@ jobs:
             echo "::error::Au moins un controle requis a echoue."
             exit 1
           fi
+
+  analyse:
+    name: Analyse statique et images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Verifier la branche
+        id: garde
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_NAME}" = "main" ] || [ "${GITHUB_REF_NAME}" = "master" ] || [ "${GITHUB_BASE_REF}" = "main" ] || [ "${GITHUB_BASE_REF}" = "master" ]; then
+            echo "::error::Ce workflow ne couvre pas la branche de production."
+            exit 1
+          fi
+          if [ "${GITHUB_REF_NAME}" != "fyp-devops" ] && [ "${GITHUB_BASE_REF}" != "fyp-devops" ]; then
+            echo "::error::Seule la branche fyp-devops est acceptee."
+            exit 1
+          fi
+
+      - name: Recuperer le code
+        id: source
+        if: ${{ !cancelled() && steps.garde.outcome == 'success' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Installer Node.js 22
+        id: node
+        if: ${{ !cancelled() && steps.garde.outcome == 'success' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Semgrep
+        id: semgrep
+        if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.node.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          report="${RUNNER_TEMP}/semgrep.json"
+          docker run --rm \
+            --entrypoint semgrep \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            -v "$RUNNER_TEMP:/out" \
+            -w /src \
+            semgrep/semgrep:1.188.0 \
+            scan \
+            --config p/owasp-top-ten \
+            --config p/javascript \
+            --config p/typescript \
+            --config /src/.semgrep \
+            --metrics=off \
+            --disable-version-check \
+            --exclude node_modules \
+            --exclude .next \
+            --exclude data \
+            --exclude archives \
+            --exclude .env \
+            --exclude .env.docker \
+            --exclude .env.local \
+            --json \
+            --output /out/semgrep.json \
+            /src
+          node scripts/ci-semgrep-summary.mjs "$report"
+          rm -f "$report"
+
+      - name: OSV-Scanner
+        id: osv
+        if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.node.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          report="${RUNNER_TEMP}/osv.json"
+          set +e
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            ghcr.io/google/osv-scanner:v2.7.1 \
+            scan source -L /src/package-lock.json --format json --verbosity error > "$report"
+          status=$?
+          set -e
+          if [ ! -s "$report" ]; then
+            echo "::error::OSV-Scanner n'a pas produit de rapport."
+            exit "$status"
+          fi
+          node scripts/ci-osv-summary.mjs "$report"
+          rm -f "$report"
+
+      - name: Hadolint
+        id: hadolint
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          docker run --rm -i --entrypoint /bin/hadolint hadolint/hadolint:v2.15.1 --failure-threshold error - < Dockerfile
+
+      - name: Trivy configuration
+        id: trivy-config
+        if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.node.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          report="${RUNNER_TEMP}/trivy-config.json"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work:ro" \
+            aquasec/trivy:0.77.0 \
+            config --quiet --severity HIGH,CRITICAL --format json \
+            --skip-dirs node_modules --skip-dirs .next --skip-dirs data --skip-dirs archives \
+            /work > "$report"
+          node scripts/ci-trivy-summary.mjs "$report" "Trivy configuration"
+          rm -f "$report"
+
+      # CVE-2026-137199 seulement, jusqu'au 2027-03-03, et seulement pour le
+      # cross-spawn embarque par npm. La synthese laisse les autres critiques bloquants.
+      - name: Trivy image de base
+        id: trivy-image
+        if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.node.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          report="${RUNNER_TEMP}/trivy-image.json"
+          docker run --rm \
+            aquasec/trivy:0.77.0 \
+            image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format json \
+            node:22-bookworm-slim > "$report"
+          node scripts/ci-trivy-summary.mjs "$report" "Trivy image de base"
+          rm -f "$report"
+
+      # Image locale de l'analyse. Aucun push, aucun remplacement d'un conteneur deja lance.
+      # Meme relance que le build Next.js : next/font peut rater le premier appel a Google Fonts.
+      - name: Construire l'image applicative
+        id: image-build
+        if: ${{ !cancelled() && steps.source.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          if docker build -t tradingcampany-engineering-app:scan .; then
+            exit 0
+          fi
+          echo "Premier build interrompu, notamment si next/font n'a pas pu joindre Google Fonts. Nouvelle tentative."
+          docker build -t tradingcampany-engineering-app:scan .
+
+      - name: Trivy image construite
+        id: trivy-built
+        if: ${{ !cancelled() && steps.image-build.outcome == 'success' && steps.node.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          report="${RUNNER_TEMP}/trivy-built.json"
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.77.0 \
+            image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format json \
+            tradingcampany-engineering-app:scan > "$report"
+          node scripts/ci-trivy-summary.mjs "$report" "Trivy image construite"
+          rm -f "$report"
+
+      # Trivy 0.77 et Checkov 3.4 n'inspectent pas Compose. KICS 2.2.1 le fait.
+      # Secrets desactives : le rapport ne doit pas reprendre de valeurs.
+      # Le fichier HTTP garde son reseau, son port et son tmpfs.
+      - name: KICS Compose
+        id: compose
+        if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.node.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          report="${RUNNER_TEMP}/kics.json"
+          rm -f "$report"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            -v "$RUNNER_TEMP:/out" \
+            checkmarx/kics:v2.2.1-alpine \
+            scan \
+            --silent \
+            -t DockerCompose \
+            -p /src/docker-compose.yml \
+            -p /src/http-security/mysql-compose.yml \
+            --disable-secrets \
+            --ignore-on-exit results \
+            -o /out \
+            --output-name kics \
+            --report-formats json
+          if [ ! -s "$report" ]; then
+            echo "::error::KICS n'a pas produit de rapport."
+            exit 1
+          fi
+          node scripts/ci-compose-summary.mjs "$report"
+          rm -f "$report"
+
+  sbom:
+    name: Nomenclature CycloneDX
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Verifier la branche
+        id: garde
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_NAME}" = "main" ] || [ "${GITHUB_REF_NAME}" = "master" ] || [ "${GITHUB_BASE_REF}" = "main" ] || [ "${GITHUB_BASE_REF}" = "master" ]; then
+            echo "::error::Ce workflow ne couvre pas la branche de production."
+            exit 1
+          fi
+          if [ "${GITHUB_REF_NAME}" != "fyp-devops" ] && [ "${GITHUB_BASE_REF}" != "fyp-devops" ]; then
+            echo "::error::Seule la branche fyp-devops est acceptee."
+            exit 1
+          fi
+
+      - name: Recuperer le code
+        if: ${{ !cancelled() && steps.garde.outcome == 'success' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Generer le SBOM
+        id: generate
+        if: ${{ !cancelled() && steps.garde.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            anchore/syft:v1.57.2 \
+            scan file:/src/package-lock.json -o cyclonedx-json > sbom.cdx.json
+          node -e "const s=require('./sbom.cdx.json'); if(!Array.isArray(s.components)) process.exit(1); console.log('composants='+s.components.length)"
+
+      - name: Publier l'artefact
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 14
+
+  deliver:
+    name: Publication GHCR
+    needs: [verify, analyse, sbom]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/fyp-devops' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Connexion a GHCR
+        uses: docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121 # v4.1.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construire et publier l'image
+        env:
+          IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/tradingcampany-engineering-app
+        run: |
+          set -euo pipefail
+          image="$(printf '%s' "$IMAGE_NAME" | tr '[:upper:]' '[:lower:]')"
+          if ! docker build -f Dockerfile -t "${image}:${GITHUB_SHA}" -t "${image}:fyp-devops" .; then
+            echo "Premier build interrompu, notamment si next/font n'a pas pu joindre Google Fonts. Nouvelle tentative."
+            docker build -f Dockerfile -t "${image}:${GITHUB_SHA}" -t "${image}:fyp-devops" .
+          fi
+          docker push "${image}:${GITHUB_SHA}"
+          docker push "${image}:fyp-devops"

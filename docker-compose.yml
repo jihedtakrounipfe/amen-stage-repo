@@ -10,12 +10,20 @@ services:
       - engineering_mysql_data:/var/lib/mysql
     ports:
       - "127.0.0.1:3307:3306"
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD-SHELL", "umask 077; cnf=$$(mktemp); trap 'rm -f \"$$cnf\"' EXIT; printf '%s\n' '[client]' 'protocol=tcp' 'host=127.0.0.1' \"user=$$MYSQL_USER\" \"password=$$MYSQL_PASSWORD\" \"database=$$MYSQL_DATABASE\" > \"$$cnf\"; mysql --defaults-extra-file=\"$$cnf\" -N -e 'SELECT 1' >/dev/null"]
       interval: 5s
       timeout: 5s
       retries: 30
       start_period: 40s
+    # Pas de cap_drop : l'image officielle a besoin de CHOWN et SETUID
+    # pour passer de root a l'utilisateur mysql. Ports, volume et
+    # identifiants inchanges. Ces limites ne modifient pas le conteneur deja lance.
+    mem_limit: 2g
+    cpus: "2.0"
+    pids_limit: 512
 
   app:
     build:
@@ -50,6 +58,8 @@ services:
       ENABLE_DEV_PROTECTION: "false"
       ENABLE_SEARCH_INDEXING: "false"
       DISABLE_SEARCH_INDEXING: "true"
+      # HTTP local uniquement : ne jamais forcer HSTS sur 127.0.0.1.
+      SECURITY_HSTS: "false"
       FCR_DOMAIN: fcr.localhost
       SHOP_DOMAIN: shop.localhost
       CARS_DOMAIN: cars.localhost
@@ -65,6 +75,21 @@ services:
       NEXT_PUBLIC_TRADING_PUBLIC_URL: http://127.0.0.1:3000/trading
     ports:
       - "127.0.0.1:3000:3000"
+    # Aligné sur USER 1001 du Dockerfile (nextjs). Ne recrée pas le live.
+    user: "1001:1001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777,uid=1001,gid=1001
+      - /app/.next/cache:size=128m,mode=1777,uid=1001,gid=1001
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Plafond de ressources pour le service applicatif. Ports et variables inchanges.
+    # Aucun volume secret ni socket Docker : secrets via env_file seulement.
+    mem_limit: 2g
+    cpus: "2.0"
+    pids_limit: 512
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(async (r)=>{process.exit((r.status===200)&&(await r.json()).status==='ok'?0:1)}).catch(()=>process.exit(1))"]
       interval: 15s

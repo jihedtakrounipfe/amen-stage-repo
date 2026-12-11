@@ -2,25 +2,29 @@
  * Système de rate limiting pour les uploads et autres opérations
  * Utilise un Map en mémoire pour stocker les compteurs (peut être remplacé par Redis en production)
  */
+import { logSecurityEvent } from "./security-events"
 
 interface RateLimitEntry {
   count: number
   resetAt: number
+  notified?: boolean
 }
 
 // Map pour stocker les compteurs (userId -> entry)
 const rateLimitStore = new Map<string, RateLimitEntry>()
+export const RATE_LIMIT_MAX_KEYS = 10_000
 
 // Nettoyer les entrées expirées toutes les 5 minutes
 if (typeof setInterval !== "undefined") {
-  setInterval(() => {
+  const timer = setInterval(() => {
     const now = Date.now()
     for (const [key, entry] of rateLimitStore.entries()) {
       if (entry.resetAt < now) {
         rateLimitStore.delete(key)
       }
     }
-  }, 5 * 60 * 1000) // 5 minutes
+  }, 5 * 60 * 1000) as unknown as { unref?: () => void }
+  timer?.unref?.()
 }
 
 export interface RateLimitOptions {
@@ -28,6 +32,7 @@ export interface RateLimitOptions {
   windowMs: number // Fenêtre de temps en millisecondes
   userId: string // ID de l'utilisateur
   operation: string // Type d'opération (ex: "upload", "download")
+  route?: string // Chemin journalisé en cas de dépassement
 }
 
 export interface RateLimitResult {
@@ -55,7 +60,13 @@ export function checkRateLimit(options: RateLimitOptions): RateLimitResult {
       count: 1,
       resetAt: now + windowMs,
     }
+    rateLimitStore.delete(key)
     rateLimitStore.set(key, newEntry)
+    while (rateLimitStore.size > RATE_LIMIT_MAX_KEYS) {
+      const oldest = rateLimitStore.keys().next().value
+      if (oldest === undefined) break
+      rateLimitStore.delete(oldest)
+    }
     return {
       allowed: true,
       remaining: maxRequests - 1,
@@ -66,6 +77,20 @@ export function checkRateLimit(options: RateLimitOptions): RateLimitResult {
   // Vérifier si la limite est atteinte
   if (entry.count >= maxRequests) {
     const secondsUntilReset = Math.ceil((entry.resetAt - now) / 1000)
+    // Un seul événement par fenêtre : les répétitions sont agrégées par la détection d'anomalies.
+    if (!entry.notified) {
+      entry.notified = true
+      logSecurityEvent({
+        event: "rate_limit.exceeded",
+        outcome: "blocked",
+        reason: operation,
+        userId,
+        count: entry.count,
+        threshold: maxRequests,
+        window_s: Math.round(windowMs / 1000),
+        route: options.route,
+      })
+    }
     return {
       allowed: false,
       remaining: 0,
@@ -107,4 +132,6 @@ export function resetRateLimit(userId: string, operation: string): void {
   rateLimitStore.delete(key)
 }
 
-
+export function rateLimitStoreSize(): number {
+  return rateLimitStore.size
+}

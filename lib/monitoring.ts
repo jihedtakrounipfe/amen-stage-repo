@@ -1,12 +1,23 @@
 /**
  * Système de monitoring et métriques pour les opérations critiques
  */
+import { isSensitiveKey, redactString, REDACTED } from "./log-redaction"
 
 interface Metric {
   name: string
   value: number
   timestamp: number
   tags?: Record<string, string>
+}
+
+/** Les tags peuvent recevoir des messages d'erreur : clés et motifs sensibles masqués, valeurs bornées. */
+function safeTags(tags?: Record<string, string>): Record<string, string> | undefined {
+  if (!tags) return undefined
+  const out: Record<string, string> = {}
+  for (const [key, value] of Object.entries(tags).slice(0, 20)) {
+    out[key.slice(0, 64)] = isSensitiveKey(key) ? REDACTED : redactString(String(value ?? "")).slice(0, 120)
+  }
+  return out
 }
 
 // Stockage en mémoire des métriques (peut être remplacé par un service externe)
@@ -25,7 +36,7 @@ export function recordMetric(
     name,
     value,
     timestamp: Date.now(),
-    tags,
+    tags: safeTags(tags),
   })
 
   // Limiter le nombre de métriques en mémoire
@@ -125,7 +136,8 @@ export function cleanOldMetrics(maxAge: number = 24 * 60 * 60 * 1000): void {
 
 // Nettoyer les métriques anciennes toutes les heures
 if (typeof setInterval !== "undefined") {
-  setInterval(() => cleanOldMetrics(), 60 * 60 * 1000)
+  const timer = setInterval(() => cleanOldMetrics(), 60 * 60 * 1000) as unknown as { unref?: () => void }
+  timer?.unref?.()
 }
 
 

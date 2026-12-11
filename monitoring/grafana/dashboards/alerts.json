@@ -1,0 +1,89 @@
+{
+  "uid": "tc-alerts",
+  "title": "Trading Company - Alertes actives",
+  "description": "Alertes Prometheus et du ruler Loki (series ALERTS ecrites par remote_write) + etat d'Alertmanager. UI complete : http://127.0.0.1:9093",
+  "tags": ["tradingcampany", "alertes"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "templating": { "list": [] },
+  "annotations": { "list": [] },
+  "links": [
+    { "title": "Alertmanager (local)", "type": "link", "url": "http://127.0.0.1:9093", "targetBlank": true },
+    { "title": "Regles Prometheus", "type": "link", "url": "http://127.0.0.1:9090/rules", "targetBlank": true }
+  ],
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Alertes en cours (hors Watchdog)",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "count(ALERTS{alertstate=\"firing\", alertname!=\"Watchdog\"}) or vector(0)", "instant": true } ],
+      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 1 } ] } } },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 2, "type": "stat", "title": "Critiques",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "count(ALERTS{alertstate=\"firing\", severity=\"critical\"}) or vector(0)", "instant": true } ],
+      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] } } },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 3, "type": "stat", "title": "Securite (ruler Loki)",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "count(ALERTS{alertstate=\"firing\", category=\"security\"}) or vector(0)", "instant": true } ],
+      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] } } },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 4, "type": "stat", "title": "Alertmanager : actives / supprimees",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "sum by (state) (alertmanager_alerts)", "legendFormat": "{{state}}", "instant": true } ],
+      "options": { "colorMode": "value", "textMode": "value_and_name", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 5, "type": "table", "title": "Alertes firing / pending",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 5 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "ALERTS{alertstate=~\"firing|pending\"}", "instant": true, "format": "table" } ],
+      "transformations": [
+        { "id": "organize", "options": {
+          "excludeByName": { "Time": true, "Value": true, "__name__": true, "environment": true, "monitor": true },
+          "indexByName": { "alertname": 0, "alertstate": 1, "severity": 2, "category": 3, "service": 4, "event": 5, "job": 6, "instance": 7 }
+        } }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "severity" }, "properties": [
+            { "id": "mappings", "value": [ { "type": "value", "options": { "critical": { "color": "red" }, "warning": { "color": "orange" }, "info": { "color": "blue" }, "none": { "color": "text" } } } ] },
+            { "id": "custom.cellOptions", "value": { "type": "color-text" } }
+          ] }
+        ]
+      }
+    },
+    {
+      "id": 6, "type": "state-timeline", "title": "Historique des alertes firing",
+      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 15 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "max by (alertname) (ALERTS{alertstate=\"firing\", alertname!=\"Watchdog\"})", "legendFormat": "{{alertname}}" } ],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "red" } } }
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Notifications Alertmanager",
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 15 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(alertmanager_alerts_received_total[5m]))", "legendFormat": "alertes recues/s" },
+        { "refId": "B", "expr": "sum(rate(alertmanager_notifications_failed_total[5m]))", "legendFormat": "notifications en echec/s" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" } }
+    }
+  ]
+}

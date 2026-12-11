@@ -3,8 +3,10 @@
 import { prisma } from "@/lib/prisma"
 import { getSessionUser, assertPermission } from "@/lib/rbac"
 import { revalidatePath } from "next/cache"
+import { headers } from "next/headers"
 import { randomBytes } from "crypto"
 import bcrypt from "bcryptjs"
+import { forwardedClientIp, guardedLogin, LOGIN_LOCKED_MESSAGE, scopedThrottleKeys } from "@/lib/appsec-login-guard"
 
 /**
  * Génère un token public sécurisé
@@ -139,40 +141,33 @@ export async function authenticateClientAndGenerateToken(
 
   try {
 
-    // Vérifier les credentials
-    const user = await prisma.user.findUnique({
-      where: { email: trimmedEmail },
+    const requestHeaders = await headers()
+    const ip = forwardedClientIp(requestHeaders.get("x-forwarded-for"), requestHeaders.get("x-real-ip"))
+    const attempt = await guardedLogin(scopedThrottleKeys("amen-client", trimmedEmail, ip), async () => {
+      const found = await prisma.user.findUnique({
+        where: { email: trimmedEmail },
+      })
+      const hashedPassword = typeof found?.password === "string" ? found.password.trim() : ""
+      if (!found || !hashedPassword) return null
+      try {
+        return (await bcrypt.compare(trimmedPassword, hashedPassword)) ? found : null
+      } catch (bcryptError: any) {
+        console.error("Bcrypt compare error:", bcryptError)
+        return null
+      }
     })
 
-    if (!user) {
+    if (attempt.status === "locked") {
+      return { error: LOGIN_LOCKED_MESSAGE }
+    }
+    if (attempt.status !== "ok") {
       return { error: "Email ou mot de passe incorrect" }
     }
+    const user = attempt.value
 
-    // Empêcher les admins et agents de se connecter comme clients
+    // Empêcher les admins et agents de se connecter comme clients (après le mot de passe : pas d'énumération des comptes staff)
     if (user.role === "ADMIN" || user.role === "AGENT") {
       return { error: "Les administrateurs doivent utiliser la page de connexion admin" }
-    }
-
-    if (!user.password || typeof user.password !== "string" || user.password.trim() === "") {
-      return { error: "Email ou mot de passe incorrect" }
-    }
-
-    // Vérifier que le mot de passe n'est pas null avant la comparaison
-    const hashedPassword = user.password.trim()
-    if (!hashedPassword) {
-      return { error: "Email ou mot de passe incorrect" }
-    }
-
-    let isPasswordValid = false
-    try {
-      isPasswordValid = await bcrypt.compare(trimmedPassword, hashedPassword)
-    } catch (bcryptError: any) {
-      console.error("Bcrypt compare error:", bcryptError)
-      return { error: "Erreur lors de la vérification du mot de passe" }
-    }
-
-    if (!isPasswordValid) {
-      return { error: "Email ou mot de passe incorrect" }
     }
 
     // Trouver une opération active pour ce client

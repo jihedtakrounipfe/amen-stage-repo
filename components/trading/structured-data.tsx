@@ -1,4 +1,5 @@
 import { TRADING_EMAIL, TRADING_PHONE_TEL } from "@/lib/trading-contact"
+import { serializeJsonLd } from "@/lib/appsec-output"
 
 export function TradingStructuredData() {
   const companyName = process.env.NEXT_PUBLIC_COMPANY_NAME || "Tritonis"
@@ -47,11 +48,11 @@ export function TradingStructuredData() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationSchema) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteSchema) }}
       />
     </>
   )

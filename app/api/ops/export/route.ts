@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { getOpsContext } from "@/lib/ops/context"
 import { monthKey } from "@/lib/ops/service"
 import { ledgerCsvRows, payslipCsvRows, toCsv } from "@/lib/ops/exports"
+import { isMonthKey } from "@/lib/api-authz-input"
 
 export async function GET(request: Request) {
   const session = await auth()
@@ -17,6 +18,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url)
   const kind = url.searchParams.get("kind") || "ledger"
   const month = url.searchParams.get("month") || monthKey()
+  if (!isMonthKey(month)) return NextResponse.json({ error: "Mois invalide (AAAA-MM)" }, { status: 400 })
   {
     const { audit } = await import("@/lib/ops/grants")
     await audit(ctx.userId, "EXPORT", kind, { mois: month })

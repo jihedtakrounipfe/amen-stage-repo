@@ -22,7 +22,6 @@ export const ALLOWED_MIME_TYPES = [
   "image/png",
   "image/gif",
   "image/webp",
-  "image/svg+xml",
   // Documents PDF
   "application/pdf",
   // Documents Microsoft Office
@@ -52,7 +51,6 @@ export const ALLOWED_FILE_EXTENSIONS = [
   ".png",
   ".gif",
   ".webp",
-  ".svg",
   ".pdf",
   ".doc",
   ".docx",

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { getOpsContext, type OpsContext } from "@/lib/ops/context"
 import { askBrain, canUseBrain, runBrainMission } from "@/lib/ops/brain"
+import { safeErrorMessage } from "@/lib/api-authz-input"
 
 // Une analyse complète peut prendre une à trois minutes.
 export const maxDuration = 300
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ ok: false, error: "Analyse inconnue" }, { status: 400 })
   } catch (error) {
-    return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Analyse impossible" }, { status: 502 })
+    console.error("ops brain: analyse en echec")
+    return NextResponse.json({ ok: false, error: safeErrorMessage(error, "Analyse impossible") }, { status: 502 })
   }
 }

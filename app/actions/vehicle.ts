@@ -9,6 +9,7 @@ import { createMultilingualText } from "@/lib/i18n"
 import { getSessionUser, assertPermission, can } from "@/lib/rbac"
 import { uploadToBlob, deleteFromBlob } from "@/lib/vercel-blob"
 import { optimizeVehicleImageFile } from "@/lib/optimize-image"
+import { checkMediaFile } from "@/lib/document-file-policy"
 import { PricingInfo, calculatePricing, validatePricingInfo, MediaItem, parseMediaItems, validateMediaItem, TechnicalInfo, validateTechnicalInfo, ensurePrimaryMedia, setVehicleShowPrices } from "@/lib/vehicle-helpers"
 
 async function assertVehicleMediaPermission(
@@ -79,7 +80,12 @@ export async function generateDescription(
   technicalInfo?: any,
   locale: string = 'fr'
 ) {
+  const user = await getSessionUser()
   try {
+    const keys = ["trading:vehicles:create", "trading:vehicles:update", "amen:vehicles:create", "amen:vehicles:update"]
+    if (!(await Promise.all(keys.map((key) => can(user.id, key)))).some(Boolean)) {
+      return { error: "Non autorisé" }
+    }
     const description = await generateVehicleDescription(
       brand,
       model,
@@ -514,6 +520,10 @@ export async function uploadVehicleMedia(formData: FormData) {
         return { success: false, error: "Type de fichier non autorisé. Formats acceptés : MP4, MOV" }
       }
     }
+    const media = await checkMediaFile(file, isImage ? "image" : "video", maxSize)
+    if ("error" in media) {
+      return { success: false, error: media.error }
+    }
 
     // Déterminer le business unit
     let businessUnit: BusinessUnit = BusinessUnit.TRADING
@@ -533,7 +543,7 @@ export async function uploadVehicleMedia(formData: FormData) {
     // Upload du fichier (images compressées en WebP)
     const timestamp = Date.now()
     let uploadFile: File = file
-    let fileName = `vehicle-${isVideo ? "video" : "image"}-${timestamp}.${file.name.split(".").pop() || (isVideo ? "mp4" : "jpg")}`
+    let fileName = `vehicle-${isVideo ? "video" : "image"}-${timestamp}.${media.extension}`
 
     if (isImage) {
       const { file: optimizedFile, meta } = await optimizeVehicleImageFile(file)

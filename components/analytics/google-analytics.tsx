@@ -7,9 +7,11 @@ interface GoogleAnalyticsProps {
 }
 
 export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
-  if (!measurementId || measurementId.trim() === '') {
+  // Identifiant injecté dans un script inline : format GA4 strict uniquement.
+  if (!measurementId || !/^G-[A-Z0-9]{4,20}$/.test(measurementId.trim())) {
     return null
   }
+  measurementId = measurementId.trim()
 
   return (
     <>

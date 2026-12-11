@@ -15,11 +15,11 @@ export function isLocalHostname(hostname?: string | null): boolean {
 }
 
 export function getTurnstileSiteKey(hostname?: string | null): string | undefined {
-  if (isLocalHostname(hostname)) return TURNSTILE_TEST_SITE_KEY
+  if (isLocalHostname(hostname) && process.env.NODE_ENV !== "production") return TURNSTILE_TEST_SITE_KEY
   return process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined
 }
 
 export function getTurnstileSecretKey(hostname?: string | null): string | undefined {
-  if (isLocalHostname(hostname)) return TURNSTILE_TEST_SECRET_KEY
+  if (isLocalHostname(hostname) && process.env.NODE_ENV !== "production") return TURNSTILE_TEST_SECRET_KEY
   return process.env.TURNSTILE_SECRET_KEY || undefined
 }

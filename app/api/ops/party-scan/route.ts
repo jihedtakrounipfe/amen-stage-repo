@@ -3,6 +3,7 @@ import { getOpsContext, type OpsContext } from "@/lib/ops/context"
 import { prisma } from "@/lib/prisma"
 import { MAX_PHOTO_BYTES } from "@/lib/ops/party-docs"
 import { scanPartyDocument, scanToForm } from "@/lib/ops/party-scan"
+import { safeErrorMessage } from "@/lib/api-authz-input"
 
 export const maxDuration = 60
 
@@ -63,6 +64,6 @@ export async function POST(request: Request) {
     const { scan, engine } = await scanPartyDocument(bytes, mediaType)
     return NextResponse.json({ ok: true, engine, scan, values: scanToForm(scan, target) })
   } catch (error) {
-    return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Lecture impossible" }, { status: 502 })
+    return NextResponse.json({ ok: false, error: safeErrorMessage(error, "Lecture impossible") }, { status: 502 })
   }
 }

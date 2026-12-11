@@ -10,6 +10,7 @@ import { WorkflowStep } from "@/lib/prisma-enums"
 // On utilise un type local pour l'instant
 type TransitType = "INSPECTION" | "COMPLIANCE" | "STORAGE" | "OTHER"
 import { uploadToBlob, deleteFromBlob } from "@/lib/vercel-blob"
+import { checkMediaFile, rejectUnsafeUpload } from "@/lib/document-file-policy"
 import { calculatePaymentSchedule } from "@/lib/workflow-engine"
 import { triggerWorkflowNotifications } from "@/lib/notification-engine"
 import { NotificationTrigger } from "@prisma/client"
@@ -249,9 +250,14 @@ export async function addWorkflowDocument(
       `${workflow.sale.businessUnit.toLowerCase()}:ventes:update`
     )
 
-    // Upload vers TRADING_ENT/workflows/
+    const unsafe = await rejectUnsafeUpload(data.file)
+    if (unsafe) {
+      return { error: unsafe }
+    }
+
+    // Upload vers TRADING_ENT/workflows/ (extension déjà en liste blanche via rejectUnsafeUpload)
     const timestamp = Date.now()
-    const fileExtension = data.file.name.split('.').pop() || 'pdf'
+    const fileExtension = (data.file.name.split('.').pop() || 'pdf').toLowerCase()
     const fileName = `workflow-doc-${timestamp}.${fileExtension}`
     const blobPathPrefix = "TRADING_ENT/workflows"
 
@@ -386,6 +392,7 @@ export async function updateWorkflowIssue(
 }
 
 export async function getWorkflowTimeline(workflowId: string) {
+  const user = await getSessionUser()
   try {
     const workflow = await prisma.saleWorkflow.findUnique({
       where: { id: workflowId },
@@ -404,6 +411,8 @@ export async function getWorkflowTimeline(workflowId: string) {
     if (!workflow) {
       return { error: "Workflow introuvable" }
     }
+
+    await assertPermission(user.id, `${workflow.sale.businessUnit.toLowerCase()}:ventes:read`)
 
     return { success: true, workflow }
   } catch (error: any) {
@@ -824,6 +833,10 @@ export async function uploadWorkflowImage(formData: FormData) {
     if (!allowedTypes.includes(file.type)) {
       return { success: false, error: "Type de fichier non autorisé. Formats acceptés : JPG, PNG, WEBP" }
     }
+    const media = await checkMediaFile(file, "image", maxSize)
+    if ("error" in media) {
+      return { success: false, error: media.error }
+    }
 
     // Déterminer le business unit
     let businessUnit: BusinessUnit = BusinessUnit.TRADING
@@ -866,8 +879,7 @@ export async function uploadWorkflowImage(formData: FormData) {
 
     // Générer un nom de fichier unique basé sur le timestamp et le nom original
     const timestamp = Date.now()
-    const fileExtension = file.name.split('.').pop() || 'jpg'
-    const fileName = `workflow-${timestamp}.${fileExtension}`
+    const fileName = `workflow-${timestamp}.${media.extension}`
 
     // Upload vers TRADING_ENT/workflows/
     const blobPathPrefix = "TRADING_ENT/workflows"

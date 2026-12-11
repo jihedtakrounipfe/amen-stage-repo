@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto"
 import { NextResponse } from "next/server"
+import { requireBearer } from "@/lib/bearer-secret"
 import { prisma } from "@/lib/prisma"
 import { parseAiAlerts } from "@/lib/ops/customer-alerts"
 
@@ -13,13 +13,7 @@ import { parseAiAlerts } from "@/lib/ops/customer-alerts"
  */
 
 function authorized(request: Request) {
-  const token = process.env.OPS_AGENTS_TOKEN
-  if (!token || token.length < 24) return false
-  const header = request.headers.get("authorization") || ""
-  const given = header.startsWith("Bearer ") ? header.slice(7) : ""
-  const a = Buffer.from(given)
-  const b = Buffer.from(token)
-  return a.length === b.length && timingSafeEqual(a, b)
+  return requireBearer(request.headers.get("authorization"), process.env.OPS_AGENTS_TOKEN) === "accepted"
 }
 
 const DAY = 86_400_000

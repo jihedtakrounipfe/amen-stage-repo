@@ -10,17 +10,28 @@ type CustomerJwt = {
   name: string
 }
 
-function secretKey() {
-  return process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "amen-shop-dev-secret"
+/** Secret HMAC des cookies client Amen Shop (AUTH_SECRET / NEXTAUTH_SECRET). Pas de fallback. */
+export function requireAmenShopCustomerSecret(): string {
+  const secret = (process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "").trim()
+  if (!secret) {
+    throw new Error(
+      "AUTH_SECRET ou NEXTAUTH_SECRET est requis pour signer les cookies client Amen Shop.",
+    )
+  }
+  return secret
 }
 
-function signPayload(payload: CustomerJwt & { exp: number }) {
+function secretKey() {
+  return requireAmenShopCustomerSecret()
+}
+
+export function signAmenShopCustomerToken(payload: CustomerJwt & { exp: number }) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url")
   const sig = createHmac("sha256", secretKey()).update(body).digest("base64url")
   return `${body}.${sig}`
 }
 
-function verifyPayload(token: string): CustomerJwt | null {
+export function verifyAmenShopCustomerToken(token: string): CustomerJwt | null {
   const [body, sig] = token.split(".")
   if (!body || !sig) return null
   const expected = createHmac("sha256", secretKey()).update(body).digest("base64url")
@@ -40,7 +51,7 @@ function verifyPayload(token: string): CustomerJwt | null {
 }
 
 export async function setAmenShopCustomerCookie(payload: CustomerJwt) {
-  const token = signPayload({ ...payload, exp: Date.now() + 1000 * 60 * 60 * 24 * 30 })
+  const token = signAmenShopCustomerToken({ ...payload, exp: Date.now() + 1000 * 60 * 60 * 24 * 30 })
   ;(await cookies()).set(AMEN_SHOP_CUSTOMER_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -57,7 +68,7 @@ export async function clearAmenShopCustomerCookie() {
 export async function getAmenShopCustomerSession() {
   const token = (await cookies()).get(AMEN_SHOP_CUSTOMER_COOKIE)?.value
   if (!token) return null
-  const payload = verifyPayload(token)
+  const payload = verifyAmenShopCustomerToken(token)
   if (!payload) return null
   return { id: payload.sub, email: payload.email, name: payload.name }
 }

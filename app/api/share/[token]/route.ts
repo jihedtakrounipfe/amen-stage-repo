@@ -1,5 +1,28 @@
 import { NextRequest, NextResponse } from "next/server"
-import { validateShareAccess, incrementShareDownloadCount, getDocumentShareByToken } from "@/app/actions/document-share"
+import {
+  getDocumentShareByToken,
+  shareUnlockBinding,
+  validateShareAccess,
+  verifyShareUnlockCookie,
+} from "@/app/actions/document-share"
+import {
+  passwordFromJsonBody,
+  safeShareFailure,
+  SHARE_UNLOCK_MAX_AGE_SECONDS,
+  shareUnlockCookieName,
+  shareUnlockToken,
+} from "@/lib/share-access"
+import { checkRateLimit } from "@/lib/rate-limit"
+import { clientIp } from "@/lib/login-throttle"
+import { logShareTokenFailure } from "@/lib/share-failure"
+import { logSecurityEvent, requestIp } from "@/lib/security-events"
+
+const SHARE_UNLOCK_ATTEMPTS = 10
+const SHARE_UNLOCK_WINDOW_MS = 15 * 60_000
+
+function shareSecret() {
+  return process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET ?? ""
+}
 
 export async function POST(
   request: NextRequest,
@@ -7,36 +30,66 @@ export async function POST(
 ) {
   try {
     const { token } = await params
+    const attempts = checkRateLimit({
+      userId: `${clientIp(request) || "inconnu"}|${token.slice(0, 64)}`,
+      operation: "share-unlock",
+      maxRequests: SHARE_UNLOCK_ATTEMPTS,
+      windowMs: SHARE_UNLOCK_WINDOW_MS,
+    })
+    if (!attempts.allowed) {
+      return NextResponse.json({ error: safeShareFailure() }, { status: 429 })
+    }
     const body = await request.json().catch(() => ({}))
-    const password = body.password || ""
-
-    // Valider l'accès
+    const password = passwordFromJsonBody(body)
     const validation = await validateShareAccess(token, password)
 
     if (!validation.valid || !validation.share) {
+      logShareTokenFailure({
+        reason: validation.error?.toLowerCase().includes("expir")
+          ? "expired"
+          : validation.error?.toLowerCase().includes("mot de passe")
+            ? "bad_password"
+            : "not_found",
+        token,
+        request,
+      })
       return NextResponse.json(
-        { error: validation.error || "Accès refusé" },
+        { error: validation.error || safeShareFailure() },
         { status: 403 }
       )
     }
 
     const share = validation.share
+    const response = NextResponse.json({ success: true })
 
-    // Incrémenter le compteur
-    await incrementShareDownloadCount(token)
+    const binding = await shareUnlockBinding(token)
+    if (binding) {
+      const unlock = await shareUnlockToken(token, shareSecret(), { binding })
+      if (!unlock) {
+        return NextResponse.json({ error: "Configuration indisponible" }, { status: 503 })
+      }
+      response.cookies.set(shareUnlockCookieName(token), unlock, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: SHARE_UNLOCK_MAX_AGE_SECONDS,
+      })
+    }
 
-    // Rediriger vers l'URL du document
-    return NextResponse.json({
-      success: true,
-      url: share.document.url,
-      documentName: share.document.name,
+    logSecurityEvent({
+      event: "share.access_granted",
+      outcome: "success",
+      route: request.nextUrl.pathname,
+      ip: requestIp(request),
+      resource: token,
+      method: request.method,
+      status: 200,
     })
-  } catch (error: any) {
-    console.error("Error in share download route:", error)
-    return NextResponse.json(
-      { error: error.message || "Erreur lors du téléchargement" },
-      { status: 500 }
-    )
+    return response
+  } catch {
+    console.error("share unlock failed")
+    return NextResponse.json({ error: safeShareFailure() }, { status: 500 })
   }
 }
 
@@ -46,45 +99,51 @@ export async function GET(
 ) {
   try {
     const { token } = await params
-    const searchParams = request.nextUrl.searchParams
-    const password = searchParams.get("password") || ""
-
-    // Valider l'accès
-    const validation = await validateShareAccess(token, password)
-
-    if (!validation.valid || !validation.share) {
-      return NextResponse.json(
-        { error: validation.error || "Accès refusé" },
-        { status: 403 }
-      )
+    const result = await getDocumentShareByToken(token)
+    if (result.error || !result.share) {
+      return NextResponse.json({ error: result.error || safeShareFailure() }, { status: 404 })
     }
 
-    const share = validation.share
+    const share = result.share
+    let unlockVerified = !share.password
+    if (share.password) {
+      const cookie = request.cookies.get(shareUnlockCookieName(token))?.value
+      unlockVerified = await verifyShareUnlockCookie(token, cookie)
+      if (!unlockVerified) {
+        logShareTokenFailure({ reason: "password_required", token, request })
+        return NextResponse.json({ error: "Mot de passe requis" }, { status: 403 })
+      }
+    }
 
-    // Retourner les informations du partage
+    const validation = await validateShareAccess(token, undefined, {
+      unlockVerified,
+    })
+    if (!validation.valid || !validation.share) {
+      logShareTokenFailure({
+        reason: validation.error?.toLowerCase().includes("expir") ? "expired" : "not_found",
+        token,
+        request,
+      })
+      return NextResponse.json({ error: validation.error || safeShareFailure() }, { status: 403 })
+    }
+
+    const visible = validation.share
     return NextResponse.json({
       share: {
-        id: share.id,
+        id: visible.id,
         document: {
-          id: share.document.id,
-          name: share.document.name,
-          url: share.document.url,
-          type: share.document.type,
-          mimeType: share.document.mimeType,
+          id: visible.document.id,
+          name: visible.document.name,
+          type: visible.document.type,
+          mimeType: visible.document.mimeType,
         },
-        expiresAt: share.expiresAt,
-        downloadLimit: share.downloadLimit,
-        downloadCount: share.downloadCount,
+        expiresAt: visible.expiresAt,
+        downloadLimit: visible.downloadLimit,
+        downloadCount: visible.downloadCount,
       },
     })
-  } catch (error: any) {
-    console.error("Error in share GET route:", error)
-    return NextResponse.json(
-      { error: error.message || "Erreur lors de la récupération" },
-      { status: 500 }
-    )
+  } catch {
+    console.error("share read failed")
+    return NextResponse.json({ error: safeShareFailure() }, { status: 500 })
   }
 }
-
-
-

@@ -25,6 +25,7 @@ import {
   getShopProductRatingSummary,
 } from "@/lib/shop-product-media"
 import { WhatsAppPageContext } from "@/components/contact/whatsapp-page-context"
+import { serializeJsonLd } from "@/lib/appsec-output"
 
 export const dynamic = "force-dynamic"
 
@@ -132,7 +133,7 @@ export default async function ShopProductPage({
     <main>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(productSchema) }}
       />
       <WhatsAppPageContext
         itemId={product.id}

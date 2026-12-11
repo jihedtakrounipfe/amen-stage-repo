@@ -1,0 +1,135 @@
+{
+  "uid": "tc-security-events",
+  "title": "Trading Company - Evenements de securite",
+  "description": "Evenements JSON logger=security emis par l'application (Loki). Aucune donnee personnelle affichee : ip_hash et user_ref ne sont ni des labels ni affiches.",
+  "tags": ["tradingcampany", "securite", "loki"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "30s",
+  "time": { "from": "now-24h", "to": "now" },
+  "annotations": { "list": [] },
+  "templating": {
+    "list": [
+      {
+        "name": "event", "label": "Evenement", "type": "custom",
+        "query": "auth.login_success,auth.login_failure,auth.login_throttled,auth.logout,auth.session_invalid,authz.denied,share.token_invalid,share.token_expired,document.download,document.download_denied,rate_limit.exceeded,security.anomaly_detected,cron.auth_failure",
+        "includeAll": true, "multi": true, "allValue": ".+",
+        "current": { "text": ["All"], "value": ["$__all"] }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Echecs de connexion",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "sum(count_over_time({service=\"app\", logger=\"security\", event=\"auth.login_failure\"}[$__range]))", "queryType": "instant" } ],
+      "fieldConfig": { "defaults": { "noValue": "0", "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 10 }, { "color": "red", "value": 50 } ] } } },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 2, "type": "stat", "title": "Connexions limitees",
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "sum(count_over_time({service=\"app\", logger=\"security\", event=\"auth.login_throttled\"}[$__range]))", "queryType": "instant" } ],
+      "fieldConfig": { "defaults": { "noValue": "0", "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 1 } ] } } },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 3, "type": "stat", "title": "Refus d'autorisation",
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "sum(count_over_time({service=\"app\", logger=\"security\", event=\"authz.denied\"}[$__range]))", "queryType": "instant" } ],
+      "fieldConfig": { "defaults": { "noValue": "0", "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 20 } ] } } },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 4, "type": "stat", "title": "Anomalies detectees",
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "sum(count_over_time({service=\"app\", logger=\"security\", event=\"security.anomaly_detected\"}[$__range]))", "queryType": "instant" } ],
+      "fieldConfig": { "defaults": { "noValue": "0", "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] } } },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 5, "type": "stat", "title": "Jetons de partage invalides",
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "sum(count_over_time({service=\"app\", logger=\"security\", event=\"share.token_invalid\"}[$__range]))", "queryType": "instant" } ],
+      "fieldConfig": { "defaults": { "noValue": "0", "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 10 } ] } } },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 6, "type": "stat", "title": "Echecs d'auth cron",
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 0 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "sum(count_over_time({service=\"app\", logger=\"security\", event=\"cron.auth_failure\"}[$__range]))", "queryType": "instant" } ],
+      "fieldConfig": { "defaults": { "noValue": "0", "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] } } },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Taux par evenement",
+      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 4 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "sum by (event) (count_over_time({service=\"app\", logger=\"security\", event=~\"$event\"}[$__auto]))", "legendFormat": "{{event}}", "queryType": "range" } ],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "bars", "stacking": { "mode": "normal" }, "fillOpacity": 60 } } }
+    },
+    {
+      "id": 8, "type": "piechart", "title": "Resultats (outcome)",
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 4 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "sum by (outcome) (count_over_time({service=\"app\", logger=\"security\", event=~\"$event\"} | json outcome=\"outcome\" [$__range]))", "legendFormat": "{{outcome}}", "queryType": "instant" } ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "pieType": "donut", "legend": { "displayMode": "table", "placement": "right", "values": ["value"] } }
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "Echecs de connexion vs limitations",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 13 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [
+        { "refId": "A", "expr": "sum(count_over_time({service=\"app\", logger=\"security\", event=\"auth.login_failure\"}[$__auto]))", "legendFormat": "auth.login_failure", "queryType": "range" },
+        { "refId": "B", "expr": "sum(count_over_time({service=\"app\", logger=\"security\", event=\"auth.login_throttled\"}[$__auto]))", "legendFormat": "auth.login_throttled", "queryType": "range" },
+        { "refId": "C", "expr": "sum(count_over_time({service=\"app\", logger=\"security\", event=\"auth.login_success\"}[$__auto]))", "legendFormat": "auth.login_success", "queryType": "range" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" } }
+    },
+    {
+      "id": 10, "type": "bargauge", "title": "Refus d'autorisation par role",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 13 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "sum by (role) (count_over_time({service=\"app\", logger=\"security\", event=~\"authz.denied|document.download_denied\"} | json role=\"role\" [$__range]))", "legendFormat": "{{role}}", "queryType": "instant" } ],
+      "options": { "orientation": "horizontal", "displayMode": "gradient", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 11, "type": "bargauge", "title": "Echecs de connexion par raison",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 13 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "topk(10, sum by (reason) (count_over_time({service=\"app\", logger=\"security\", event=~\"auth.login_failure|auth.session_invalid\"} | json reason=\"reason\" [$__range])))", "legendFormat": "{{reason}}", "queryType": "instant" } ],
+      "options": { "orientation": "horizontal", "displayMode": "gradient", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 12, "type": "timeseries", "title": "Anomalies, cron et jetons invalides",
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 21 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "sum by (event) (count_over_time({service=\"app\", logger=\"security\", event=~\"security.anomaly_detected|cron.auth_failure|share.token_invalid|share.token_expired|rate_limit.exceeded\"}[$__auto]))", "legendFormat": "{{event}}", "queryType": "range" } ],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "bars", "fillOpacity": 60 } } }
+    },
+    {
+      "id": 13, "type": "table", "title": "Derniers evenements (sans ip_hash ni user_ref)",
+      "description": "Seuls les champs non personnels sont extraits (json selectif + keep). ip_hash/user_ref restent consultables par un analyste dans Explore si necessaire.",
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 28 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "{service=\"app\", logger=\"security\", event=~\"$event\"} | json outcome=\"outcome\", role=\"role\", route=\"route\", reason=\"reason\" | keep event, level, outcome, role, route, reason | line_format \"{{.event}} outcome={{.outcome}} role={{.role}} route={{.route}} reason={{.reason}}\"", "queryType": "range", "maxLines": 200 } ],
+      "transformations": [
+        { "id": "extractFields", "options": { "source": "labels", "format": "auto", "replace": false, "keepTime": true } },
+        { "id": "organize", "options": {
+          "excludeByName": { "labels": true, "Line": true, "tsNs": true, "id": true, "labelTypes": true, "detected_level": true },
+          "indexByName": { "Time": 0, "level": 1, "event": 2, "outcome": 3, "role": 4, "route": 5, "reason": 6 },
+          "renameByName": { "Time": "Horodatage" }
+        } }
+      ],
+      "options": { "showHeader": true, "sortBy": [ { "displayName": "Horodatage", "desc": true } ] }
+    }
+  ]
+}

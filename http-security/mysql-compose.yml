@@ -1,0 +1,59 @@
+# Serveur MySQL réservé aux futurs tests HTTP.
+# Il n'appartient pas au projet Compose tradingcampany-engineering.
+# Aucun volume nommé : les données vivent dans un tmpfs et disparaissent avec le conteneur.
+#
+# Démarrage, mots de passe fournis par l'appelant et jamais écrits ici :
+#   $env:HTTP_MYSQL_ROOT_PASSWORD = "<généré pour ce test>"
+#   $env:HTTP_MYSQL_PASSWORD = "<généré pour ce test>"
+#   docker compose -f http-security/mysql-compose.yml up -d
+#
+# Indépendance :
+#   docker inspect fyp-http-mysql --format "{{json .Mounts}}"
+#   docker port fyp-http-mysql
+# Le port publié doit être 127.0.0.1:3308. Aucun montage ne doit pointer
+# vers le volume persistant du projet applicatif. Le conteneur applicatif
+# conserve son propre port hôte.
+#
+# Arrêt et destruction :
+#   docker compose -f http-security/mysql-compose.yml down --remove-orphans
+#
+# Le runner n'accepte que :
+#   mysql://fyp_http:<mot-de-passe-de-test>@127.0.0.1:3308/fyp_engineering_http
+
+name: fyp-http-test
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: fyp-http-mysql
+    restart: "no"
+    ports:
+      - "127.0.0.1:3308:3306"
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MYSQL_ROOT_PASSWORD: ${HTTP_MYSQL_ROOT_PASSWORD:?HTTP_MYSQL_ROOT_PASSWORD requis}
+      MYSQL_DATABASE: fyp_engineering_http
+      MYSQL_USER: fyp_http
+      MYSQL_PASSWORD: ${HTTP_MYSQL_PASSWORD:?HTTP_MYSQL_PASSWORD requis}
+    healthcheck:
+      test: ["CMD-SHELL", "umask 077; cnf=$$(mktemp); trap 'rm -f \"$$cnf\"' EXIT; printf '%s\n' '[client]' 'protocol=tcp' 'host=127.0.0.1' \"user=$$MYSQL_USER\" \"password=$$MYSQL_PASSWORD\" \"database=$$MYSQL_DATABASE\" > \"$$cnf\"; mysql --defaults-extra-file=\"$$cnf\" -N -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    tmpfs:
+      - /var/lib/mysql:rw,size=512m
+    # Plafond au-dessus du tmpfs de 512m. Le reseau isole, le port 127.0.0.1:3308
+    # et les mots de passe fournis par l'appelant ne changent pas.
+    # Pas de cap_drop : l'image officielle a besoin de CHOWN et SETUID.
+    mem_limit: 768m
+    cpus: "1.0"
+    pids_limit: 256
+    networks:
+      - isolated
+
+networks:
+  isolated:
+    name: fyp_http_test
+    driver: bridge

@@ -1,0 +1,80 @@
+# Sante applicative et base de donnees (sondes blackbox via host.docker.internal).
+groups:
+  - name: app-health
+    rules:
+      - alert: AppHealthcheckFailing
+        expr: probe_success{job="blackbox-app-health"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: engineering
+        annotations:
+          summary: "Healthcheck applicatif en echec ({{ $labels.instance }})"
+          description: "La sonde HTTP de /api/health echoue depuis plus d'1 minute (statut != 200 ou corps != {\"status\":\"ok\"})."
+          runbook: "1) docker ps --filter name=tradingcampany-engineering-app (etat healthy ?) 2) docker logs --tail 200 tradingcampany-engineering-app-1 3) curl.exe -i http://127.0.0.1:3000/api/health 4) si MySQL est aussi en alerte, traiter MySQL d'abord. Ne pas recreer l'environnement sans validation."
+
+      - alert: AppHomepageDown
+        expr: probe_success{job=~"blackbox-app-home|blackbox-app-page"} == 0
+        for: 3m
+        labels:
+          severity: warning
+          team: engineering
+        annotations:
+          summary: "Page d'accueil indisponible ({{ $labels.probe }})"
+          description: "La sonde {{ $labels.probe }} ({{ $labels.instance }}) echoue depuis 3 minutes alors que la sonde est configuree pour 200/3xx."
+          runbook: "1) curl.exe -i http://127.0.0.1:3000/ et http://127.0.0.1:3000/amen 2) verifier le middleware (routage par Host) et les logs applicatifs 3) verifier la connectivite MySQL si la page depend de la base."
+
+      - alert: AppHttpServerError
+        expr: probe_http_status_code{service="app"} >= 500
+        for: 2m
+        labels:
+          severity: critical
+          team: engineering
+        annotations:
+          summary: "Erreur serveur HTTP {{ $value }} sur {{ $labels.instance }}"
+          description: "La sonde {{ $labels.probe }} recoit un code 5xx depuis 2 minutes."
+          runbook: "1) docker logs --since 10m tradingcampany-engineering-app-1 | rechercher la stack trace 2) verifier DATABASE_URL / disponibilite MySQL 3) ouvrir le dashboard 'Sante applicative' pour dater le debut de l'incident."
+
+      - alert: AppProbeLatencyHigh
+        expr: probe_duration_seconds{job="blackbox-app-health"} > 1
+        for: 5m
+        labels:
+          severity: warning
+          team: engineering
+        annotations:
+          summary: "Latence elevee du healthcheck ({{ $value | humanizeDuration }})"
+          description: "La sonde /api/health met plus d'1 s depuis 5 minutes (endpoint statique : la saturation CPU/memoire est probable)."
+          runbook: "1) dashboard 'Conteneurs' : CPU et memoire du conteneur app (limites 2 CPU / 2 Go) 2) docker stats --no-stream 3) verifier la charge de la VM WSL2 de Docker Desktop."
+
+      - alert: AppPageLatencyHigh
+        expr: probe_duration_seconds{job="blackbox-app-page"} > 3
+        for: 10m
+        labels:
+          severity: warning
+          team: engineering
+        annotations:
+          summary: "Rendu lent de la page d'accueil ({{ $value | humanizeDuration }})"
+          description: "Le rendu de /amen depasse 3 s depuis 10 minutes."
+          runbook: "1) verifier la latence MySQL (sonde TCP) et la charge CPU 2) docker logs app : requetes lentes / erreurs Prisma 3) comparer avec la latence de /api/health pour isoler rendu vs plateforme."
+
+      - alert: AppAvailabilityBelowSLO
+        expr: avg_over_time(probe_success{job="blackbox-app-health"}[1h]) < 0.99
+        for: 5m
+        labels:
+          severity: warning
+          team: engineering
+        annotations:
+          summary: "Disponibilite 1h du healthcheck sous 99 % ({{ $value | humanizePercentage }})"
+          description: "Des echecs intermittents de /api/health consomment le budget d'erreur (objectif local 99 %)."
+          runbook: "1) dashboard 'Sante applicative' : panneau disponibilite et echecs de sonde 2) rechercher des redemarrages (alerte ContainerRestarted) 3) analyser les logs autour des creux."
+
+      - alert: MySQLTcpProbeFailed
+        expr: probe_success{job="blackbox-mysql-tcp"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: engineering
+        annotations:
+          summary: "MySQL injoignable en TCP ({{ $labels.instance }})"
+          description: "La connexion TCP vers MySQL (127.0.0.1:3307 cote hote) echoue depuis 1 minute. Sonde TCP uniquement : ne prouve pas que les requetes SQL fonctionnent."
+          runbook: "1) docker ps --filter name=tradingcampany-engineering-mysql (etat healthy ?) 2) docker logs --tail 200 tradingcampany-engineering-mysql-1 3) verifier l'espace disque du volume engineering_mysql_data. Ne jamais supprimer le volume."

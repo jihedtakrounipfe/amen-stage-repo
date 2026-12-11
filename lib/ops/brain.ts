@@ -257,13 +257,26 @@ function cleanCalendar(data: Record<string, unknown>, facts: BrainFacts) {
   }
 }
 
-export async function runBrainMission(kind: BrainMission, userId: string, note?: string) {
+export async function runBrainMission(
+  kind: BrainMission,
+  userId: string,
+  note?: string,
+  target?: { id: string; question: string }
+) {
   const [facts, watch, history] = await Promise.all([buildBrainFacts(), watchForAi(), watchHistory(30)])
   const { data, engine, model } = await askJson({ system: SYSTEM, prompt: missionPrompt(kind, facts, watch, history, note), schema: SCHEMAS[kind], maxTokens: kind === "CALENDRIER" ? 32000 : 16000 })
   const payload = kind === "CALENDRIER" ? cleanCalendar(data, facts) : data
-  return prisma.opsAiReport.create({
-    data: { kind, title: BRAIN_TITLES[kind], question: note?.trim() || null, payload: payload as object, engine, model, createdByUserId: userId },
-  })
+  const saved = {
+    kind,
+    title: BRAIN_TITLES[kind],
+    question: target?.question ?? (note?.trim() || null),
+    payload: payload as object,
+    engine,
+    model,
+    createdByUserId: userId,
+  }
+  if (target) return prisma.opsAiReport.update({ where: { id: target.id }, data: saved })
+  return prisma.opsAiReport.create({ data: saved })
 }
 
 /** Détail d'un article, d'un fournisseur, d'un client ou d'une voiture visé par la question. */

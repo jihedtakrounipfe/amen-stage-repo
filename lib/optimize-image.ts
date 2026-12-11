@@ -1,5 +1,8 @@
 export const VEHICLE_IMAGE_MAX_WIDTH = 1920
 export const VEHICLE_IMAGE_QUALITY = 80
+/** ~60 Mpx (capteurs photo 48–50 Mpx acceptés) : au-delà, image refusée avant décodage complet. */
+export const MAX_INPUT_PIXELS = 60_000_000
+export const SHARP_INPUT_OPTIONS = { failOn: "none", limitInputPixels: MAX_INPUT_PIXELS } as const
 
 export type OptimizedVehicleImage = {
   buffer: Buffer
@@ -40,7 +43,7 @@ export async function optimizeVehicleImage(
   const buffer = toNodeBuffer(input)
   const sharp = await getSharp()
 
-  const pipeline = sharp(buffer, { failOn: "none" })
+  const pipeline = sharp(buffer, SHARP_INPUT_OPTIONS)
     .rotate()
     .resize({
       width: maxWidth,
@@ -90,11 +93,14 @@ export const SHOP_GALLERY_THUMB_WIDTH = 640
 export async function optimizeShopGalleryVariants(input: Buffer | Uint8Array | ArrayBuffer) {
   const buffer = toNodeBuffer(input)
   const sharp = await getSharp()
-  const meta = await sharp(buffer).metadata()
+  const meta = await sharp(buffer, SHARP_INPUT_OPTIONS).metadata()
+  if ((meta.width ?? 0) * (meta.height ?? 0) > MAX_INPUT_PIXELS) {
+    throw new Error("Image trop grande (pixels)")
+  }
   const width = meta.width ?? 1200
   const height = meta.height ?? 1200
 
-  const main = await sharp(buffer, { failOn: "none" })
+  const main = await sharp(buffer, SHARP_INPUT_OPTIONS)
     .rotate()
     .resize({ width: SHOP_GALLERY_MAX_WIDTH, withoutEnlargement: true, fit: "inside" })
     .webp({ quality: 82, effort: 4 })
@@ -104,7 +110,7 @@ export async function optimizeShopGalleryVariants(input: Buffer | Uint8Array | A
   const cropW = Math.max(1, Math.round(width * 0.72))
   const cropH = Math.max(1, Math.round(height * 0.72))
 
-  const detail = await sharp(buffer, { failOn: "none" })
+  const detail = await sharp(buffer, SHARP_INPUT_OPTIONS)
     .rotate()
     .extract({
       left: Math.max(0, Math.round((width - cropW) / 2)),
@@ -116,7 +122,7 @@ export async function optimizeShopGalleryVariants(input: Buffer | Uint8Array | A
     .webp({ quality: 80, effort: 4 })
     .toBuffer()
 
-  const angle = await sharp(buffer, { failOn: "none" })
+  const angle = await sharp(buffer, SHARP_INPUT_OPTIONS)
     .rotate()
     .extract({
       left: 0,

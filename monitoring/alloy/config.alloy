@@ -1,0 +1,130 @@
+﻿// Grafana Alloy : collecte des logs Docker des conteneurs tradingcampany-engineering-* vers Loki.
+// Promtail est deprecie : Alloy est son remplacant officiel.
+// Cardinalite : seuls des labels bornes sont poses (container, service, compose_project, stream,
+// logger, level, event via liste blanche). ip_hash, user_ref, route restent dans la ligne JSON.
+
+logging {
+	level  = "info"
+	format = "logfmt"
+}
+
+// Seuls les conteneurs du projet compose applicatif sont decouverts (filtre cote API Docker).
+discovery.docker "engineering" {
+	host             = "unix:///var/run/docker.sock"
+	refresh_interval = "15s"
+
+	filter {
+		name   = "label"
+		values = ["com.docker.compose.project=tradingcampany-engineering"]
+	}
+}
+
+discovery.relabel "engineering" {
+	targets = discovery.docker.engineering.targets
+
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "container"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+		target_label  = "service"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+		target_label  = "compose_project"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_log_stream"]
+		target_label  = "stream"
+	}
+}
+
+loki.source.docker "engineering" {
+	host             = "unix:///var/run/docker.sock"
+	targets          = discovery.docker.engineering.targets
+	relabel_rules    = discovery.relabel.engineering.rules
+	refresh_interval = "15s"
+	forward_to       = [loki.process.security.receiver]
+}
+
+loki.process "security" {
+	forward_to = [loki.write.local.receiver]
+
+	// Masquage defensif (defense en profondeur) avant stockage.
+	stage.replace {
+		expression = "([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})"
+		replace    = "<email>"
+	}
+
+	stage.replace {
+		expression = "(?i)\\b(?:password|passwd|pwd|secret|api[_-]?key|authorization)\\b[\"']?\\s*[:=]\\s*[\"']?([^\"'\\s,}]+)"
+		replace    = "<redacted>"
+	}
+
+	stage.replace {
+		expression = "(?i)bearer\\s+([A-Za-z0-9._~+/-]+=*)"
+		replace    = "<redacted>"
+	}
+
+	// Segments de chemin ressemblant a des jetons (liens de partage, reset) : jamais stockes en clair.
+	stage.replace {
+		expression = "/([A-Za-z0-9_-]{24,})"
+		replace    = "<token>"
+	}
+
+	// Les lignes non JSON (sortie Next.js, stack traces) traversent sans extraction.
+	stage.json {
+		expressions = {
+			logger_raw = "logger",
+			level_raw  = "level",
+			event_raw  = "event",
+			ts_raw     = "ts",
+		}
+	}
+
+	// Listes blanches : une valeur inattendue n'est jamais promue en label.
+	stage.regex {
+		source     = "logger_raw"
+		expression = "^(?P<logger>security)$"
+	}
+
+	stage.regex {
+		source     = "level_raw"
+		expression = "^(?P<level>debug|info|warn|error)$"
+	}
+
+	stage.regex {
+		source = "event_raw"
+		// monitoring.heartbeat : sonde periodique (health) prouvant que stdout app → Alloy → Loki.
+		expression = "^(?P<event>auth\\.login_success|auth\\.login_failure|auth\\.login_throttled|auth\\.logout|auth\\.session_invalid|authz\\.denied|share\\.token_invalid|share\\.token_expired|document\\.download|document\\.download_denied|rate_limit\\.exceeded|security\\.anomaly_detected|cron\\.auth_failure|monitoring\\.heartbeat)$"
+	}
+
+	stage.labels {
+		values = {
+			logger = "",
+			level  = "",
+			event  = "",
+		}
+	}
+
+	stage.timestamp {
+		source            = "ts_raw"
+		format            = "RFC3339"
+		action_on_failure = "skip"
+	}
+}
+
+loki.write "local" {
+	endpoint {
+		url = "http://loki:3100/loki/api/v1/push"
+	}
+
+	external_labels = {
+		environment = "engineering-local",
+	}
+}

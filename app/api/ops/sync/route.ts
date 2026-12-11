@@ -3,6 +3,7 @@ import { createSale, type SalePayload } from "@/lib/ops/service"
 import { getOpsContext, type OpsContext } from "@/lib/ops/context"
 import { applyFieldOps } from "@/lib/ops/field-sync"
 import { prisma } from "@/lib/prisma"
+import { safeErrorMessage } from "@/lib/api-authz-input"
 
 /**
  * Synchro du téléphone du vendeur : ventes faites hors ligne (`sales`) puis
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
       })
       applied.push(key)
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Erreur"
+      const message = safeErrorMessage(error, "Vente refusée")
       await prisma.opsSyncInbox.upsert({
         where: { idempotencyKey: key },
         update: { status: "FAILED", error: message.slice(0, 190) },

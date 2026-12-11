@@ -19,6 +19,7 @@ import { CarsSellerContact } from "@/components/cars/seller-contact"
 import { CarsInterestForm } from "@/components/cars/interest-form"
 import { CarsVehicleCard } from "@/components/cars/vehicle-card"
 import { WhatsAppPageContext } from "@/components/contact/whatsapp-page-context"
+import { serializeJsonLd } from "@/lib/appsec-output"
 
 export const dynamic = "force-dynamic"
 
@@ -137,7 +138,7 @@ export default async function CarsVehiclePage({
     <main className="min-h-screen bg-amen-bg px-4 pb-20 pt-28">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(vehicleSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(vehicleSchema) }}
       />
       <WhatsAppPageContext itemId={id} pageUrl={pageUrl} subject={title} site="cars" />
       <div className="mx-auto max-w-6xl">

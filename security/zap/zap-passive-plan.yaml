@@ -1,0 +1,137 @@
+# Plan d'automatisation ZAP passif (lance par scripts/run-zap-passive.mjs).
+# Uniquement : reecriture Host, requetes GET de depart, spider classique sans
+# soumission de formulaires, attente du scan passif, rapports.
+# Aucun job activeScan, ajaxSpider, fuzz ou openapi : ne pas en ajouter ici.
+# Le script remplace les variables ZAP_TARGET, ZAP_HOST_HEADER et ZAP_SPIDER_MINUTES.
+env:
+  contexts:
+    - name: tradingcampany-local
+      urls:
+        - ${ZAP_TARGET}
+      includePaths:
+        - "${ZAP_TARGET}.*"
+      excludePaths:
+        - "${ZAP_TARGET}/api/auth/signout.*"
+        - "${ZAP_TARGET}/api/auth/callback.*"
+        - "${ZAP_TARGET}/api/auth/signin.*"
+        - "${ZAP_TARGET}/api/dev-auth.*"
+        - "${ZAP_TARGET}/_next/static/.*"
+        - ".*\\.(mp4|webm|woff2?|ttf|zip|pdf)$"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: replacer
+    rules:
+      - description: local-host
+        matchType: req_header
+        matchString: Host
+        matchRegex: false
+        replacementString: ${ZAP_HOST_HEADER}
+
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+
+  - type: requestor
+    requests:
+      - url: ${ZAP_TARGET}/api/health
+      - url: ${ZAP_TARGET}/api/auth/csrf
+      - url: ${ZAP_TARGET}/api/auth/session
+      - url: ${ZAP_TARGET}/api/auth/providers
+      - url: ${ZAP_TARGET}/api/fx
+      - url: ${ZAP_TARGET}/api/ops/export
+      - url: ${ZAP_TARGET}/api/share/zap-invalid-token
+      - url: ${ZAP_TARGET}/robots.txt
+      - url: ${ZAP_TARGET}/llms.txt
+      - url: ${ZAP_TARGET}/admin
+      - url: ${ZAP_TARGET}/ops
+
+  - type: spider
+    name: spider-root
+    parameters:
+      context: tradingcampany-local
+      url: ${ZAP_TARGET}/
+      maxDuration: ${ZAP_SPIDER_MINUTES}
+      maxDepth: 4
+      maxChildren: 25
+      processForm: false
+      postForm: false
+      parseRobotsTxt: true
+  - type: spider
+    name: spider-trading
+    parameters:
+      context: tradingcampany-local
+      url: ${ZAP_TARGET}/trading
+      maxDuration: ${ZAP_SPIDER_MINUTES}
+      maxDepth: 4
+      maxChildren: 25
+      processForm: false
+      postForm: false
+      parseRobotsTxt: true
+  - type: spider
+    name: spider-shop
+    parameters:
+      context: tradingcampany-local
+      url: ${ZAP_TARGET}/shop
+      maxDuration: ${ZAP_SPIDER_MINUTES}
+      maxDepth: 4
+      maxChildren: 25
+      processForm: false
+      postForm: false
+      parseRobotsTxt: true
+  - type: spider
+    name: spider-tritonis-shop
+    parameters:
+      context: tradingcampany-local
+      url: ${ZAP_TARGET}/tritonis-shop
+      maxDuration: ${ZAP_SPIDER_MINUTES}
+      maxDepth: 4
+      maxChildren: 25
+      processForm: false
+      postForm: false
+      parseRobotsTxt: true
+  - type: spider
+    name: spider-cars
+    parameters:
+      context: tradingcampany-local
+      url: ${ZAP_TARGET}/cars
+      maxDuration: ${ZAP_SPIDER_MINUTES}
+      maxDepth: 4
+      maxChildren: 25
+      processForm: false
+      postForm: false
+      parseRobotsTxt: true
+  - type: spider
+    name: spider-login
+    parameters:
+      context: tradingcampany-local
+      url: ${ZAP_TARGET}/login
+      maxDuration: 1
+      maxDepth: 2
+      maxChildren: 10
+      processForm: false
+      postForm: false
+      parseRobotsTxt: true
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: zap-report.json
+    risks: [high, medium, low, info]
+    confidences: [high, medium, low, confirmed]
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: zap-report.html
+    risks: [high, medium, low, info]
+    confidences: [high, medium, low, confirmed]

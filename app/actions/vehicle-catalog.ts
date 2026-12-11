@@ -55,6 +55,8 @@ export async function syncVehicleCatalogFromExisting() {
 }
 
 export async function getVehicleBrandCatalog() {
+  const user = await getSessionUser()
+  await assertCatalogRead(user.id)
   const brands = await prisma.vehicleBrand.findMany({
     include: {
       models: { orderBy: { name: "asc" } },

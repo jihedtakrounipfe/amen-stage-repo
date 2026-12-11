@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { LogIn, AlertCircle, Mail, Lock } from "lucide-react"
 import { authenticateClientAndGenerateToken } from "@/app/actions/client-access-token"
+import { safeInternalPath } from "@/lib/appsec-paths"
 
 export default function ClientAccessPage() {
   const router = useRouter()
@@ -35,7 +36,7 @@ export default function ClientAccessPage() {
     setError(errorParam)
   }
 
-  const callbackUrl = searchParams.get("callbackUrl") || "/amen/dashboard"
+  const callbackUrl = safeInternalPath(searchParams.get("callbackUrl"), "/amen/dashboard")
 
   // Afficher un chargement pendant la vérification de la session
   if (status === "loading") {

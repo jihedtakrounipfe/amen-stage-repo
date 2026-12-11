@@ -1,0 +1,100 @@
+{
+  "uid": "tc-containers",
+  "title": "Trading Company - Conteneurs",
+  "description": "Metriques cAdvisor des conteneurs tradingcampany-engineering-* et de la stack de monitoring. Limites Docker Desktop/WSL2 : voir description du panneau d'aide.",
+  "tags": ["tradingcampany", "conteneurs", "cadvisor"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "30s",
+  "time": { "from": "now-3h", "to": "now" },
+  "annotations": { "list": [] },
+  "templating": {
+    "list": [
+      {
+        "name": "container", "label": "Conteneur", "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": { "query": "label_values(container_last_seen{name=~\"tradingcampany-.+\"}, name)", "refId": "PrometheusVariableQueryEditor-VariableQuery" },
+        "definition": "label_values(container_last_seen{name=~\"tradingcampany-.+\"}, name)",
+        "regex": "", "refresh": 2, "includeAll": true, "multi": true, "allValue": "tradingcampany-.+",
+        "current": { "text": ["All"], "value": ["$__all"] }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "type": "text", "title": "A lire : limites Docker Desktop",
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 0 },
+      "options": {
+        "mode": "markdown",
+        "content": "Metriques issues de **cAdvisor** monte en lecture seule sur la VM WSL2 de Docker Desktop. Si les panneaux sont vides, cAdvisor ne resout pas les conteneurs (store d'images containerd) : utiliser `docker stats` et les sondes blackbox du dashboard *Sante applicative*. Sous Docker Desktop (store containerd), cAdvisor passe par la factory containerd : le nom est reconstruit depuis l'image, la limite memoire n'est pas exposee (repli 2 Gio) et le reseau par conteneur est indisponible. Limites des conteneurs applicatifs : 2 CPU / 2 Go."
+      }
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "CPU (coeurs)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\"$container\"}[$__rate_interval]))", "legendFormat": "{{name}}" } ],
+      "fieldConfig": { "defaults": { "unit": "none", "decimals": 2 } }
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Memoire (working set)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "max by (name) (container_memory_working_set_bytes{name=~\"$container\"})", "legendFormat": "{{name}}" } ],
+      "fieldConfig": { "defaults": { "unit": "bytes" } }
+    },
+    {
+      "id": 4, "type": "bargauge", "title": "Memoire / limite",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "max by (name) (container_memory_working_set_bytes{name=~\"$container\"}) / max by (name) (container_spec_memory_limit_bytes{name=~\"$container\"} > 0) or max by (name) (container_memory_working_set_bytes{name=~\"tradingcampany-engineering-.+\", name=~\"$container\"}) / 2147483648 unless on (name) max by (name) (container_spec_memory_limit_bytes{name=~\"$container\"} > 0)", "legendFormat": "{{name}}", "instant": true } ],
+      "description": "Docker Desktop (factory containerd) n'expose pas la limite memoire : repli sur mem_limit = 2 Gio pour les conteneurs tradingcampany-engineering-*.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit", "min": 0, "max": 1,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 0.75 }, { "color": "red", "value": 0.9 } ] }
+        }
+      },
+      "options": { "orientation": "horizontal", "displayMode": "gradient" }
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Reseau (octets/s)",
+      "description": "Vide sous Docker Desktop : la factory containerd de cAdvisor ne lit pas le namespace reseau des conteneurs. Fonctionne sur un hote Linux avec la factory docker.",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (name) (rate(container_network_receive_bytes_total{name=~\"$container\"}[$__rate_interval]))", "legendFormat": "{{name}} rx" },
+        { "refId": "B", "expr": "-sum by (name) (rate(container_network_transmit_bytes_total{name=~\"$container\"}[$__rate_interval]))", "legendFormat": "{{name}} tx" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "Bps" } }
+    },
+    {
+      "id": 6, "type": "stat", "title": "Redemarrages (periode)",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "max by (name) (changes(container_start_time_seconds{name=~\"$container\"}[$__range]))", "legendFormat": "{{name}}", "instant": true } ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] }
+        }
+      },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value_and_name" }
+    },
+    {
+      "id": 7, "type": "table", "title": "Auto-surveillance : cibles de scrape",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 20 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "up", "instant": true, "format": "table" } ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [ { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } } ]
+        },
+        "overrides": [ { "matcher": { "id": "byName", "options": "Value" }, "properties": [ { "id": "custom.cellOptions", "value": { "type": "color-background" } } ] } ]
+      },
+      "transformations": [ { "id": "organize", "options": { "excludeByName": { "Time": true, "__name__": true, "environment": true, "monitor": true } } } ]
+    }
+  ]
+}

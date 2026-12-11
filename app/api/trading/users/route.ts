@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getSessionUser, requirePermission } from "@/lib/rbac"
+import { requireStaffApi } from "@/lib/api-authz-server"
 
 export async function GET() {
   try {
-    await requirePermission("trading:users:read")
-    const user = await getSessionUser()
+    const gate = await requireStaffApi("trading:users:read")
+    if ("response" in gate) return gate.response
 
     const users = await prisma.user.findMany({
       select: {
@@ -18,15 +18,12 @@ export async function GET() {
       },
     })
 
-    return NextResponse.json({ users })
+    return NextResponse.json({ users }, { headers: { "Cache-Control": "private, no-store" } })
   } catch (error: any) {
     console.error("Error fetching users:", error)
     return NextResponse.json(
-      { error: error.message || "Erreur lors de la récupération des utilisateurs" },
+      { error: "Erreur lors de la récupération des utilisateurs" },
       { status: 500 }
     )
   }
 }
-
-
-

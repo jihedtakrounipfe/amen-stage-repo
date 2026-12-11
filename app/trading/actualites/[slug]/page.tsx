@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { getLocalizedText } from "@/lib/i18n"
+import { sanitizeArticleHtml } from "@/lib/article-html"
 import { getLocale, getTranslations } from "next-intl/server"
 import { getCompanyName } from "@/lib/brand"
 
@@ -200,7 +201,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <CardContent className="p-8 md:p-12">
               <div 
                 className="prose prose-lg max-w-none text-trading-text-dark leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: getLocalizedText(article.content, locale) }}
+                dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(getLocalizedText(article.content, locale)) }}
               />
             </CardContent>
           </Card>

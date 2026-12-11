@@ -2,6 +2,7 @@
 
 import { useState, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
+import { safeInternalPath } from "@/lib/appsec-paths"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -14,7 +15,7 @@ function DevLoginForm() {
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
 
-  const callbackUrl = searchParams.get("callbackUrl") || "/"
+  const callbackUrl = safeInternalPath(searchParams.get("callbackUrl"), "/")
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

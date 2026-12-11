@@ -7,6 +7,7 @@ import { matchGovernorate } from "@/lib/ops/tunisia"
 import { customerType } from "@/lib/ops/customer-types"
 import { assertCustomerAccess } from "@/lib/ops/guards"
 import { audit } from "@/lib/ops/grants"
+import { safeErrorMessage } from "@/lib/api-authz-input"
 
 /**
  * Le vendeur corrige une fiche client sur le terrain (téléphone, gérant, lieu, GPS, pièces…).
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
   try {
     await assertCustomerAccess(ctx, id)
   } catch (error) {
-    return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Accès refusé" }, { status: 403 })
+    return NextResponse.json({ ok: false, error: safeErrorMessage(error, "Accès refusé") }, { status: 403 })
   }
   const before = await prisma.opsCustomer.findUnique({ where: { id } })
   if (!before) return NextResponse.json({ ok: false, error: "Client introuvable" }, { status: 404 })
@@ -67,7 +68,7 @@ export async function POST(request: Request) {
   try {
     photos = await savePartyPhotos(formData, { customerId: id }, ctx.userId)
   } catch (error) {
-    return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Photos non enregistrées" }, { status: 400 })
+    return NextResponse.json({ ok: false, error: safeErrorMessage(error, "Photos non enregistrées") }, { status: 400 })
   }
   const recheck = photos > 0 || changed.some((key) => CHECKED.has(key))
   const updated = await prisma.opsCustomer.update({

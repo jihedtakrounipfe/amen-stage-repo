@@ -39,11 +39,19 @@ const rows = Object.values(report.vulnerabilities || {})
   .filter((entry) => entry.name && entry.severity)
   .sort((a, b) => a.severity.localeCompare(b.severity) || a.name.localeCompare(b.name))
 
+const confirmed = rows.filter((entry) => entry.severity === "critical")
+const unresolved = rows.filter((entry) => entry.severity !== "critical")
 const lines = [
   "Audit des dependances de production",
   `critiques=${counts.critical} elevees=${counts.high} moderees=${counts.moderate} faibles=${counts.low} total=${counts.total}`,
-  "Seuil bloquant : critique. Les autres severites restent visibles et ne font pas echouer cette etape.",
-  ...rows.map((entry) => `${entry.severity}\t${entry.name}`),
+  `confirmes=${confirmed.length} exceptions_acceptees=0 faux_positifs=0 non_resolus=${unresolved.length}`,
+  "Seuil bloquant : critique confirme. Aucune exception npm. Les severites elevees restent visibles.",
+  "CONFIRME",
+  ...confirmed.map((entry) => `${entry.severity}\t${entry.name}`),
+  "EXCEPTION",
+  "FAUX_POSITIF",
+  "NON_RESOLU",
+  ...unresolved.map((entry) => `${entry.severity}\t${entry.name}`),
 ]
 
 console.log(lines.join("\n"))
@@ -59,7 +67,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     `| Moderee | ${counts.moderate} |`,
     `| Faible | ${counts.low} |`,
     "",
-    "Le job echoue seulement si le nombre critique est superieur a zero.",
+    "Le job echoue seulement si un critique confirme est present. Exceptions acceptees : 0. Faux positifs : 0.",
     "",
     ...rows.map((entry) => `- ${entry.severity} : \`${entry.name}\``),
     "",

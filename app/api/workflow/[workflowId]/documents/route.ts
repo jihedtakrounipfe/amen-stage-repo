@@ -1,29 +1,40 @@
 import { NextRequest, NextResponse } from "next/server"
 import { addWorkflowDocument } from "@/app/actions/sale-workflow"
-import { getSessionUser } from "@/lib/rbac"
 import { WorkflowStep } from "@/lib/prisma-enums"
 import { getDefaultDocumentTypeForStep, generateDocumentName } from "@/lib/workflow-document-mapper"
 import { prisma } from "@/lib/prisma"
+import { requireStaffApi } from "@/lib/api-authz-server"
+import { rejectUnsafeUpload } from "@/lib/document-file-policy"
+import { safeErrorMessage } from "@/lib/api-authz-input"
+
+const STEPS = new Set<string>(Object.values(WorkflowStep))
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ workflowId: string }> }
 ) {
   try {
-    const user = await getSessionUser()
-    if (!user) {
-      return NextResponse.json({ error: "Non authentifié" }, { status: 401 })
-    }
+    const gate = await requireStaffApi()
+    if ("response" in gate) return gate.response
 
     const { workflowId } = await params
-    const formData = await request.formData()
-
-    const file = formData.get("file") as File
-    const step = formData.get("step") as WorkflowStep | string
-    const saleNumber = formData.get("saleNumber") as string | null
-
-    if (!file || !step) {
+    const formData = await request.formData().catch(() => null)
+    if (!formData) {
       return NextResponse.json({ error: "Données manquantes" }, { status: 400 })
+    }
+
+    const file = formData.get("file")
+    const step = formData.get("step")
+    const saleNumberField = formData.get("saleNumber")
+    const saleNumber = typeof saleNumberField === "string" && saleNumberField.trim() ? saleNumberField.trim().slice(0, 64) : null
+
+    if (!(file instanceof File) || file.size === 0 || typeof step !== "string" || !STEPS.has(step)) {
+      return NextResponse.json({ error: "Données manquantes" }, { status: 400 })
+    }
+
+    const unsafe = await rejectUnsafeUpload(file)
+    if (unsafe) {
+      return NextResponse.json({ error: unsafe }, { status: 400 })
     }
 
     // Récupérer le numéro de vente si non fourni
@@ -48,7 +59,11 @@ export async function POST(
     })
 
     if (result.error) {
-      return NextResponse.json({ error: result.error }, { status: 400 })
+      const forbidden = result.error === "FORBIDDEN"
+      return NextResponse.json(
+        { error: forbidden ? "Accès refusé" : safeErrorMessage(new Error(result.error), "Erreur lors de l'upload") },
+        { status: forbidden ? 403 : 400 }
+      )
     }
 
     return NextResponse.json({ success: true, document: result.document })
@@ -57,5 +72,3 @@ export async function POST(
     return NextResponse.json({ error: "Erreur lors de l'upload" }, { status: 500 })
   }
 }
-
-

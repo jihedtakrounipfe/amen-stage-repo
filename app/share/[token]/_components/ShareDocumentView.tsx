@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { Lock, Download, Eye, Calendar, AlertCircle, FileText, Image as ImageIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
-import Image from "next/image"
 
 interface ShareDocumentViewProps {
   share: any
@@ -22,10 +21,19 @@ export function ShareDocumentView({ share, requiresPassword, error: initialError
     setLoading(true)
     setError(null)
 
-    // Rediriger avec le mot de passe
-    const url = new URL(window.location.href)
-    url.searchParams.set("password", password)
-    router.push(url.toString())
+    const response = await fetch(`/api/share/${share.publicToken}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ password, purpose: "unlock" }),
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) {
+      setError(typeof data.error === "string" ? data.error : "Accès refusé")
+      setLoading(false)
+      return
+    }
+    router.replace(`/share/${share.publicToken}`)
+    router.refresh()
   }
 
   const handleDownload = async () => {
@@ -49,8 +57,8 @@ export function ShareDocumentView({ share, requiresPassword, error: initialError
         const data = await response.json()
         setError(data.error || "Erreur lors du téléchargement")
       }
-    } catch (err: any) {
-      setError(err.message || "Erreur lors du téléchargement")
+    } catch {
+      setError("Accès refusé")
     }
   }
 
@@ -172,12 +180,12 @@ export function ShareDocumentView({ share, requiresPassword, error: initialError
           <div className="mb-6">
             {isImage ? (
               <div className="relative w-full h-[500px] bg-slate-100 dark:bg-slate-700 rounded-lg overflow-hidden">
-                <Image
-                  src={share.document.url}
+                {/* L'aperçu passe par la route autorisée : next/image n'accepte pas cette URL dynamique. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/api/share/${share.publicToken}/download`}
                   alt={share.document.name}
-                  fill
-                  className="object-contain"
-                  unoptimized
+                  className="h-full w-full object-contain"
                 />
               </div>
             ) : (
@@ -195,7 +203,7 @@ export function ShareDocumentView({ share, requiresPassword, error: initialError
           {/* Actions */}
           <div className="flex items-center justify-center gap-4">
             <a
-              href={share.document.url}
+              href={`/api/share/${share.publicToken}/download`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors"

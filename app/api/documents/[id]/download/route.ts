@@ -1,85 +1,146 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { getSessionUser } from "@/lib/rbac"
-import { DocumentVisibility } from "@prisma/client"
+import { auth } from "@/lib/auth"
 import { checkFolderAccess } from "@/app/actions/folder-permissions"
+import {
+  contentDispositionAttachment,
+  decideDocumentDownload,
+  storedFileHeaders,
+} from "@/lib/document-download-access"
+import { isPrivateBlobUrl } from "@/lib/blob-access"
+import { fetchStoredBlob } from "@/lib/private-blob"
+import { logSecurityEvent, requestIp } from "@/lib/security-events"
 
-/**
- * Endpoint pour télécharger un document avec vérification des permissions
- * Génère une URL signée temporaire ou redirige vers le fichier Blob
- */
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const { id } = await params
-    const user = await getSessionUser()
+    const session = await auth()
+    const user = session?.user?.id
+      ? { id: session.user.id, role: String(session.user.role ?? "") }
+      : null
 
-    // Récupérer le document
+    if (!user) {
+      logSecurityEvent({
+        event: "document.download_denied",
+        outcome: "denied",
+        reason: "unauthenticated",
+        route: request.nextUrl.pathname,
+        ip: requestIp(request),
+        resource: id,
+        method: request.method,
+        status: 401,
+      })
+      return NextResponse.json({ error: "Non authentifié" }, { status: 401 })
+    }
+
     const document = await prisma.document.findUnique({
       where: { id },
-      include: {
-        user: {
-          select: {
-            id: true,
-            email: true,
-            name: true,
-          },
-        },
-        folder: {
-          select: {
-            id: true,
-            visibility: true,
-            userId: true,
-          },
-        },
+      select: {
+        id: true,
+        userId: true,
+        visibility: true,
+        folderId: true,
+        url: true,
+        name: true,
+        mimeType: true,
       },
     })
 
-    if (!document) {
+    const folderReadable = document?.folderId
+      ? await checkFolderAccess(document.folderId, user.id, "read")
+      : false
+
+    const decision = decideDocumentDownload({
+      user,
+      document: document
+        ? { userId: document.userId, visibility: document.visibility, folderId: document.folderId }
+        : null,
+      folderReadable,
+    })
+
+    if (decision === "unauthenticated") {
+      logSecurityEvent({
+        event: "document.download_denied",
+        outcome: "denied",
+        reason: "unauthenticated",
+        route: request.nextUrl.pathname,
+        ip: requestIp(request),
+        userId: user.id,
+        role: user.role,
+        resource: id,
+        method: request.method,
+        status: 401,
+      })
+      return NextResponse.json({ error: "Non authentifié" }, { status: 401 })
+    }
+    if (decision !== "allow" || !document) {
+      logSecurityEvent({
+        event: "document.download_denied",
+        outcome: "denied",
+        reason: decision === "allow" ? "missing" : decision,
+        route: request.nextUrl.pathname,
+        ip: requestIp(request),
+        userId: user.id,
+        role: user.role,
+        resource: id,
+        method: request.method,
+        status: 404,
+      })
       return NextResponse.json({ error: "Document introuvable" }, { status: 404 })
     }
 
-    // Vérifier les permissions
-    if (document.visibility === DocumentVisibility.PRIVATE) {
-      // Seul le propriétaire peut accéder aux documents privés
-      if (document.userId !== user.id) {
-        return NextResponse.json({ error: "Accès refusé" }, { status: 403 })
-      }
+    logSecurityEvent({
+      event: "document.download",
+      outcome: "success",
+      route: request.nextUrl.pathname,
+      ip: requestIp(request),
+      userId: user.id,
+      role: user.role,
+      resource: document.id,
+      method: request.method,
+      status: 200,
+    })
+
+    // PRIVATE (y compris héritage encore public au CDN) ou Blob store privé : proxy.
+    // Le proxy n'ajoute aucune confidentialité à un Blob public (lib/blob-access.ts).
+    if (document.visibility === "PRIVATE" || isPrivateBlobUrl(document.url)) {
+      return proxyStoredDocument(document)
     }
 
-    // Pour les documents d'entreprise, vérifier les permissions du dossier si applicable
-    if (document.folderId && document.folder) {
-      const hasAccess = await checkFolderAccess(document.folderId, user.id, "read")
-      if (!hasAccess) {
-        return NextResponse.json({ error: "Accès refusé" }, { status: 403 })
-      }
-    }
-
-    // Rediriger vers l'URL Blob avec headers de sécurité
-    // Note: Vercel Blob ne supporte pas vraiment les URLs signées,
-    // mais on peut ajouter des headers de sécurité et un token temporaire
+    // COMPANY + Blob public : redirection CDN (contenu d'entreprise au store public).
     const response = NextResponse.redirect(document.url)
-    
-    // Ajouter des headers de sécurité
     response.headers.set("X-Content-Type-Options", "nosniff")
     response.headers.set("X-Frame-Options", "DENY")
-    response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin")
-    
-    // Pour les téléchargements, forcer le download
-    const download = request.nextUrl.searchParams.get("download")
-    if (download === "true") {
-      response.headers.set("Content-Disposition", `attachment; filename="${document.name}"`)
+    response.headers.set("Referrer-Policy", "no-referrer")
+    if (request.nextUrl.searchParams.get("download") === "true") {
+      response.headers.set("Content-Disposition", contentDispositionAttachment(document.name))
     }
-
     return response
-  } catch (error: any) {
-    console.error("Error in document download endpoint:", error)
+  } catch {
     return NextResponse.json(
       { error: "Erreur lors du téléchargement du document" },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }
 
+async function proxyStoredDocument(document: { url: string; name: string; mimeType: string | null }) {
+  const stored = await fetchStoredBlob(document.url)
+  if (!stored) {
+    return NextResponse.json({ error: "Document introuvable" }, { status: 404 })
+  }
+  return new NextResponse(stored.body, {
+    status: 200,
+    headers: {
+      ...storedFileHeaders({
+        mimeType: document.mimeType || stored.contentType,
+        filename: document.name,
+        mode: "attachment",
+      }),
+      "Cache-Control": "private, no-store",
+    },
+  })
+}

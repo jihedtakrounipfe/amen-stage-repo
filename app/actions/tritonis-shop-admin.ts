@@ -27,6 +27,7 @@ import {
   composePromoCopyHtml,
 } from "@/lib/tritonis-shop-promo"
 import { sanitizeAnnounceHtml } from "@/lib/amen-shop-announce"
+import { sanitizeAnnounceMarkup } from "@/lib/article-html"
 import {
   findTritonisShopAnnouncement,
   findTritonisShopAnnouncements,
@@ -455,7 +456,7 @@ export async function saveTritonisShopAnnouncement(formData: FormData) {
   await requirePermission(existingId ? "trading:shop:update" : "trading:shop:create")
 
   const htmlRaw = String(formData.get("htmlFr") || "").trim()
-  const html = sanitizeAnnounceHtml(htmlRaw)
+  const html = sanitizeAnnounceHtml(sanitizeAnnounceMarkup(htmlRaw))
   const plain = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
   if (!plain && !/<img\s/i.test(html)) {
     return { ok: false as const, error: "Le contenu HTML de la publicité est obligatoire." }

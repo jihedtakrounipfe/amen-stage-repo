@@ -42,9 +42,82 @@ import {
 } from './lib/tritonis-portal-host'
 import { getTradingCanonicalHost, getTradingDomain } from './lib/trading-site-url'
 import { isOpsPublicHost, isOpsRewritePassthrough, toOpsInternalPath } from './lib/ops/host'
+import { devGateCookieValue, readDevGatePassword, safeEqual } from './lib/dev-gate'
+import { staffPageDecision, type AuthRead } from './lib/staff-gate'
+import { logSecurityEvent, requestIp } from './lib/security-events'
 
 // Create next-intl middleware
 const intlMiddleware = createMiddleware(routing)
+
+const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"])
+
+function isOriginAllowlistedApi(pathname: string) {
+  return (
+    pathname.startsWith("/api/auth/") ||
+    pathname.startsWith("/api/ops/agents/") ||
+    pathname.startsWith("/api/ops/cron/")
+  )
+}
+
+/** Bloque les mutations API cross-origin quand Origin est présent et ne matche pas Host. */
+function rejectCrossOriginApi(request: NextRequest, pathname: string) {
+  if (!pathname.startsWith("/api/") || !UNSAFE_METHODS.has(request.method) || isOriginAllowlistedApi(pathname)) {
+    return null
+  }
+  const origin = request.headers.get("origin")
+  if (!origin) return null
+  try {
+    const originHost = new URL(origin).host.toLowerCase()
+    const requestHost = (request.headers.get("host") || "").toLowerCase()
+    if (originHost && requestHost && originHost !== requestHost) {
+      return NextResponse.json({ error: "Origin refusee" }, { status: 403 })
+    }
+  } catch {
+    return NextResponse.json({ error: "Origin refusee" }, { status: 403 })
+  }
+  return null
+}
+
+async function staffAccess(request: NextRequest, pathname: string) {
+  let read: AuthRead
+  try {
+    const token = await getAuthJwt(request)
+    read = token
+      ? { state: "ok", role: typeof token.role === "string" ? token.role : null }
+      : { state: "missing" }
+  } catch {
+    read = { state: "error" }
+  }
+  const decision = staffPageDecision(read)
+  if (decision === "allow") return null
+  if (decision === "unauthorized") {
+    logSecurityEvent({
+      event: "authz.denied",
+      outcome: "denied",
+      reason: "staff_role_required",
+      route: pathname,
+      ip: requestIp(request),
+      method: request.method,
+      role: read.state === "ok" ? read.role : undefined,
+      status: 403,
+    })
+  }
+  const url = request.nextUrl.clone()
+  url.pathname = decision === "login" ? "/login" : "/unauthorized"
+  if (decision === "login") url.searchParams.set("callbackUrl", pathname)
+  return NextResponse.redirect(url)
+}
+
+function setShopFaviconCookie(request: NextRequest, response: NextResponse) {
+  response.cookies.set("ts-favicon", "shop", {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+    sameSite: "lax",
+    httpOnly: true,
+    secure: request.nextUrl.protocol === "https:",
+  })
+  return response
+}
 
 function isLocalSiteHost(hostname: string) {
   return (
@@ -80,8 +153,11 @@ export async function middleware(request: NextRequest) {
   const host = (request.headers.get('host') || '').split(':')[0].toLowerCase()
   const pathname = request.nextUrl.pathname
 
-  // Protection par mot de passe (ENABLE_DEV_PROTECTION=true, mot de passe: fcr).
-  // Sites Amen (Group, FCR, Shop, Cars) : publics — pas de gate.
+  const originDenied = rejectCrossOriginApi(request, pathname)
+  if (originDenied) return originDenied
+
+  // Protection par mot de passe (ENABLE_DEV_PROTECTION=true).
+  // Le mot de passe vient de DEV_GATE_PASSWORD. Sites Amen publics : pas de gate.
   // Tritonis (shop, motors) reste protégé.
   const isDevProtectionEnabled = process.env.ENABLE_DEV_PROTECTION === 'true'
   
@@ -117,10 +193,10 @@ export async function middleware(request: NextRequest) {
     }
 
     if (!isAdminAuthPath && !isAmenPublicSite) {
-      // Vérifier le cookie d'authentification pour les vitrines Tritonis / autres.
+      const configured = readDevGatePassword(process.env.DEV_GATE_PASSWORD)
       const devAuthCookie = request.cookies.get('dev-auth')
-
-      if (!devAuthCookie || devAuthCookie.value !== 'authenticated') {
+      const expected = configured.ok ? await devGateCookieValue(configured.password) : ""
+      if (!configured.ok || !devAuthCookie || !safeEqual(devAuthCookie.value, expected)) {
         const url = request.nextUrl.clone()
         url.pathname = '/dev-login'
         url.searchParams.set('callbackUrl', pathname)
@@ -192,22 +268,8 @@ export async function middleware(request: NextRequest) {
       return redirectToHost(request, host, "/")
     }
     if (!isOpsRewritePassthrough(pathname)) {
-      try {
-        const token = await getAuthJwt(request)
-        if (!token) {
-          const url = request.nextUrl.clone()
-          url.pathname = "/login"
-          url.searchParams.set("callbackUrl", pathname)
-          return NextResponse.redirect(url)
-        }
-        if (token.role !== "ADMIN" && token.role !== "AGENT") {
-          const url = request.nextUrl.clone()
-          url.pathname = "/unauthorized"
-          return NextResponse.redirect(url)
-        }
-      } catch (error) {
-        console.error("Auth app Amen", error)
-      }
+      const denied = await staffAccess(request, pathname)
+      if (denied) return denied
       const url = request.nextUrl.clone()
       url.pathname = toOpsInternalPath(pathname)
       return NextResponse.rewrite(url)
@@ -331,9 +393,7 @@ export async function middleware(request: NextRequest) {
       url.pathname = toTritonisShopInternalPath(pathname)
       const shopHeaders = new Headers(request.headers)
       shopHeaders.set("x-pathname", "/tritonis-shop")
-      const shopPage = NextResponse.rewrite(url, { request: { headers: shopHeaders } })
-      shopPage.cookies.set("ts-favicon", "shop", { path: "/", maxAge: 60 * 60 * 24 * 7, sameSite: "lax" })
-      return shopPage
+      return setShopFaviconCookie(request, NextResponse.rewrite(url, { request: { headers: shopHeaders } }))
     }
     return NextResponse.next()
   }
@@ -459,9 +519,7 @@ export async function middleware(request: NextRequest) {
     url.pathname = toTritonisShopInternalPath(pathname)
     const shopHeaders = new Headers(request.headers)
     shopHeaders.set("x-pathname", "/tritonis-shop")
-    const shopPage = NextResponse.rewrite(url, { request: { headers: shopHeaders } })
-    shopPage.cookies.set("ts-favicon", "shop", { path: "/", maxAge: 60 * 60 * 24 * 7, sameSite: "lax" })
-    return shopPage
+    return setShopFaviconCookie(request, NextResponse.rewrite(url, { request: { headers: shopHeaders } }))
   }
 
   // localhost:3000/gros → /shop (l’URL publique n’affiche plus « gros »)
@@ -665,34 +723,14 @@ export async function middleware(request: NextRequest) {
     }
     if (isTritonisShopPublicHost(host)) {
       url.pathname = '/tritonis-shop'
-      const shopHome = NextResponse.rewrite(url)
-      shopHome.cookies.set("ts-favicon", "shop", { path: "/", maxAge: 60 * 60 * 24 * 7, sameSite: "lax" })
-      return shopHome
+      return setShopFaviconCookie(request, NextResponse.rewrite(url))
     }
   }
 
   // Protection des routes admin
   if (pathname.startsWith('/admin') || pathname.startsWith('/ops') || host.includes(adminDomain)) {
-    try {
-      const token = await getAuthJwt(request)
-      
-      if (!token) {
-        const url = request.nextUrl.clone()
-        url.pathname = '/login'
-        url.searchParams.set('callbackUrl', pathname)
-        return NextResponse.redirect(url)
-      }
-
-      if (token.role !== 'ADMIN' && token.role !== 'AGENT') {
-        const url = request.nextUrl.clone()
-        url.pathname = '/unauthorized'
-        return NextResponse.redirect(url)
-      }
-    } catch (error) {
-      // If auth check fails, allow the request to continue
-      // This prevents blocking the site if auth service is unavailable
-      console.error('Auth check error in middleware:', error)
-    }
+    const denied = await staffAccess(request, pathname)
+    if (denied) return denied
   }
 
   // Protection des routes dashboard (amen)
@@ -756,8 +794,10 @@ export async function middleware(request: NextRequest) {
         url.pathname = '/admin'
         return NextResponse.redirect(url)
       }
-    } catch (error) {
-      console.error('Auth check error in middleware:', error)
+    } catch {
+      const url = request.nextUrl.clone()
+      url.pathname = '/amen/access'
+      return NextResponse.redirect(url)
     }
   }
 
@@ -790,12 +830,12 @@ export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
-     * - api (API routes - including auth)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - videos (static video files in /public/videos)
      * - favicon.ico (favicon file)
+     * Les routes /api sont incluses pour la vérification Origin (puis next() immédiat).
      */
-    '/((?!api|_next/static|_next/image|videos|trading/logo|amen/logo|amen/images|cars/logo|cars/stock|cars/hero|shop/logo|shop/products|shop/hero|tritonis-shop/logo|tritonis/logo|google[^/]+\\.html|llms\\.txt|robots\\.txt).*)',
+    '/((?!_next/static|_next/image|videos|trading/logo|amen/logo|amen/images|cars/logo|cars/stock|cars/hero|shop/logo|shop/products|shop/hero|tritonis-shop/logo|tritonis/logo|google[^/]+\\.html|llms\\.txt|robots\\.txt).*)',
   ],
 }

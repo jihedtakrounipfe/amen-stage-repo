@@ -11,17 +11,28 @@ type CustomerJwt = {
   name: string
 }
 
-function secretKey() {
-  return process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "tritonis-shop-dev-secret"
+/** Secret HMAC des cookies client Tritonis Shop (AUTH_SECRET / NEXTAUTH_SECRET). Pas de fallback. */
+export function requireTritonisShopCustomerSecret(): string {
+  const secret = (process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "").trim()
+  if (!secret) {
+    throw new Error(
+      "AUTH_SECRET ou NEXTAUTH_SECRET est requis pour signer les cookies client Tritonis Shop.",
+    )
+  }
+  return secret
 }
 
-function signPayload(payload: CustomerJwt & { exp: number }) {
+function secretKey() {
+  return requireTritonisShopCustomerSecret()
+}
+
+export function signTritonisShopCustomerToken(payload: CustomerJwt & { exp: number }) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url")
   const sig = createHmac("sha256", secretKey()).update(body).digest("base64url")
   return `${body}.${sig}`
 }
 
-function verifyPayload(token: string): CustomerJwt | null {
+export function verifyTritonisShopCustomerToken(token: string): CustomerJwt | null {
   const [body, sig] = token.split(".")
   if (!body || !sig) return null
   const expected = createHmac("sha256", secretKey()).update(body).digest("base64url")
@@ -55,7 +66,7 @@ export async function getCartSessionId(createIfMissing = false) {
 }
 
 export async function setCustomerCookie(payload: CustomerJwt) {
-  const token = signPayload({ ...payload, exp: Date.now() + 1000 * 60 * 60 * 24 * 30 })
+  const token = signTritonisShopCustomerToken({ ...payload, exp: Date.now() + 1000 * 60 * 60 * 24 * 30 })
   ;(await cookies()).set(TS_CUSTOMER_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -72,7 +83,7 @@ export async function clearCustomerCookie() {
 export async function getCustomerSession() {
   const token = (await cookies()).get(TS_CUSTOMER_COOKIE)?.value
   if (!token) return null
-  const payload = verifyPayload(token)
+  const payload = verifyTritonisShopCustomerToken(token)
   if (!payload) return null
   return { id: payload.sub, email: payload.email, name: payload.name }
 }

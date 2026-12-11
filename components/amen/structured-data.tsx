@@ -1,5 +1,6 @@
 import { AMEN_EMAIL, AMEN_FACEBOOK, AMEN_PHONE_TEL } from "@/lib/amen-contact"
 import { getFcrSiteUrl } from "@/lib/amen-host"
+import { serializeJsonLd } from "@/lib/appsec-output"
 
 export function AmenStructuredData() {
   const siteUrl = getFcrSiteUrl()
@@ -35,7 +36,7 @@ export function AmenStructuredData() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationSchema) }}
     />
   )
 }

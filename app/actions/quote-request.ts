@@ -5,11 +5,19 @@ import { revalidatePath } from "next/cache"
 import { BusinessUnit } from "@prisma/client"
 import { getEmailConfig, sendEmail } from "@/lib/email-service"
 import { getTradingSiteUrl } from "@/lib/trading-site-url"
+import { getSessionUser, assertPermission } from "@/lib/rbac"
+import { escapeHtml, escapeHtmlMultiline, headerSafe, safeHref } from "@/lib/appsec-output"
+import { parsePublicQuoteRequest } from "@/lib/appsec-validation"
+
+async function requireQuoteRequestPermission(permission: "trading:devis:read" | "trading:devis:update") {
+  const user = await getSessionUser()
+  await assertPermission(user.id, permission)
+}
 
 /**
  * Créer une demande de devis depuis le site
  */
-export async function createQuoteRequest(data: {
+export async function createQuoteRequest(input: {
   name: string
   email: string
   phone?: string
@@ -20,6 +28,9 @@ export async function createQuoteRequest(data: {
   source?: string
   metadata?: any
 }) {
+  const parsed = parsePublicQuoteRequest(input)
+  if ("error" in parsed) return { error: parsed.error }
+  const data = parsed.value
   try {
     // Créer la demande
     const request = await prisma.quoteRequest.create({
@@ -32,7 +43,7 @@ export async function createQuoteRequest(data: {
         message: data.message,
         vehicleId: data.vehicleId,
         destinationCountry: data.destinationCountry,
-        source: data.source || "vehicle_page",
+        source: data.source,
         metadata: data.metadata,
         status: "NEW"
       },
@@ -52,10 +63,10 @@ export async function createQuoteRequest(data: {
     // Envoyer email de notification à l'admin
     await sendQuoteRequestNotificationEmail(request)
 
-    return { success: true, request }
+    return { success: true, request: { id: request.id, status: request.status } }
   } catch (error: any) {
     console.error("Error creating quote request:", error)
-    return { error: error.message || "Erreur lors de la création de la demande" }
+    return { error: "Erreur lors de la création de la demande" }
   }
 }
 
@@ -63,6 +74,7 @@ export async function createQuoteRequest(data: {
  * Marquer une demande comme traitée
  */
 export async function markQuoteRequestAsProcessed(requestId: string) {
+  await requireQuoteRequestPermission("trading:devis:update")
   try {
     const request = await prisma.quoteRequest.update({
       where: { id: requestId },
@@ -83,6 +95,7 @@ export async function markQuoteRequestAsProcessed(requestId: string) {
  * Lier une demande à un devis créé
  */
 export async function linkQuoteRequestToQuote(requestId: string, quoteId: string) {
+  await requireQuoteRequestPermission("trading:devis:update")
   try {
     const request = await prisma.quoteRequest.update({
       where: { id: requestId },
@@ -112,6 +125,7 @@ export async function getQuoteRequests(filters?: {
   endDate?: Date
   limit?: number
 }) {
+  await requireQuoteRequestPermission("trading:devis:read")
   try {
     const where: any = {
       businessUnit: BusinessUnit.TRADING
@@ -162,7 +176,7 @@ export async function getQuoteRequests(filters?: {
       orderBy: {
         createdAt: "desc"
       },
-      take: filters?.limit || 100
+      take: Math.min(Math.max(Number(filters?.limit) || 100, 1), 500)
     })
 
     return { success: true, requests }
@@ -175,6 +189,7 @@ export async function getQuoteRequests(filters?: {
  * Récupérer une demande par ID
  */
 export async function getQuoteRequestById(requestId: string) {
+  await requireQuoteRequestPermission("trading:devis:read")
   try {
     const request = await prisma.quoteRequest.findUnique({
       where: { id: requestId },
@@ -227,21 +242,21 @@ async function sendQuoteRequestNotificationEmail(request: any) {
       ? `${siteUrl}/trading/vehicles/${request.vehicle.id}`
       : null
 
-    const subject = `Nouvelle demande de devis - ${request.name}`
+    const subject = headerSafe(`Nouvelle demande de devis - ${request.name}`)
     const html = `
       <h2>Nouvelle demande de devis</h2>
       <p>Un client a demandé un devis depuis le site Tritonis Motors.</p>
 
       <h3>Informations du client</h3>
-      <p><strong>Nom :</strong> ${request.name}</p>
-      <p><strong>Email :</strong> <a href="mailto:${request.email}">${request.email}</a></p>
-      ${request.phone ? `<p><strong>Téléphone :</strong> ${request.phone}</p>` : ''}
-      ${request.destinationCountry ? `<p><strong>Pays de destination :</strong> ${request.destinationCountry}</p>` : ''}
-      ${request.message ? `<p><strong>Message :</strong><br>${request.message.replace(/\n/g, '<br>')}</p>` : ''}
+      <p><strong>Nom :</strong> ${escapeHtml(request.name)}</p>
+      <p><strong>Email :</strong> <a href="mailto:${escapeHtml(encodeURIComponent(request.email).replace(/%40/g, "@"))}">${escapeHtml(request.email)}</a></p>
+      ${request.phone ? `<p><strong>Téléphone :</strong> ${escapeHtml(request.phone)}</p>` : ''}
+      ${request.destinationCountry ? `<p><strong>Pays de destination :</strong> ${escapeHtml(request.destinationCountry)}</p>` : ''}
+      ${request.message ? `<p><strong>Message :</strong><br>${escapeHtmlMultiline(request.message)}</p>` : ''}
 
       <h3>Véhicule demandé</h3>
-      <p><strong>Véhicule :</strong> ${vehicleInfo}</p>
-      ${vehicleUrl ? `<p><a href="${vehicleUrl}">Voir le véhicule demandé</a></p>` : '<p>Aucun véhicule lié.</p>'}
+      <p><strong>Véhicule :</strong> ${escapeHtml(vehicleInfo)}</p>
+      ${vehicleUrl ? `<p><a href="${safeHref(vehicleUrl)}">Voir le véhicule demandé</a></p>` : '<p>Aucun véhicule lié.</p>'}
     `
 
     // Envoyer à l'email configuré pour Trading

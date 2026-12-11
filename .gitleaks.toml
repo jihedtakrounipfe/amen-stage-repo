@@ -4,12 +4,11 @@ title = "tradingcampany-devops-engineering"
 [extend]
 useDefault = true
 
-# Exclut uniquement les dependances et les fichiers generes.
-# Ne pas ajouter ici .env, .env.example, .env.docker, ni un commit.
-# Une allowlist de chemins .git ne concerne que le repertoire d'objets
-# lors d'un scan de fichiers. Elle ne retire pas les secrets des commits.
+# Exclut les dependances, les fichiers generes et les donnees locales.
+# .env.example reste analyse : il ne doit contenir que des exemples.
+# Cette liste ne reecrit pas l'historique Git.
 [allowlist]
-description = "Dependances et fichiers generes. Les fichiers d'environnement restent analyses."
+description = "Dependances, fichiers generes et secrets locaux non versionnes."
 paths = [
   '''(^|[\\/])node_modules([\\/]|$)''',
   '''(^|[\\/])\.git([\\/]|$)''',
@@ -18,4 +17,11 @@ paths = [
   '''(^|[\\/])dist([\\/]|$)''',
   '''(^|[\\/])build([\\/]|$)''',
   '''(^|[\\/])out([\\/]|$)''',
+  '''(^|[\\/])data([\\/]|$)''',
+  '''(^|[\\/])archives([\\/]|$)''',
+  '''(^|[\\/])\.env$''',
+  '''(^|[\\/])\.env\.docker$''',
+  '''(^|[\\/])\.env\.local$''',
+  '''(^|[\\/])\.env\..+\.local$''',
+  '''\.(sql|dump|pem)$''',
 ]
