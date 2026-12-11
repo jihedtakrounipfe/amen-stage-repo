@@ -122,7 +122,7 @@
   },
   "optionalDependencies": {
     "@img/sharp-linux-arm64": "0.33.5",
-    "@img/sharp-linux-x64": "0.33.5",
+    "@img/sharp-linux-x64": "0.35.6",
     "@img/sharp-win32-x64": "0.33.5"
   }
 }
