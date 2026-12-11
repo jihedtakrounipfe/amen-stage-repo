@@ -346,11 +346,14 @@ jobs:
         if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.node.outcome == 'success' }}
         run: |
           set -euo pipefail
-          report="${RUNNER_TEMP}/kics.json"
-          rm -f "$report"
+          out="${RUNNER_TEMP}/kics-out"
+          report="${out}/kics.json"
+          rm -rf "$out"
+          mkdir -p "$out"
+          chmod 777 "$out"
           docker run --rm \
             -v "$GITHUB_WORKSPACE:/src:ro" \
-            -v "$RUNNER_TEMP:/out" \
+            -v "${out}:/out" \
             checkmarx/kics:v2.2.1-alpine \
             scan \
             --silent \
