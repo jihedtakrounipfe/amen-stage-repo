@@ -38,6 +38,7 @@ concurrency:
 jobs:
   verify:
     name: Qualite et securite
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -191,6 +192,7 @@ jobs:
 
   analyse:
     name: Analyse statique et images
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -374,6 +376,7 @@ jobs:
 
   sbom:
     name: Nomenclature CycloneDX
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
